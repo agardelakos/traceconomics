@@ -317,12 +317,13 @@ def test_the_engine_page_shows_the_mutation_result(tmp_path):
     """PY-CODEREF-012: The engine's page ends with the mutation testing result in brief, linked to its own page
 
     Given the made-up package, a stored code map and a mutation result with two survivors, one listed as behaving the same with its reason
-    When the code map is generated, then again after the engine's source changed, then from a result with no survivors
+    When the code map is generated, then again after the engine's source changed, then from a result with no survivors, then from one with no date
     Then the engine's page gives the score, the changes, the date and the commit, the survivors and how many aren't explained yet
     And it links to the mutation testing page for the changes, the survivors and the score over time
     And no other page shows the result
     And once the engine's source has changed, the page says the result may no longer hold
     And with no survivors it says none survived
+    And with no date it gives the commit straight after the tests, with no stray comma
     """
     src = made_up(tmp_path)
     sys.path.insert(0, str(ROOT / "tests" / "coverage"))
@@ -375,6 +376,12 @@ def test_the_engine_page_shows_the_mutation_result(tmp_path):
     code_map_pages.generate(src, out, REPO, COMMIT, folder)
     assert "killed by its tests, on 2026-12-08 (commit" in (out / "Code-map-engine.md").read_text(encoding="utf-8")
     assert "none survived." in (out / "Code-map-engine.md").read_text(encoding="utf-8")
+
+    del result["started"]  # a run stored before runs carried their start time
+    (folder / "mutation.json").write_text(json.dumps(result), encoding="utf-8")
+    code_map_pages.generate(src, out, REPO, COMMIT, folder)
+    engine = (out / "Code-map-engine.md").read_text(encoding="utf-8")
+    assert "killed by its tests (commit" in engine and ", (commit" not in engine
 
 
 def test_without_a_map_no_page_is_written_and_old_ones_go(tmp_path):
