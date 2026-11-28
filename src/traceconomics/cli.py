@@ -6,6 +6,8 @@ import argparse
 import json
 import os
 import traceback
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -252,7 +254,9 @@ def main(argv: list[str] | None = None) -> int:
         return _dispatch(args, cfg)
     except job.Locked as exc:
         print(f"Skipped: {exc}")
-        return 0
+        # A run that waited for the lock and gave up has sent an alert: it fails, so a due run
+        # skipped this way doesn't read as done. A plain skip (another run is doing the work) passes.
+        return 1 if exc.alert else 0
     except Exception:  # noqa: BLE001 - a scheduled run has no console; make the crash visible
         text = traceback.format_exc()
         where = notify(cfg, f"ALERT: traceconomics {args.command} crashed", text)
@@ -326,6 +330,31 @@ def _check_v1(cfg, geo: str) -> int:
     ok = bool(results) and all(r.passed for r in results)
     print("V1 passed." if ok else "V1 FAILED.")
     return 0 if ok else 1
+
+
+@contextmanager
+def _survey_lock(cfg, holder: str) -> Iterator[bool]:
+    """Hold the job's lock while a survey run rebuilds its tables; yield True if it must not start.
+
+    It refuses beside the daily run, a poll or another survey run (the job's lock), and while a
+    release build runs: the build's steps read the tables this run writes. A refusal prints why and
+    yields True (the command then fails, so whatever started it doesn't go on as if it had run).
+    """
+    build = job.lock_holder(cfg.release.releases_dir / job.LOCK_FILE)
+    if build is not None:
+        print(f"Refused: a release build is running ({build}); nothing was archived. Try again once it has finished.")
+        yield True
+        return
+    try:
+        lock = job.RunLock(cfg.archive_dir, holder=holder).__enter__()
+    except job.Locked as exc:
+        print(f"Refused: {exc}; nothing was archived. Try again once it has finished.")
+        yield True
+        return
+    try:
+        yield False
+    finally:
+        lock.__exit__(None, None, None)
 
 
 def _store(cfg, action: str, only: list[str] | None) -> int:
@@ -699,21 +728,30 @@ def _dispatch(args, cfg) -> int:
         return 0
 
     if args.command == "silc":
-        from traceconomics.local import silc
+        with _survey_lock(cfg, "silc run") as refused:
+            if refused:
+                return 1
+            from traceconomics.local import silc
 
-        for line in silc.run(Archive(cfg.archive_dir), args.years):
-            print(json.dumps(line, ensure_ascii=False))
+            for line in silc.run(Archive(cfg.archive_dir), args.years):
+                print(json.dumps(line, ensure_ascii=False))
         return 0
 
     if args.command == "weights":
-        from traceconomics.local import weights
+        with _survey_lock(cfg, "weights run") as refused:
+            if refused:
+                return 1
+            from traceconomics.local import weights
 
-        archive = Archive(cfg.archive_dir)
-        years = args.years or [y for y in range(2008, 2100) if archive.latest("elstat", f"puf-hbs-{y}")]
-        for line in weights.run(archive, years, args.replicates):
-            print(json.dumps(line, ensure_ascii=False))
+            archive = Archive(cfg.archive_dir)
+            years = args.years or [y for y in range(2008, 2100) if archive.latest("elstat", f"puf-hbs-{y}")]
+            for line in weights.run(archive, years, args.replicates):
+                print(json.dumps(line, ensure_ascii=False))
         return 0
 
+    # `bands run` takes no lock: it is a release step, so under the job's lock it would fail whenever
+    # a poll held it. Builds already run one at a time (the release builds' lock), and the survey
+    # runs above refuse to start while a build runs.
     if args.command == "bands":
         from traceconomics.local import bands
         from traceconomics.store.db import connect

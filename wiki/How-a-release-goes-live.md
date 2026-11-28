@@ -21,7 +21,9 @@ turned on.
    update" time (Eurostat), not just a changed page. The daily run stays as the fallback, and
    alerts if a release day passes with nothing new.
 3. **The new files are archived as received**, and a release build starts. A build that finds
-   another one running is queued, not dropped.
+   another one running is queued, not dropped. The survey tables (`weights run`, `silc run`) are
+   never rebuilt beside a run or a build: they refuse to start, and a daily run that finds one going
+   waits for it to finish, and alerts if it doesn't.
 
 ## What a build checks
 
