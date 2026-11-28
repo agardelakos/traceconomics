@@ -229,9 +229,9 @@ def mutation_section(result: dict, root: Path, repo: str) -> list[str]:
     survivors = result["survivors"]
     gaps = sum(equivalent_reason(sv, known) is None for sv in survivors)
     score = "–" if result["score"] is None else f"{result['score']}%"
-    when = f"on {result['started'][:10]} " if result.get("started") else ""
+    when = f", on {result['started'][:10]}" if result.get("started") else ""
     line = (
-        f"**{score}** of {result['mutants']} changes to the engine's code killed by its tests, {when}(commit "
+        f"**{score}** of {result['mutants']} changes to the engine's code killed by its tests{when} (commit "
         f"[`{result['commit'][:7]}`]({commit_link(repo, result['commit'])})); "
         + (f"{len(survivors)} survived, {gaps} not explained yet." if survivors else "none survived.")
         + " Every change, every survivor and the score over time: [Mutation testing](Tests-Mutation)."
