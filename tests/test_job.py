@@ -998,3 +998,100 @@ def test_a_build_asked_for_while_another_runs_is_queued(tmp_path, fake_http, mon
     assert r["release"] == "queued"
     wanted = release.take_wanted(on.releases_dir)
     assert "eurostat/prc_hicp_minr" in wanted["reason"] and wanted["released"] is None
+
+
+# -- the job's lock -----------------------------------------------------------
+
+
+def hold_lock(root: Path, holder: str) -> Path:
+    """Write the job's lock as `holder` would, without holding it open: the test frees it."""
+    lock = job.RunLock(root, holder=holder).__enter__()
+    return lock.path
+
+
+def test_the_lock_names_its_holder(tmp_path):
+    """PY-JOB-044: the job's lock names what holds it; a lock from before holders were named, or a stale one, reads as such
+
+    Given a lock taken by a weights run, a lock holding only a process id, and a lock older than the stale limit
+    When the lock's holder is read
+    Then the first reads "weights run", the second "unknown", and the stale one and a missing one hold nothing
+    And a lock taken without a holder name is the archive run's
+    """
+    import os
+
+    path = hold_lock(tmp_path / "a", "weights run")
+    assert job.lock_holder(path) == "weights run"
+    path.write_text("12345", encoding="utf-8")
+    assert job.lock_holder(path) == "unknown"
+    old = path.stat().st_mtime - job.STALE_LOCK.total_seconds() - 60
+    os.utime(path, (old, old))
+    assert job.lock_holder(path) is None
+    assert job.lock_holder(tmp_path / "missing" / job.LOCK_FILE) is None
+    with job.RunLock(tmp_path / "b") as lock:
+        assert job.lock_holder(lock.path) == "archive run"
+
+
+def test_a_due_run_waits_for_a_weights_run_then_runs(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-045: a due run that finds a weights run holding the lock waits for it, then runs
+
+    Given a weights run holding the job's lock, which ends while the due run waits
+    When the scheduled job runs
+    Then it waits for the lock instead of skipping
+    And once the lock is free it runs and stores the new files
+    """
+    c = cfg(tmp_path)
+    path = hold_lock(c.archive_dir, "weights run")
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if len(waits) == 3:
+            path.unlink()  # the weights run ends
+
+    monkeypatch.setattr(job, "_sleep", sleep)
+    r = job.run(c, now=at(2026, 10, 18, 14))
+    assert waits == [job.LOCK_RETRY.total_seconds()] * 3
+    assert r["result"] == "ok" and r["stored"] > 10
+    assert not path.exists()
+
+
+def test_a_due_run_gives_up_on_a_survey_run_that_never_ends_and_alerts(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-046: a due run gives up after waiting the whole wait for a survey run, alerts and stores nothing
+
+    Given a silc run holding the job's lock that never ends
+    When the scheduled job runs
+    Then it tries again until the survey wait has passed, then raises Locked marked as waited and alerted
+    And an alert naming the holder goes out, and nothing was fetched
+    And the survey run's lock is left in place
+    """
+    c = cfg(tmp_path)
+    path = hold_lock(c.archive_dir, "silc run")
+    waits = []
+    monkeypatch.setattr(job, "_sleep", waits.append)
+    with pytest.raises(job.Locked) as exc:
+        job.run(c, now=at(2026, 10, 18, 14))
+    assert exc.value.waited and exc.value.alert and exc.value.holder == "silc run"
+    assert len(waits) == job.SURVEY_WAIT / job.LOCK_RETRY
+    [alert] = outbox(c)
+    assert "ALERT: archive run skipped: silc run held the lock for 60 minutes" in alert.name + alert.read_text(
+        encoding="utf-8"
+    )
+    assert fake_http.requested == [] and job.lock_holder(path) == "silc run"
+
+
+def test_a_due_run_skips_at_once_beside_another_archive_run(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-047: a due run that finds another archive run holding the lock skips at once, without waiting or alerting
+
+    Given another archive run (a poll's run, say) holding the job's lock
+    When the scheduled job runs
+    Then it raises Locked at once, not marked as waited or alerted
+    And it neither waited, nor sent an alert, nor fetched anything
+    """
+    c = cfg(tmp_path)
+    hold_lock(c.archive_dir, "archive run")
+    waits = []
+    monkeypatch.setattr(job, "_sleep", waits.append)
+    with pytest.raises(job.Locked) as exc:
+        job.run(c, now=at(2026, 10, 18, 14))
+    assert not exc.value.waited and not exc.value.alert
+    assert waits == [] and not (c.archive_dir / "outbox").exists() and fake_http.requested == []

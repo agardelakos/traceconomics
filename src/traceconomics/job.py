@@ -20,6 +20,9 @@ from __future__ import annotations
 
 import json
 import os
+import time as clock
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
@@ -37,6 +40,15 @@ from traceconomics.sources.elstat import history as elstat_history
 STATE_FILE = "state/state.json"
 LOCK_FILE = "state/run.lock"
 STALE_LOCK = timedelta(hours=6)
+# The commands that rebuild the survey tables (weights, groups, limits, SILC tenure) take the job's
+# lock too: they write into the archive, and the daily run and a release build read what they wrote.
+SURVEY_RUNS = ("weights run", "silc run")
+# How long a due run waits for a survey run before it gives up and alerts. `weights run` took about
+# 8 minutes for 2008-2024 and `silc run` 1.5 minutes (2026-11); an hour leaves room for more survey
+# years and stays well under STALE_LOCK. It waits rather than skips: on a release day the poll stops
+# at the run time, so a skipped run would leave the release to the next day.
+SURVEY_WAIT = timedelta(hours=1)
+LOCK_RETRY = timedelta(seconds=30)
 # Cloudflare keeps exact visit-count rows for 7 days: alert while there are still a few left.
 ANALYTICS_ALERT_DAYS = 4
 # Both publishers release at 12:00 Greek time (Eurostat at 11:00 Central European Time, ELSTAT at
@@ -65,31 +77,106 @@ def save_state(root: Path, state: dict) -> None:
 
 
 class Locked(Exception):
-    """Another run holds the lock."""
+    """Another run holds the lock.
 
-    pass
+    `holder` names what holds it ("unknown" for a lock written before locks named their holder),
+    `waited` says whether the run waited for it first, and `alert` whether an alert went out.
+    """
+
+    def __init__(self, message: str, holder: str | None = None, waited: bool = False):
+        super().__init__(message)
+        self.holder = holder
+        self.waited = waited
+        self.alert = False
+
+
+def lock_holder(path: Path) -> str | None:
+    """What holds the lock file at `path`: its holder's name, or None if it is missing or stale.
+
+    A lock older than STALE_LOCK was left by a run that died, so it holds nothing. A lock written as
+    a bare process id (before locks named their holder) reads as "unknown".
+    """
+    try:
+        age = datetime.now().timestamp() - path.stat().st_mtime
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+    if age >= STALE_LOCK.total_seconds():
+        return None
+    try:
+        holder = json.loads(text).get("holder")
+    except ValueError, AttributeError:
+        holder = None
+    return holder if isinstance(holder, str) and holder else "unknown"
+
+
+def _sleep(seconds: float) -> None:
+    clock.sleep(seconds)
 
 
 class RunLock:
-    """Stops two runs (say, a scheduled and a manual one) from writing at once."""
+    """Stops two runs (say, a scheduled and a manual one) from writing at once.
 
-    def __init__(self, root: Path):
+    The lock file names its `holder`, with the process id and the start time. A run that finds the
+    lock held raises Locked at once, unless the holder is one of `wait_for`: then it tries again
+    every `every` until `wait` has passed, and raises Locked (with `waited`) only after that.
+    """
+
+    def __init__(
+        self,
+        root: Path,
+        holder: str = "archive run",
+        wait_for: tuple[str, ...] = (),
+        wait: timedelta = timedelta(0),
+        every: timedelta = LOCK_RETRY,
+    ):
         self.path = root / LOCK_FILE
+        self.holder = holder
+        self.wait_for = wait_for
+        self.every = every
+        self.tries = 1 + int(wait / every) if wait_for else 1
 
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        if self.path.exists():
-            age = datetime.now().timestamp() - self.path.stat().st_mtime
-            if age < STALE_LOCK.total_seconds():
-                raise Locked(f"another run holds {self.path}")
-            self.path.unlink()
+        for attempt in range(self.tries):
+            holder = lock_holder(self.path)
+            if holder is None:
+                break
+            if holder not in self.wait_for or attempt == self.tries - 1:
+                raise Locked(f"another run ({holder}) holds {self.path}", holder, waited=attempt > 0)
+            _sleep(self.every.total_seconds())
+        self.path.unlink(missing_ok=True)  # missing, or stale: left by a run that died
         fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.write(fd, str(os.getpid()).encode())
+        record = {"holder": self.holder, "pid": os.getpid(), "started": iso(utc_now())}
+        os.write(fd, json.dumps(record).encode())
         os.close(fd)
         return self
 
     def __exit__(self, *exc):
         self.path.unlink(missing_ok=True)
+
+
+@contextmanager
+def _daily_lock(config: Config, root: Path) -> Iterator[RunLock]:
+    """The job's lock for a due run: it waits for a survey run holding it, and alerts if that never ends."""
+    try:
+        lock = RunLock(root, wait_for=SURVEY_RUNS, wait=SURVEY_WAIT).__enter__()
+    except Locked as exc:
+        if exc.waited:
+            minutes = int(SURVEY_WAIT.total_seconds() // 60)
+            notify(
+                config,
+                f"ALERT: archive run skipped: {exc.holder} held the lock for {minutes} minutes",
+                f"The archive run waited {minutes} minutes for `{exc.holder}` to finish, then gave up.\n"
+                f"{exc}\n\nIf that command is no longer running, its lock is left over: delete the "
+                "lock file, then run `traceconomics archive`.",
+            )
+            exc.alert = True
+        raise
+    try:
+        yield lock
+    finally:
+        lock.__exit__(None, None, None)
 
 
 # -- when to run ------------------------------------------------------------
@@ -243,7 +330,7 @@ def run(
         _run_sources(ctx, state)
         return {"result": "dry-run", "due": due.reason, "planned": ctx.planned}
 
-    with RunLock(root):
+    with _daily_lock(config, root):
         archive.clean_tmp()
         floor = state.get("last_good_run")
         _run_sources(ctx, state)

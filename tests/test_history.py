@@ -241,6 +241,7 @@ def test_a_lock_left_by_a_dead_run_is_taken_over(tmp_path):
     Then it succeeds and the lock file holds the new run's process ID
     And after the run the lock is gone
     """
+    import json
     import os
 
     from traceconomics import job
@@ -251,5 +252,5 @@ def test_a_lock_left_by_a_dead_run_is_taken_over(tmp_path):
     old = lock.stat().st_mtime - job.STALE_LOCK.total_seconds() - 60
     os.utime(lock, (old, old))
     with job.RunLock(tmp_path):
-        assert lock.read_text(encoding="utf-8") == str(os.getpid())
+        assert json.loads(lock.read_text(encoding="utf-8"))["pid"] == os.getpid()
     assert not lock.exists()

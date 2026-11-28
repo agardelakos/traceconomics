@@ -1153,3 +1153,103 @@ def test_check_figures_prints_each_problem_and_fails_on_any(run, tmp_path, monke
     with pytest.raises(SystemExit) as exc:
         run("check", "figures", "--data", str(tmp_path))
     assert "needs --data" in str(exc.value.code)
+
+
+# -- the survey runs and the job's lock ----------------------------------------------------------
+
+
+def _survey_stand_in(monkeypatch, module, calls, check=None):
+    """Put a stand-in for `traceconomics.local.<module>` in place (it needs no pandas): its `run`
+    records each call, runs `check` while it works, and returns one report line."""
+    import sys
+
+    import traceconomics.local as local
+
+    def work(*args, **kwargs):
+        calls.append(args)
+        if check:
+            check()
+        return [{"year": 2024, "stored": 1}]
+
+    stub = SimpleNamespace(run=work)
+    monkeypatch.setitem(sys.modules, f"traceconomics.local.{module}", stub)
+    monkeypatch.setattr(local, module, stub, raising=False)
+
+
+@pytest.mark.parametrize("command", ["weights", "silc"])
+def test_a_survey_run_refuses_beside_another_run(setup, run, monkeypatch, command):
+    """PY-CLI-053: weights run and silc run refuse to start while another run holds the job's lock
+
+    Given the daily run holding the job's lock in the archive
+    When weights run or silc run is run
+    Then it exits with code 1
+    And it prints that it refused, naming the holder, and that nothing was archived
+    And the survey code never ran, and the other run's lock is still in place
+    """
+    calls = []
+    _survey_stand_in(monkeypatch, command, calls)
+    with job.RunLock(setup.cfg.archive_dir):
+        code, out = run(command, "run")
+        assert job.lock_holder(setup.cfg.archive_dir / job.LOCK_FILE) == "archive run"
+    assert code == 1
+    assert out.startswith("Refused: another run (archive run) holds") and "nothing was archived" in out
+    assert calls == []
+
+
+def test_a_survey_run_refuses_while_a_release_build_runs(setup, run, monkeypatch):
+    """PY-CLI-054: weights run refuses to start while a release build runs
+
+    Given a release build holding the release builds' lock, and the job's lock free
+    When weights run is run
+    Then it exits with code 1
+    And it prints that a release build is running and that nothing was archived
+    And the survey code never ran, and it took no lock in the archive
+
+    A build's steps read the survey tables, so they must not change under it.
+    """
+    calls = []
+    _survey_stand_in(monkeypatch, "weights", calls)
+    with job.RunLock(setup.cfg.release.releases_dir, holder="release build"):
+        code, out = run("weights", "run")
+    assert code == 1
+    assert out.startswith("Refused: a release build is running (release build)") and "nothing was archived" in out
+    assert calls == [] and not (setup.cfg.archive_dir / job.LOCK_FILE).exists()
+
+
+@pytest.mark.parametrize("command", ["weights", "silc"])
+def test_a_survey_run_holds_the_jobs_lock_while_it_works(setup, run, monkeypatch, command):
+    """PY-CLI-055: weights run and silc run hold the job's lock, under their own name, while they work
+
+    Given no other run and no release build
+    When weights run or silc run is run
+    Then while its survey code works, the job's lock names that command as its holder
+    And it exits with code 0, printing the survey code's report line
+    And the lock is gone afterwards
+    """
+    seen = []
+    lock = setup.cfg.archive_dir / job.LOCK_FILE
+    _survey_stand_in(monkeypatch, command, [], check=lambda: seen.append(job.lock_holder(lock)))
+    code, out = run(command, "run", "--years", "2024")
+    assert code == 0 and seen == [f"{command} run"]
+    assert json.loads(out.splitlines()[-1]) == {"year": 2024, "stored": 1}
+    assert not lock.exists()
+
+
+@pytest.mark.parametrize("alert, expected", [(False, 0), (True, 1)], ids=["skipped", "gave up"])
+def test_a_run_that_gave_up_waiting_for_the_lock_fails(setup, run, monkeypatch, alert, expected):
+    """PY-CLI-056: a run that waited for the lock, gave up and alerted fails; a plain skip passes
+
+    Given an archive run that finds the lock held, either skipping at once or giving up after a wait and an alert
+    When the archive command is run
+    Then it prints that the run was skipped
+    And it exits with code 0 for the plain skip and code 1 for the run that gave up
+    """
+
+    def locked(*args, **kwargs):
+        exc = job.Locked("another run (weights run) holds the lock", "weights run", waited=alert)
+        exc.alert = alert
+        raise exc
+
+    monkeypatch.setattr(job, "run", locked)
+    code, out = run("archive")
+    assert code == expected and out.startswith("Skipped: another run (weights run) holds")
