@@ -73,7 +73,7 @@ def fetch_years(ctx: RunContext, years: list[int]) -> list[str]:
             continue
         found = table07_doc(page, year)
         if found is None:
-            ctx.failures.append(f"{SOURCE}: no table 07 for {year} on {url}")
+            ctx.fail(SOURCE, f"page-cpi-{year}-M12", f"no table 07 for {year} on {url}")
             continue
         doc, title = found
         for locale, dataset in (("en", f"doc-{doc}"), ("el", f"doc-{doc}-el")):

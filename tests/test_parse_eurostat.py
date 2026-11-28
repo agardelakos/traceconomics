@@ -221,7 +221,7 @@ class _FetchContext:
     def __init__(self, answer, tmp_path):
         from types import SimpleNamespace
 
-        self.dry_run, self.failures, self.planned, self.logged, self.fetched = False, [], [], [], []
+        self.dry_run, self.failures, self.failed, self.planned, self.logged, self.fetched = False, [], [], [], [], []
         self.archive = SimpleNamespace(
             new_tmp=lambda: tmp_path / "tmp",
             latest=lambda source, dataset: None,
@@ -231,6 +231,11 @@ class _FetchContext:
 
     def fetch_and_store(self, *args, **kwargs):
         self.fetched.append(args)
+
+    def fail(self, source, dataset, detail):
+        from traceconomics.sources.base import RunContext
+
+        RunContext.fail(self, source, dataset, detail)  # the real method: the same failure text
 
 
 def test_update_check_reports_a_failed_fetch_and_downloads_nothing(tmp_path):

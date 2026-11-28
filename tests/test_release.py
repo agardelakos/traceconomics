@@ -300,6 +300,35 @@ def test_only_files_that_feed_the_store_trigger_a_release(tmp_path):
     assert release.feeds_store(None, results) == ["eurostat/prc_hicp_minr"]
 
 
+def test_only_failed_release_inputs_block_the_build():
+    """PY-REL-038: only a failed release input blocks the release build
+
+    Given failed store inputs (Eurostat's HICP, an ELSTAT document, DG EMPL's table)
+    And a failed ELSTAT publication page
+    And failed sources that feed nothing (calendars, microdata catalogue, metadata page, terms pages)
+    When the blocking failures are picked
+    Then only the store inputs and the publication page are listed, sorted
+    """
+    failed = [
+        ("elstat", "calendar"),
+        ("eurostat", "prc_hicp_minr"),
+        ("eurostat", "calendar"),
+        ("elstat", "doc-604757"),
+        ("elstat", "puf-catalogue"),
+        ("elstat", "page-cpi"),
+        ("eurostat", "prc_hicp_esms"),
+        ("ec-empl", "lmp_rjru"),
+        ("eurostat", "terms-copyright"),
+        ("elstat", "terms-reuse"),
+    ]
+    assert release.blocking(failed) == [
+        "ec-empl/lmp_rjru",
+        "elstat/doc-604757",
+        "elstat/page-cpi",
+        "eurostat/prc_hicp_minr",
+    ]
+
+
 def test_promoting_to_production_publishes_on_the_public_address(tmp_path, host):
     """PY-REL-009: a promote to production deploys the build and checks it on the public address
 

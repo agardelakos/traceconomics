@@ -110,7 +110,7 @@ def run(ctx: RunContext, state: dict) -> list[date]:
         try:
             dates = release_dates(data)
         except (ValueError, KeyError) as exc:
-            ctx.failures.append(f"{SOURCE}/calendar: unreadable ({exc}); the format may have changed")
+            ctx.fail(SOURCE, "calendar", f"unreadable ({exc}); the format may have changed")
 
     before = len(ctx.results)
     for dataset in LIVE:
@@ -171,11 +171,11 @@ def check_and_fetch(
         _, xml = ctx.http.get_bytes(flow, tmp)
     except FetchError as exc:
         ctx.archive.log_failure(source, dataset, flow, str(exc))
-        ctx.failures.append(f"{source}/{dataset}: {exc}")
+        ctx.fail(source, dataset, str(exc))
         return
     updated = last_update(xml)
     if updated is None:
-        ctx.failures.append(f"{source}/{dataset}: no UPDATE_DATA in the dataflow; the format may have changed")
+        ctx.fail(source, dataset, "no UPDATE_DATA in the dataflow; the format may have changed")
         return
     latest = ctx.archive.latest(source, dataset)
     if latest is not None and ctx.archive.manifest(latest).get("eurostat_updated") == updated:

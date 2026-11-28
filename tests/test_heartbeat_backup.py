@@ -209,6 +209,7 @@ def test_watchdog_rule():
     When it judges a heartbeat
     Then a fresh heartbeat with result ok passes
     And a fresh heartbeat with result not-due passes
+    And a fresh heartbeat with result ok-with-failures passes (only sources feeding no release input failed)
     And one 26 hours old fails, saying "26 hours"
     And a fresh one reporting failures fails, saying "failures"
     And one with no time fails with "the heartbeat has no time"
@@ -219,6 +220,7 @@ def test_watchdog_rule():
     now = datetime(2026, 11, 10, 13, 0, tzinfo=UTC)
     assert w.verdict({"started": "2026-11-10T11:00:02Z", "result": "ok"}, now) is None
     assert w.verdict({"started": "2026-11-10T10:00:02Z", "result": "not-due"}, now) is None
+    assert w.verdict({"started": "2026-11-10T11:00:02Z", "result": "ok-with-failures", "failures": 1}, now) is None
     # Winter time: the run is at 11:00 UTC. One missed day leaves a heartbeat 26 hours old.
     assert "26 hours" in w.verdict({"started": "2026-11-09T11:00:02Z", "result": "ok"}, now)
     assert "failures" in w.verdict({"started": "2026-11-10T11:00:02Z", "result": "failures", "failures": 2}, now)

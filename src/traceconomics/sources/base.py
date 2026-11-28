@@ -150,6 +150,9 @@ class RunContext:
     dry_run: bool = False
     results: list[StoreResult] = field(default_factory=list)
     failures: list[str] = field(default_factory=list)
+    # The archived (source, dataset) of each failure, in step with `failures`: what the job reads
+    # to tell a failure that leaves a release input stale from one that feeds nothing.
+    failed: list[tuple[str, str]] = field(default_factory=list)
     alerts: list[str] = field(default_factory=list)
     # Release topics ("elstat-cpi", "eurostat-hicp", ...) whose files came with new content in
     # this run: the evidence that a release day's release has arrived (job.awaited).
@@ -157,6 +160,11 @@ class RunContext:
     # Worth knowing, nothing to act on: reported without marking the run's email as an alert.
     notes: list[str] = field(default_factory=list)
     planned: list[str] = field(default_factory=list)
+
+    def fail(self, source: str, dataset: str, detail: str) -> None:
+        """Report a failure of one archived dataset (every failure goes through here)."""
+        self.failures.append(f"{source}/{dataset}: {detail}")
+        self.failed.append((source, dataset))
 
     def fetch_and_store(
         self,
@@ -183,7 +191,7 @@ class RunContext:
             resp = self.http.download(url, tmp)
         except FetchError as exc:
             self.archive.log_failure(source, dataset, url, str(exc))
-            self.failures.append(f"{source}/{dataset}: {exc}")
+            self.fail(source, dataset, str(exc))
             return None, None
         data = tmp.read_bytes() if tmp.stat().st_size <= 5_000_000 else None
         content_sha = None
