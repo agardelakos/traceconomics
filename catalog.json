@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "d5740f42272f5b289fbe4f4bd1afb774bcd8da4f",
- "generated": "2026-11-28T18:31:34Z",
+ "commit": "c07fdcb524e6f373486e720ac7e09f1e46f0ec72",
+ "generated": "2026-11-28T18:59:25Z",
  "missing": [],
  "cases": [
   {
@@ -5894,7 +5894,7 @@
    "suite": "pytest",
    "title": "The real registry has exactly one entry for every CI job and release step",
    "file": "tests/test_checks_page.py",
-   "line": 210,
+   "line": 211,
    "node": "tests/test_checks_page.py::test_the_real_registry_is_complete",
    "given": [
     "the repository's own registry, workflow, release steps and site checks"
@@ -5919,7 +5919,7 @@
    "suite": "pytest",
    "title": "A new CI job, showcase job, schedule or release step without an entry, or an entry without one, is reported",
    "file": "tests/test_checks_page.py",
-   "line": 221,
+   "line": 222,
    "node": "tests/test_checks_page.py::test_a_job_or_step_without_an_entry_is_found",
    "given": [
     "a made-up repository whose registry matches its sources"
@@ -5945,7 +5945,7 @@
    "suite": "pytest",
    "title": "Only the keys directly under `jobs:` are read as jobs",
    "file": "tests/test_checks_page.py",
-   "line": 259,
+   "line": 260,
    "node": "tests/test_checks_page.py::test_the_jobs_are_read_only_under_jobs",
    "given": [
     "a workflow with keys under `on:`, jobs with a comment after their name, and nested keys"
@@ -5969,7 +5969,7 @@
    "suite": "pytest",
    "title": "The site checks are read from the header only, and a gap in their numbers is reported",
    "file": "tests/test_checks_page.py",
-   "line": 270,
+   "line": 271,
    "node": "tests/test_checks_page.py::test_a_gap_in_the_site_checks_numbers_is_found",
    "given": [
     "a made-up checks.mjs with two numbered header checks, one over two lines, and a numbered comment below"
@@ -5995,7 +5995,7 @@
    "suite": "pytest",
    "title": "The repository checks are the test files marked `repository`, with their docstring's first sentence",
    "file": "tests/test_checks_page.py",
-   "line": 290,
+   "line": 291,
    "node": "tests/test_checks_page.py::test_the_repository_checks_are_the_files_marked_repository",
    "given": [
     "a made-up repository with one test file marked repository and one marked unit"
@@ -6019,7 +6019,7 @@
    "suite": "pytest",
    "title": "The registry's required checks must match the branch rules on main",
    "file": "tests/test_checks_page.py",
-   "line": 301,
+   "line": 302,
    "node": "tests/test_checks_page.py::test_the_required_checks_are_compared_with_the_branch_rules",
    "given": [
     "the made-up registry, which requires `python` and code scanning results"
@@ -6046,7 +6046,7 @@
    "suite": "pytest",
    "title": "The page is not written while the registry disagrees with the sources or the rules",
    "file": "tests/test_checks_page.py",
-   "line": 319,
+   "line": 320,
    "node": "tests/test_checks_page.py::test_nothing_is_written_while_anything_disagrees",
    "given": [
     "a made-up repository with a job missing from its registry",
@@ -6073,7 +6073,7 @@
    "suite": "pytest",
    "title": "The page shows every check by when it runs: job, setting, showcase job, schedule, release step",
    "file": "tests/test_checks_page.py",
-   "line": 341,
+   "line": 342,
    "node": "tests/test_checks_page.py::test_the_page_shows_each_part",
    "given": [
     "a made-up repository and rules that match its registry"
@@ -6084,6 +6084,7 @@
    "then": [
     "it lists the jobs with whether each is required, and names the badges job as not a check",
     "it lists the linters' settings read from their files, the site checks and the repository check",
+    "Prettier's file types are the ones its check script's patterns reach",
     "it shows the coverage floor read from the code",
     "the release steps in order, as check or build, with their commands in order",
     "the showcase jobs after integration, the schedules read from the workflows, the continuous and runtime checks",
@@ -6103,7 +6104,7 @@
    "suite": "pytest",
    "title": "Stylelint appears on the page once its configuration exists",
    "file": "tests/test_checks_page.py",
-   "line": 386,
+   "line": 389,
    "node": "tests/test_checks_page.py::test_stylelint_is_listed_once_it_is_set_up",
    "given": [
     "a made-up repository with a Stylelint configuration that extends two shared configs"
@@ -6127,7 +6128,7 @@
    "suite": "pytest",
    "title": "The real page is byte-identical from run to run and holds nothing private",
    "file": "tests/test_checks_page.py",
-   "line": 400,
+   "line": 403,
    "node": "tests/test_checks_page.py::test_the_real_page_gives_the_same_bytes_and_nothing_private",
    "given": [
     "the repository's own files"
@@ -6152,7 +6153,7 @@
    "suite": "pytest",
    "title": "The command line reads the rules from a file and writes the page",
    "file": "tests/test_checks_page.py",
-   "line": 419,
+   "line": 422,
    "node": "tests/test_checks_page.py::test_the_command_line_reads_the_rules",
    "given": [
     "a made-up repository and a file with rules that match its registry"
@@ -6176,7 +6177,7 @@
    "suite": "pytest",
    "title": "Tags named in a source stay text, and Stylelint's opening comment describes it",
    "file": "tests/test_checks_page.py",
-   "line": 438,
+   "line": 441,
    "node": "tests/test_checks_page.py::test_text_from_sources_stays_text",
    "given": [
     "a made-up repository whose site check and repository test name an HTML tag",
@@ -13233,7 +13234,7 @@
    "suite": "pytest",
    "title": "Ruff formats and lints only the project's own Python, never the fixtures",
    "file": "tests/test_lint_config.py",
-   "line": 36,
+   "line": 37,
    "node": "tests/test_lint_config.py::test_ruff_reaches_only_the_projects_python",
    "given": [
     "Ruff's settings in pyproject.toml"
@@ -13259,7 +13260,7 @@
    "suite": "pytest",
    "title": "Prettier's ignore file lists every path that must not be rewritten",
    "file": "tests/test_lint_config.py",
-   "line": 51,
+   "line": 52,
    "node": "tests/test_lint_config.py::test_prettier_ignores_every_protected_path",
    "given": [
     "the site's .prettierignore"
@@ -13285,7 +13286,7 @@
    "suite": "pytest",
    "title": "the format and format:check scripts cover the same files with the same settings",
    "file": "tests/test_lint_config.py",
-   "line": 72,
+   "line": 73,
    "node": "tests/test_lint_config.py::test_prettier_scripts_check_what_they_write",
    "given": [
     "the site's npm scripts"
@@ -13307,11 +13308,36 @@
    "layer": "repository"
   },
   {
+   "id": "PY-STYLE-005",
+   "suite": "pytest",
+   "title": "every YAML file in the repository is formatted, or left out on purpose",
+   "file": "tests/test_lint_config.py",
+   "line": 108,
+   "node": "tests/test_lint_config.py::test_prettier_reaches_every_yaml_file",
+   "given": [
+    "the files git tracks, and new ones not ignored yet"
+   ],
+   "when": [
+    "each .yml, .yaml and .cff file is matched against the format:check patterns and .prettierignore"
+   ],
+   "then": [
+    "every one is matched by a pattern or listed in the ignore file",
+    "so a new workflow, issue form or config file can't slip past the lint job unformatted"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
    "id": "PY-STYLE-004",
    "suite": "pytest",
    "title": "ESLint skips the served files and generated output",
    "file": "tests/test_lint_config.py",
-   "line": 93,
+   "line": 130,
    "node": "tests/test_lint_config.py::test_eslint_ignores_served_and_generated_files",
    "given": [
     "the site's eslint.config.mjs"
