@@ -18,7 +18,13 @@ reason = "the browser offers no full screen; the data hold one HICP case or the 
 path = "site/tests/ui/groups.ui.ts"
 kind = "test.skip()"
 count = 4
-reason = "the data have a PPS version of our limits or not, and the two limits' income years match or not (two pairs of tests, one per case; the made-up data cover one case of each)"
+reason = "the data have a PPS version of our limits or not, and the two limits' income years match or not (two pairs of tests, one per case; the made-up data's silc-behind state runs PW-GRP-016 and 018, every other state PW-GRP-012 and 017)"
+
+[[skip]]
+path = "site/tests/ui/consistency.ui.ts"
+kind = "test.skip()"
+count = 1
+reason = "the Groups page links to the income limits question only when both limits are for the same income year (the made-up data's silc-behind state has them for different years)"
 
 [[skip]]
 path = "site/tests/ui/sensors.ui.ts"
@@ -43,6 +49,12 @@ path = "tests/selenium/conftest.py"
 kind = "pytest.skip()"
 count = 1
 reason = "host tests need --base-url: a server that applies the site's headers"
+
+[[skip]]
+path = "tests/selenium/test_consistency.py"
+kind = "pytest.skip()"
+count = 1
+reason = "the Groups page links to the income limits question only when both limits are for the same income year (the made-up data's silc-behind state has them for different years)"
 
 [[skip]]
 path = "tests/test_catalog.py"

@@ -267,8 +267,13 @@ def test_income_panel_other_size_and_pps(site):
     And the ranges in euros follow from our limits for that size, then from Eurostat's
     And in PPS they follow from Eurostat's limits in PPS
     And back on our limits they follow from ours in PPS, or, with no PPS for our year, PPS is greyed with its reason and the ranges are in euros
+    And with no PPS for our year, PPS is greyed with its reason from the moment the page opens
     """
     site.open(PAGE.format(lang="en"))
+    if cutoffs()["top_cutoffs_pps"] is None:
+        # Greyed as drawn, not only once the reader switches back to our limits.
+        assert not site.find('input[name="income-unit"][value="pps"]').is_enabled()
+        site.visible("[data-income-role=pps-none]")
     assert not site.find("[data-income-role=other]").is_displayed()
     _choose(site, "household", "other")
     site.visible("[data-income-role=other]")
@@ -299,6 +304,7 @@ def test_income_panel_starts_from_our_limits_and_says_how_they_are_made(site):
     And a note gives our limits' survey year, income year and range of standard errors
     And a note gives Eurostat's survey and income years
     And if both are for the same income year, the poorest fifth's limits are compared in numbers, with the gap in percent
+    And if not, there is no comparison and no link to every year side by side in the consistency topic
     """
     ours, eu = cutoffs(), cutoffs("eurostat")
     site.open(PAGE.format(lang="en"))
@@ -330,6 +336,11 @@ def test_income_panel_starts_from_our_limits_and_says_how_they_are_made(site):
             "[data-income-role=compare]",
             t("en", "income.source.compare", income=ours["income_year"], eurostat=eur(a), ours=eur(b), diff=diff),
         )
+    else:
+        # Limits for different income years aren't compared, and the link to the year-by-year
+        # comparison sits only beside that note.
+        assert site.all("[data-income-role=compare]") == []
+        assert site.all("[data-income-role=compare-link]") == []
 
 
 # --- household types ----------------------------------------------------------------------------

@@ -148,6 +148,11 @@ def test_question_reached_from_groups_lines_up_sources(site):
     And its table has a row per income year with both sources' poorest-fifth limits and the gap
     And the values match checks.json
     """
+    # The Groups page links here only beside its note comparing the two limits, which it shows only
+    # when both are for the same income year.
+    limits = json.loads((DIST / "data/v1/gr/m1/latest/income-limits.json").read_text(encoding="utf-8"))
+    if limits["eurostat"]["income_year"] != limits["ours"]["income_year"]:
+        pytest.skip("in these data Eurostat's limits are for another income year")
     q = next(x for x in _results()["questions"] if x["id"] == "gr-income-limits")
     site.open("/en/gr/inflation-by-group/groups/")
     site.find('[data-income-role="compare-link"] a').click()

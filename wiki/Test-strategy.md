@@ -133,6 +133,7 @@ Real data pass through a few **states** every month and year, and the site must 
 - `hicp-caught-up`: Eurostat's HICP has caught up: the rest of every month.
 - `january`: A new year's first month (January's CPI, out in February): a new chain link at December and, for the new year, weights from a first estimate; the HICP still ends in December.
 - `new-survey`: A new survey year has come in: the last year's weights go from a first estimate to final.
+- `silc-behind`: Eurostat's income limits for our newest survey's income year aren't out yet: our limits have no PPS version, and Eurostat's are for an earlier income year, so the two aren't compared.
 
 <!-- /gen -->
 

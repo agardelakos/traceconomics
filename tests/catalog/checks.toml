@@ -54,7 +54,7 @@ local = [".venv/bin/python -I -m coverage run -m pytest", ".venv/bin/python -I -
 [[ci]]
 key = "data-states"
 name = "Other data states"
-what = "The site's checks and browser tests again on each other state of the made-up data (January, a new survey year, the HICP caught up)."
+what = "The site's checks and browser tests again on each other state of the made-up data (January, a new survey year, the HICP caught up, Eurostat's income limits behind)."
 local = [".venv/bin/python tests/sitedata.py site/public/data --state <state>", "cd site && npm run check && npm run test:ui"]
 
 [[ci]]

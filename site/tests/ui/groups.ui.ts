@@ -507,7 +507,10 @@ test.describe("the income panel", () => {
       id: "PW-GRP-018",
       given: "the Groups page, built from our limits and Eurostat's for different income years",
       when: "the income panel's notes are read",
-      then: "there is no note comparing the two",
+      then: [
+        "there is no note comparing the two",
+        "there is no link to every year side by side in the consistency topic",
+      ],
     }),
     async ({ page }) => {
       test.skip(
@@ -517,6 +520,7 @@ test.describe("the income panel", () => {
       await page.goto(PAGE);
       await expect(panel(page).locator('[data-income-role="ours-note"]')).toBeVisible();
       await expect(panel(page).locator('[data-income-role="compare"]')).toHaveCount(0);
+      await expect(panel(page).locator('[data-income-role="compare-link"]')).toHaveCount(0);
     },
   );
 });

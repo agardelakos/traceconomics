@@ -14,7 +14,8 @@ the generation time in `metadata.json`, as with real builds.
     python tests/sitedata.py <out> [--state NAME] [--values a|b]   # e.g. site/public/data (its made-up inputs go in a temporary folder)
 
 Real data pass through a few states every month and year (the HICP a month behind the CPI, then
-caught up; a new year's January; a new survey year), and the site must work in each. `--state`
+caught up; a new year's January; a new survey year; Eurostat's income limits not yet out for our
+newest survey's income year), and the site must work in each. `--state`
 writes the data in one of them (`STATES`); the default is the HICP a month behind. The site's
 browser tests run on every state in CI, so a test or a page that assumes one state fails there,
 not on a release day.
@@ -47,6 +48,10 @@ LAST_MONTH = 9  # the made-up data end in September of the last year
 HICP_LAST = (LAST, LAST_MONTH - 1)  # (year, month)
 HICP_LAST_MONTH = HICP_LAST[1]
 SURVEYS = range(2008, 2025)
+# The last EU-SILC survey year with Eurostat's income limits. Survey y describes incomes of y - 1,
+# so the year after our newest household survey gives our limits a PPS version and a comparison
+# with Eurostat's (the Groups page's income panel); without it, neither.
+SILC_LAST = 2025
 PUBLISHED = datetime(2026, 10, 1)
 
 # The states real data pass through, each a full data set. The values above are the default's.
@@ -56,6 +61,7 @@ STATES = {
         "last": (2026, 9),
         "hicp_last": (2026, 8),
         "surveys": range(2008, 2025),
+        "silc_last": 2025,
         "published": (2026, 10, 1),
     },
     # Eurostat's HICP has caught up: the rest of every month.
@@ -63,13 +69,35 @@ STATES = {
         "last": (2026, 9),
         "hicp_last": (2026, 9),
         "surveys": range(2008, 2025),
+        "silc_last": 2025,
         "published": (2026, 10, 20),
     },
     # A new year's first month (January's CPI, out in February): a new chain link at December and,
     # for the new year, weights from a first estimate; the HICP still ends in December.
-    "january": {"last": (2027, 1), "hicp_last": (2026, 12), "surveys": range(2008, 2025), "published": (2027, 2, 13)},
+    "january": {
+        "last": (2027, 1),
+        "hicp_last": (2026, 12),
+        "surveys": range(2008, 2025),
+        "silc_last": 2025,
+        "published": (2027, 2, 13),
+    },
     # A new survey year has come in: the last year's weights go from a first estimate to final.
-    "new-survey": {"last": (2026, 9), "hicp_last": (2026, 8), "surveys": range(2008, 2026), "published": (2026, 10, 1)},
+    "new-survey": {
+        "last": (2026, 9),
+        "hicp_last": (2026, 8),
+        "surveys": range(2008, 2026),
+        "silc_last": 2026,
+        "published": (2026, 10, 1),
+    },
+    # Eurostat's income limits for our newest survey's income year aren't out yet: our limits have
+    # no PPS version, and Eurostat's are for an earlier income year, so the two aren't compared.
+    "silc-behind": {
+        "last": (2026, 9),
+        "hicp_last": (2026, 8),
+        "surveys": range(2008, 2025),
+        "silc_last": 2024,
+        "published": (2026, 10, 1),
+    },
 }
 DEFAULT_STATE = "hicp-behind"
 
@@ -91,12 +119,13 @@ def use_values(name: str) -> None:
 
 def use_state(name: str) -> None:
     """Make the module's data describe one of `STATES` (module-wide, as the generator reads these names)."""
-    global LAST, LAST_MONTH, HICP_LAST, HICP_LAST_MONTH, SURVEYS, PUBLISHED
+    global LAST, LAST_MONTH, HICP_LAST, HICP_LAST_MONTH, SURVEYS, SILC_LAST, PUBLISHED
     state = STATES[name]
     LAST, LAST_MONTH = state["last"]
     HICP_LAST = state["hicp_last"]
     HICP_LAST_MONTH = HICP_LAST[1]
     SURVEYS = state["surveys"]
+    SILC_LAST = state["silc_last"]
     PUBLISHED = datetime(*state["published"])
 
 
@@ -373,9 +402,9 @@ def _group_count_rows():
 
 def _silc_rows():
     """Eurostat's limits (EU-SILC survey y describes incomes of y - 1): about 4% under ours, as in
-    the real data (a little more in the second value set), for the survey years after each made-up
-    household survey."""
-    for survey in range(SURVEYS[0] + 1, SURVEYS[-1] + 2):
+    the real data (a little more in the second value set), from the survey year after the first
+    made-up household survey to `SILC_LAST`."""
+    for survey in range(SURVEYS[0] + 1, SILC_LAST + 1):
         for k in range(1, 5):
             eur = round(_limit(survey - 1, k) * (0.96 if not SALT else 0.947))
             for unit, v in (("EUR", eur), ("PPS", round(eur * PPS_PER_EUR))):
