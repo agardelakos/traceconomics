@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "c07fdcb524e6f373486e720ac7e09f1e46f0ec72",
- "generated": "2026-11-28T18:59:25Z",
+ "commit": "7d1690e8b7f7aef120412cee7375dfd11f1d6eb5",
+ "generated": "2026-11-28T19:23:30Z",
  "missing": [],
  "cases": [
   {
@@ -7409,6 +7409,118 @@
    "layer": "unit"
   },
   {
+   "id": "PY-CLI-053",
+   "suite": "pytest",
+   "title": "weights run and silc run refuse to start while another run holds the job's lock",
+   "file": "tests/test_cli.py",
+   "line": 1179,
+   "node": "tests/test_cli.py::test_a_survey_run_refuses_beside_another_run",
+   "given": [
+    "the daily run holding the job's lock in the archive"
+   ],
+   "when": [
+    "weights run or silc run is run"
+   ],
+   "then": [
+    "it exits with code 1",
+    "it prints that it refused, naming the holder, and that nothing was archived",
+    "the survey code never ran, and the other run's lock is still in place"
+   ],
+   "notes": "",
+   "examples": [
+    "weights",
+    "silc"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-CLI-054",
+   "suite": "pytest",
+   "title": "weights run refuses to start while a release build runs",
+   "file": "tests/test_cli.py",
+   "line": 1199,
+   "node": "tests/test_cli.py::test_a_survey_run_refuses_while_a_release_build_runs",
+   "given": [
+    "a release build holding the release builds' lock, and the job's lock free"
+   ],
+   "when": [
+    "weights run is run"
+   ],
+   "then": [
+    "it exits with code 1",
+    "it prints that a release build is running and that nothing was archived",
+    "the survey code never ran, and it took no lock in the archive"
+   ],
+   "notes": "A build's steps read the survey tables, so they must not change under it.",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-CLI-055",
+   "suite": "pytest",
+   "title": "weights run and silc run hold the job's lock, under their own name, while they work",
+   "file": "tests/test_cli.py",
+   "line": 1219,
+   "node": "tests/test_cli.py::test_a_survey_run_holds_the_jobs_lock_while_it_works",
+   "given": [
+    "no other run and no release build"
+   ],
+   "when": [
+    "weights run or silc run is run"
+   ],
+   "then": [
+    "while its survey code works, the job's lock names that command as its holder",
+    "it exits with code 0, printing the survey code's report line",
+    "the lock is gone afterwards"
+   ],
+   "notes": "",
+   "examples": [
+    "weights",
+    "silc"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-CLI-056",
+   "suite": "pytest",
+   "title": "a run that waited for the lock, gave up and alerted fails; a plain skip passes",
+   "file": "tests/test_cli.py",
+   "line": 1238,
+   "node": "tests/test_cli.py::test_a_run_that_gave_up_waiting_for_the_lock_fails",
+   "given": [
+    "an archive run that finds the lock held, either skipping at once or giving up after a wait and an alert"
+   ],
+   "when": [
+    "the archive command is run"
+   ],
+   "then": [
+    "it prints that the run was skipped",
+    "it exits with code 0 for the plain skip and code 1 for the run that gave up"
+   ],
+   "notes": "",
+   "examples": [
+    "skipped",
+    "gave up"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-CLI-038",
    "suite": "pytest",
    "title": "weights run builds every archived survey year unless years are given",
@@ -13220,6 +13332,107 @@
    "then": [
     "the run records its release build as queued",
     "the queued build names the run's new data, for the running build to start when it ends"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-JOB-044",
+   "suite": "pytest",
+   "title": "the job's lock names what holds it; a lock from before holders were named, or a stale one, reads as such",
+   "file": "tests/test_job.py",
+   "line": 1012,
+   "node": "tests/test_job.py::test_the_lock_names_its_holder",
+   "given": [
+    "a lock taken by a weights run, a lock holding only a process id, and a lock older than the stale limit"
+   ],
+   "when": [
+    "the lock's holder is read"
+   ],
+   "then": [
+    "the first reads \"weights run\", the second \"unknown\", and the stale one and a missing one hold nothing",
+    "a lock taken without a holder name is the archive run's"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-JOB-045",
+   "suite": "pytest",
+   "title": "a due run that finds a weights run holding the lock waits for it, then runs",
+   "file": "tests/test_job.py",
+   "line": 1034,
+   "node": "tests/test_job.py::test_a_due_run_waits_for_a_weights_run_then_runs",
+   "given": [
+    "a weights run holding the job's lock, which ends while the due run waits"
+   ],
+   "when": [
+    "the scheduled job runs"
+   ],
+   "then": [
+    "it waits for the lock instead of skipping",
+    "once the lock is free it runs and stores the new files"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-JOB-046",
+   "suite": "pytest",
+   "title": "a due run gives up after waiting the whole wait for a survey run, alerts and stores nothing",
+   "file": "tests/test_job.py",
+   "line": 1058,
+   "node": "tests/test_job.py::test_a_due_run_gives_up_on_a_survey_run_that_never_ends_and_alerts",
+   "given": [
+    "a silc run holding the job's lock that never ends"
+   ],
+   "when": [
+    "the scheduled job runs"
+   ],
+   "then": [
+    "it tries again until the survey wait has passed, then raises Locked marked as waited and alerted",
+    "an alert naming the holder goes out, and nothing was fetched",
+    "the survey run's lock is left in place"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-JOB-047",
+   "suite": "pytest",
+   "title": "a due run that finds another archive run holding the lock skips at once, without waiting or alerting",
+   "file": "tests/test_job.py",
+   "line": 1082,
+   "node": "tests/test_job.py::test_a_due_run_skips_at_once_beside_another_archive_run",
+   "given": [
+    "another archive run (a poll's run, say) holding the job's lock"
+   ],
+   "when": [
+    "the scheduled job runs"
+   ],
+   "then": [
+    "it raises Locked at once, not marked as waited or alerted",
+    "it neither waited, nor sent an alert, nor fetched anything"
    ],
    "notes": "",
    "examples": [],
