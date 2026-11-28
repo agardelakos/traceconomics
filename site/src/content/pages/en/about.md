@@ -8,7 +8,7 @@ sources: []
 
 An independent project that follows the economy, run by one person, with no institution or funder behind it. **Every number is computed from public data, and the method, the code and the source files are open, so anyone can check or rebuild them.**
 
-We start with Greece: how inflation differs between groups of households, and whether the official figures add up. More topics and countries will follow. The figures are updated each month, after ELSTAT publishes the consumer price index.
+It covers Greece: how inflation differs between groups of households, and whether the official figures add up. The figures are updated each month, after ELSTAT publishes the consumer price index.
 
 ## Who it is for
 
@@ -22,12 +22,12 @@ Not an official statistic: the statistics offices and Eurostat publish the offic
 
 ## Take part
 
-The code, the method and the data pipeline are on GitHub: [traceconomics](https://github.com/agardelakos/traceconomics). Ideas, questions and corrections are welcome there.
+Ideas for topics, questions and corrections are welcome at [support@traceconomics.com](mailto:support@traceconomics.com). If you write, your address and message stay in the project's mailbox and are used only to reply; nobody is named or quoted without their permission.
+
+The code, the method and the data pipeline are open on GitHub: [traceconomics](https://github.com/agardelakos/traceconomics).
 
 If the site is useful to you, you can [support it on Buy Me a Coffee](https://buymeacoffee.com/mitossoftwaresolutions). It helps pay for the domain and the time it takes; everything here stays free either way. Support buys no say in the numbers or the method.
 
 ## Changes
 
-Corrections and method changes come as a new release with an entry here; past releases are never changed.
-
-- **Not yet published.** The site is being built; this list starts with the first release.
+The figures are rebuilt with every release from the publishers' files as they stand that day, so a figure can change when a publisher revises its data. Corrections to our own work and changes of method are explained on the pages they affect. The publishers' files are archived as downloaded and never altered, so any earlier release can be rebuilt.
