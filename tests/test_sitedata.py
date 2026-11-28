@@ -115,10 +115,11 @@ def _last(block: dict) -> str:
 def test_each_data_state_ends_where_it_says(state):
     """PY-SITEDATA-005: each made-up data state's prices and surveys end where the state says
 
-    Given one of the made-up data states (HICP behind, HICP caught up, January, a new survey year)
-    When the module is set to it and its price blocks and baskets are made
+    Given one of the made-up data states (HICP behind or caught up, January, a new survey year, EU-SILC behind)
+    When the module is set to it and its price blocks, baskets and Eurostat's income limits are made
     Then the CPI's and the HICP's last months are the state's
     And the baskets cover exactly the state's survey years
+    And Eurostat's income limits end in the state's last EU-SILC survey year
     And afterwards the module is back on the default state
     """
     want = sitedata.STATES[state]
@@ -128,6 +129,7 @@ def test_each_data_state_ends_where_it_says(state):
         assert _last(sitedata.blocks(hicp=True)) == "{}-{:02d}".format(*want["hicp_last"])
         surveys = {h for kept in sitedata.baskets().values() for h, _, _ in kept}
         assert surveys == set(want["surveys"])
+        assert max(int(year) for _, _, year, _ in sitedata._silc_rows()) == want["silc_last"]
     finally:
         sitedata.use_state(sitedata.DEFAULT_STATE)
     assert (sitedata.LAST, sitedata.LAST_MONTH, sitedata.HICP_LAST) == (2026, 9, (2026, 8))
@@ -204,3 +206,40 @@ def test_the_second_value_set_changes_every_kind_of_number():
     for kind in ("index", "share", "limit", "se", "count", "types"):
         assert a[kind] != b[kind], kind
     assert sample() == a
+
+
+@pytest.mark.parametrize("state", list(sitedata.STATES))
+def test_each_state_takes_its_branch_of_the_income_panel(state, tmp_path):
+    """PY-SITEDATA-009: each data state's income limits take the income panel's branch the state is for
+
+    Given one of the made-up data states, its income limits, group counts and Eurostat's limits in a store
+    When the real export writes the income limits file from it
+    Then with Eurostat's limits for our newest income year, ours have a PPS version and both share an income year
+    And without them, ours have no PPS version (reason "no_factor") and Eurostat's are for an earlier income year
+    And afterwards the module is back on the default state
+    """
+    from traceconomics.store.query import open_views
+
+    want = sitedata.STATES[state]
+    try:
+        sitedata.use_state(state)
+        store = tmp_path / "store"
+        sitedata._write_dataset(store, "oet-local:hbs_limits", sitedata.LIMIT_DIMS, sitedata._limit_rows())
+        sitedata._write_dataset(
+            store, "oet-local:hbs_groups", ["geo", "grouping", "group", "measure"], sitedata._group_count_rows()
+        )
+        sitedata._write_dataset(store, "eurostat:ilc_di01", sitedata.SILC_DIMS, sitedata._silc_rows())
+    finally:
+        sitedata.use_state(sitedata.DEFAULT_STATE)
+    con = duckdb.connect()
+    open_views(con, store)
+    limits = site.income_limits_file(con)
+    ours, eurostat = limits["ours"], limits["eurostat"]
+    assert ours["income_year"] == want["surveys"][-1]
+    if want["silc_last"] > want["surveys"][-1]:
+        assert ours["top_cutoffs_pps"] is not None and ours["pps_reason"] is None
+        assert eurostat["income_year"] == ours["income_year"]
+    else:
+        assert ours["top_cutoffs_pps"] is None and ours["pps_reason"] == "no_factor"
+        assert eurostat["income_year"] < ours["income_year"]
+    assert sitedata.SILC_LAST == sitedata.STATES[sitedata.DEFAULT_STATE]["silc_last"]

@@ -215,7 +215,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        state: [default, hicp-caught-up, january, new-survey]
+        state: [default, hicp-caught-up, january, new-survey, silc-behind]
     env:
       MAP: ${{ matrix.state == 'default' && 'on' || 'off' }}
     steps:

@@ -164,6 +164,13 @@ test(
     ],
   }),
   async ({ page, request, coverage }) => {
+    // The Groups page links here only beside its note comparing the two limits, which it shows
+    // only when both are for the same income year (PW-GRP-018 checks the other case).
+    const limits = await (await request.get("/data/v1/gr/m1/latest/income-limits.json")).json();
+    test.skip(
+      limits.eurostat.income_year !== limits.ours.income_year,
+      "in these data Eurostat's limits are for another income year",
+    );
     const r = await results(request);
     const q = r.questions.find((x) => x.id === "gr-income-limits")!;
     await page.goto("/en/gr/inflation-by-group/groups/");
