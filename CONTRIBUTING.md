@@ -114,7 +114,7 @@ commit, from the repository root:
 ```sh
 .venv/bin/ruff format && .venv/bin/ruff check      # Python: format, then lint
 cd site
-npm run format           # Prettier: the site's code, its Markdown, the wiki, the repository's Markdown
+npm run format           # Prettier: the site's code, its Markdown, the wiki, the repository's Markdown and YAML
 npm run lint             # ESLint: the site's TypeScript and Astro; Stylelint: its CSS
 ```
 

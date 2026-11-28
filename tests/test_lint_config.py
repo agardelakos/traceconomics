@@ -10,9 +10,10 @@ protected file. They read files only: no formatter or linter runs.
 import json
 import re
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
+from sensors import tracked_files
 
 pytestmark = pytest.mark.repository
 
@@ -88,6 +89,42 @@ def test_prettier_scripts_check_what_they_write():
         p for p in patterns if "traceconomics/data" in p or (p.startswith("../src/") and not p.endswith("README.md"))
     ]
     assert not outside, outside
+
+
+def expand_braces(pattern: str) -> list[str]:
+    """A glob's `{a,b}` alternatives spelled out, since pathlib's matching has no braces."""
+    found = re.search(r"\{([^{}]*)\}", pattern)
+    if not found:
+        return [pattern]
+    head, tail = pattern[: found.start()], pattern[found.end() :]
+    return [p for alt in found.group(1).split(",") for p in expand_braces(head + alt + tail)]
+
+
+def from_site(path: str) -> str:
+    """A path written relative to site/ (where Prettier runs), as a path from the repository root."""
+    return path.removeprefix("../") if path.startswith("../") else "site/" + path
+
+
+def test_prettier_reaches_every_yaml_file():
+    """PY-STYLE-005: every YAML file in the repository is formatted, or left out on purpose
+
+    Given the files git tracks, and new ones not ignored yet
+    When each .yml, .yaml and .cff file is matched against the format:check patterns and .prettierignore
+    Then every one is matched by a pattern or listed in the ignore file
+    And so a new workflow, issue form or config file can't slip past the lint job unformatted
+    """
+    raw = re.findall(r'"([^"]+)"', scripts()["format:check"])
+    patterns = [from_site(p) for pattern in raw for p in expand_braces(pattern)]
+    ignored = [from_site(p) for p in prettier_ignored()]
+    yaml = [f for f in tracked_files(ROOT) if f.endswith((".yml", ".yaml", ".cff"))]
+    assert yaml, "no YAML file found: the file list is wrong"
+    missed = [
+        f
+        for f in yaml
+        if not any(PurePosixPath(f).full_match(p) for p in patterns)
+        and not any(f == i or (i.endswith("/") and f.startswith(i)) for i in ignored)
+    ]
+    assert not missed, f"YAML files Prettier never checks: {missed}"
 
 
 def test_eslint_ignores_served_and_generated_files():

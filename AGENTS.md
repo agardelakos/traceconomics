@@ -97,7 +97,7 @@ Code style (CI's `lint` job runs these in check mode; settings in `pyproject.tom
 
 ```sh
 .venv/bin/ruff format && .venv/bin/ruff check                  # Python
-cd site && npm run format && npm run lint                      # Prettier (code, Markdown, wiki), ESLint
+cd site && npm run format && npm run lint                      # Prettier (code, Markdown, wiki, YAML), ESLint
 ```
 
 Test cases (every test carries an ID and Given/When/Then; see the wiki's "Test management as code"):

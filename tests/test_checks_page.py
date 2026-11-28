@@ -162,6 +162,7 @@ FILES = {
         select = ["E4", "F"]
         """,
     "site/.prettierrc.json": '{ "printWidth": 100 }\n',
+    "site/package.json": '{ "scripts": { "format:check": "prettier --check \\"src/**/*.{ts,md}\\" \\"../*.yml\\"" } }\n',
     "site/eslint.config.mjs": """
         import js from "@eslint/js";
         import tseslint from "typescript-eslint";
@@ -345,6 +346,7 @@ def test_the_page_shows_each_part(tmp_path):
     When the page is generated
     Then it lists the jobs with whether each is required, and names the badges job as not a check
     And it lists the linters' settings read from their files, the site checks and the repository check
+    And Prettier's file types are the ones its check script's patterns reach
     And it shows the coverage floor read from the code
     And the release steps in order, as check or build, with their commands in order
     And the showcase jobs after integration, the schedules read from the workflows, the continuous and runtime checks
@@ -359,6 +361,7 @@ def test_the_page_shows_each_part(tmp_path):
     assert "| `codeql`: Code scanning | code scanning results |" in page
     assert "Not a check: `badges` (Badges.)" in page
     assert "width 120; linter, rule sets `E4`, `F`; target `py314`" in page
+    assert "| Prettier | width 100; file types `.md`, `.ts`, `.yml` |" in page
     assert "`@eslint/js` recommended, `typescript-eslint` recommended" in page
     assert "Stylelint" not in page
     assert (

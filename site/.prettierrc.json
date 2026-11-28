@@ -1,4 +1,5 @@
 {
   "printWidth": 100,
-  "plugins": ["prettier-plugin-astro"]
+  "plugins": ["prettier-plugin-astro"],
+  "overrides": [{ "files": "*.cff", "options": { "parser": "yaml" } }]
 }
