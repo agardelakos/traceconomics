@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "53edc2b2f53ffb804b3f48a14269309d4105bd5d",
- "generated": "2026-11-28T16:24:28Z",
+ "commit": "135b78ce3af35e9d78e53f9430030ec62ec7df6f",
+ "generated": "2026-11-28T17:39:02Z",
  "missing": [],
  "cases": [
   {
@@ -27325,11 +27325,39 @@
    "layer": null
   },
   {
+   "id": "SEL-NAV-019",
+   "suite": "selenium",
+   "title": "on a phone, each row of the topic bar is centred on its current item once the fonts arrive",
+   "file": "tests/selenium/test_nav.py",
+   "line": 338,
+   "node": "tests/selenium/test_nav.py::test_topic_bar_rows_centred_once_fonts_arrive",
+   "given": [
+    "a phone-sized screen",
+    "the site's font files arriving a second after the page, so the bar is first laid out in the fallback font",
+    "three pages whose bars have rows wider than the screen: the Greek overview of inflation by household and the consistency topic's checks page (the fallback font would misplace the current item), and a method option's page (its row of options gets narrower when the fonts arrive, and the browser moves it by itself)"
+   ],
+   "when": [
+    "each is opened and the fonts have arrived"
+   ],
+   "then": [
+    "in every row wider than the screen, the current item sits in the row's middle (to a pixel, or as near as the row can scroll), measured in the site's own font"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [
+    "phone"
+   ],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
    "id": "SEL-NAV-017",
    "suite": "selenium",
    "title": "on a method option's page, the bar's third row lists every option and marks the one being read",
    "file": "tests/selenium/test_nav.py",
-   "line": 323,
+   "line": 378,
    "node": "tests/selenium/test_nav.py::test_method_option_strip_lists_every_option",
    "given": [
     "the method page, which lists every option, and one option's page"
@@ -27355,7 +27383,7 @@
    "suite": "selenium",
    "title": "the Topics quick list names every live topic and leads to its page",
    "file": "tests/selenium/test_nav.py",
-   "line": 346,
+   "line": 401,
    "node": "tests/selenium/test_nav.py::test_topics_quick_list_names_every_live_topic",
    "given": [
     "Greece's page of the consistency topic"
