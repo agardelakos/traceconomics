@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "9033836dd3863687364b72415d480463a479d1e6",
- "generated": "2026-11-28T21:15:14Z",
+ "commit": "a1338cdcf7607be17106a707cacd9a98b059aa83",
+ "generated": "2026-11-28T22:02:39Z",
  "missing": [],
  "cases": [
   {
@@ -7227,7 +7227,7 @@
    "line": 914,
    "node": "tests/test_cli.py::test_check_combos_prints_the_identities_and_the_option_effects",
    "given": [
-    "module 1 outputs whose identities hold, or break once",
+    "group-inflation outputs whose identities hold, or break once",
     "an earlier build to compare the default with"
    ],
    "when": [
@@ -7305,15 +7305,15 @@
   {
    "id": "PY-CLI-036",
    "suite": "pytest",
-   "title": "module1 run computes the chosen settings and writes their files",
+   "title": "group-inflation run computes the chosen settings and writes their files",
    "file": "tests/test_cli.py",
    "line": 1029,
-   "node": "tests/test_cli.py::test_module1_run_writes_the_default_setting",
+   "node": "tests/test_cli.py::test_group_inflation_run_writes_the_default_setting",
    "given": [
     "the made-up store and prices of the site's browser tests"
    ],
    "when": [
-    "module1 run is run for the default setting, purchases only"
+    "group-inflation run is run for the default setting, purchases only"
    ],
    "then": [
     "it prints one progress line for the one setting, naming its series and their months",
@@ -7332,16 +7332,16 @@
   {
    "id": "PY-CLI-044",
    "suite": "pytest",
-   "title": "module5 run prints each check's count and writes the results",
+   "title": "consistency run prints each check's count and writes the results",
    "file": "tests/test_cli.py",
-   "line": 1063,
-   "node": "tests/test_cli.py::test_module5_run_prints_each_check_and_writes_its_files",
+   "line": 1065,
+   "node": "tests/test_cli.py::test_consistency_run_prints_each_check_and_writes_its_files",
    "given": [
     "the made-up store of the site's browser tests, and one check of three months with one difference to rounding",
     "no survey tables or questions in the store"
    ],
    "when": [
-    "module5 run is run"
+    "consistency run is run"
    ],
    "then": [
     "it prints the check's count, its span and its differences by cause",
@@ -7361,7 +7361,7 @@
    "suite": "pytest",
    "title": "release decide prints whether a passing build would go live by itself, and why not",
    "file": "tests/test_cli.py",
-   "line": 1097,
+   "line": 1099,
    "node": "tests/test_cli.py::test_release_decide_prints_the_verdict_and_its_reasons",
    "given": [
     "a passing build on disk whose decision is to hold for two reasons",
@@ -7387,7 +7387,7 @@
    "suite": "pytest",
    "title": "check figures says how many figures it recomputes and names each problem, failing on any",
    "file": "tests/test_cli.py",
-   "line": 1125,
+   "line": 1127,
    "node": "tests/test_cli.py::test_check_figures_prints_each_problem_and_fails_on_any",
    "given": [
     "an allow-list with one past figure the data recompute and one resting on a named dataset"
@@ -7413,7 +7413,7 @@
    "suite": "pytest",
    "title": "weights run and silc run refuse to start while another run holds the job's lock",
    "file": "tests/test_cli.py",
-   "line": 1179,
+   "line": 1181,
    "node": "tests/test_cli.py::test_a_survey_run_refuses_beside_another_run",
    "given": [
     "the daily run holding the job's lock in the archive"
@@ -7442,7 +7442,7 @@
    "suite": "pytest",
    "title": "weights run refuses to start while a release build runs",
    "file": "tests/test_cli.py",
-   "line": 1199,
+   "line": 1201,
    "node": "tests/test_cli.py::test_a_survey_run_refuses_while_a_release_build_runs",
    "given": [
     "a release build holding the release builds' lock, and the job's lock free"
@@ -7468,7 +7468,7 @@
    "suite": "pytest",
    "title": "weights run and silc run hold the job's lock, under their own name, while they work",
    "file": "tests/test_cli.py",
-   "line": 1219,
+   "line": 1221,
    "node": "tests/test_cli.py::test_a_survey_run_holds_the_jobs_lock_while_it_works",
    "given": [
     "no other run and no release build"
@@ -7497,7 +7497,7 @@
    "suite": "pytest",
    "title": "a run that waited for the lock, gave up and alerted fails; a plain skip passes",
    "file": "tests/test_cli.py",
-   "line": 1238,
+   "line": 1240,
    "node": "tests/test_cli.py::test_a_run_that_gave_up_waiting_for_the_lock_fails",
    "given": [
     "an archive run that finds the lock held, either skipping at once or giving up after a wait and an alert"
@@ -8313,7 +8313,7 @@
    "line": 76,
    "node": "tests/test_combos_check.py::test_the_identities_hold_on_outputs_written_by_the_real_code",
    "given": [
-    "module 1 outputs for the default and its one-change settings, each with both tutoring options"
+    "group-inflation outputs for the default and its one-change settings, each with both tutoring options"
    ],
    "when": [
     "the identities are checked against the same outputs as the earlier build"
@@ -8340,7 +8340,7 @@
    "line": 97,
    "node": "tests/test_combos_check.py::test_a_tutoring_difference_before_2026_breaks_its_identity",
    "given": [
-    "module 1 outputs where one 2020 annual-average rate differs between the tutoring options"
+    "group-inflation outputs where one 2020 annual-average rate differs between the tutoring options"
    ],
    "when": [
     "the identities are checked"
@@ -8365,7 +8365,7 @@
    "line": 121,
    "node": "tests/test_combos_check.py::test_contributions_that_dont_add_up_break_their_identity",
    "given": [
-    "module 1 outputs where one 2026 contribution of the default's all-households series is 1 pp too high"
+    "group-inflation outputs where one 2026 contribution of the default's all-households series is 1 pp too high"
    ],
    "when": [
     "the identities are checked"
@@ -8390,7 +8390,7 @@
    "line": 142,
    "node": "tests/test_combos_check.py::test_a_series_missing_from_the_availability_table_breaks_its_identity",
    "given": [
-    "module 1 outputs whose availability table leaves out one series"
+    "group-inflation outputs whose availability table leaves out one series"
    ],
    "when": [
     "the identities are checked"
@@ -8442,7 +8442,7 @@
    "line": 207,
    "node": "tests/test_combos_check.py::test_the_price_source_and_timing_reports",
    "given": [
-    "module 1 outputs with CPI and HICP prices and the three timing rules"
+    "group-inflation outputs with CPI and HICP prices and the three timing rules"
    ],
    "when": [
     "the price-source and timing reports are made"
@@ -8467,7 +8467,7 @@
    "line": 229,
    "node": "tests/test_combos_check.py::test_the_imputed_rent_report",
    "given": [
-    "module 1 outputs with imputed rent excluded and included"
+    "group-inflation outputs with imputed rent excluded and included"
    ],
    "when": [
     "the imputed-rent report is made"
@@ -8493,7 +8493,7 @@
    "line": 259,
    "node": "tests/test_combos_check.py::test_the_imputed_rent_report_takes_each_groups_weight_from_its_own_grouping",
    "given": [
-    "module 1 outputs where grouping A also has a fifth named Q1, with three times B's imputed-rent weight"
+    "group-inflation outputs where grouping A also has a fifth named Q1, with three times B's imputed-rent weight"
    ],
    "when": [
     "the imputed-rent report is made",
@@ -8520,7 +8520,7 @@
    "line": 286,
    "node": "tests/test_combos_check.py::test_the_imputed_rent_report_refuses_a_group_name_in_two_of_its_groupings",
    "given": [
-    "module 1 outputs where the tenure grouping also has a group named Q1"
+    "group-inflation outputs where the tenure grouping also has a group named Q1"
    ],
    "when": [
     "the imputed-rent report is made"
@@ -8544,7 +8544,7 @@
    "line": 298,
    "node": "tests/test_combos_check.py::test_the_tutoring_report",
    "given": [
-    "module 1 outputs with tutoring priced and excluded"
+    "group-inflation outputs with tutoring priced and excluded"
    ],
    "when": [
     "the tutoring report is made",
@@ -10536,7 +10536,7 @@
    "line": 117,
    "node": "tests/test_export_site.py::test_series_file_holds_published_values_on_one_month_axis",
    "given": [
-    "module 1 outputs written for three groups under the default setting",
+    "group-inflation outputs written for three groups under the default setting",
     "a standard error for the B Q1-Q5 annual gap in 2015-06"
    ],
    "when": [
@@ -10564,7 +10564,7 @@
    "line": 143,
    "node": "tests/test_export_site.py::test_a_rule_u_series_file_ends_with_its_surveys",
    "given": [
-    "module 1 outputs written with weights timing \"U\""
+    "group-inflation outputs written with weights timing \"U\""
    ],
    "when": [
     "the series file is made for that setting"
@@ -10588,7 +10588,7 @@
    "line": 155,
    "node": "tests/test_export_site.py::test_downloads_add_a_csv_of_every_table_only_for_the_default_setting",
    "given": [
-    "module 1 outputs written for the default setting and for weights timing \"U\""
+    "group-inflation outputs written for the default setting and for weights timing \"U\""
    ],
    "when": [
     "the download files are written for the non-default setting",
@@ -10615,7 +10615,7 @@
    "line": 175,
    "node": "tests/test_export_site.py::test_downloads_write_on_one_thread_and_give_the_connection_back_as_it_was",
    "given": [
-    "module 1 outputs and a connection set to four threads"
+    "group-inflation outputs and a connection set to four threads"
    ],
    "when": [
     "the default setting's downloads are written twice, into two folders"
@@ -10818,7 +10818,7 @@
    "line": 321,
    "node": "tests/test_export_site.py::test_m5_results_are_copied_with_checksums",
    "given": [
-    "module5's results for Greece: one check and one question, with their CSV files"
+    "the consistency checks' results for Greece: one check and one question, with their CSV files"
    ],
    "when": [
     "they are exported to the site's data, over an older copy holding a stale file"
@@ -10826,7 +10826,7 @@
    "then": [
     "checks.json is copied byte for byte, the CSVs go under downloads/, and the stale file is gone",
     "SHA256SUMS lists every file",
-    "an outputs folder without module5 results exports nothing and says so"
+    "an outputs folder without consistency results exports nothing and says so"
    ],
    "notes": "",
    "examples": [],
@@ -10835,6 +10835,30 @@
    "problems": [],
    "named": false,
    "layer": "integration"
+  },
+  {
+   "id": "PY-FIXED-001",
+   "suite": "pytest",
+   "title": "The package has no matrix product, so every machine adds in the same order",
+   "file": "tests/test_fixed_order.py",
+   "line": 18,
+   "node": "tests/test_fixed_order.py::test_the_package_has_no_matrix_product",
+   "given": [
+    "every Python file of the repository under src/traceconomics"
+   ],
+   "when": [
+    "each is scanned for `@` and for calls of dot, matmul, einsum, inner, tensordot, vdot or multi_dot"
+   ],
+   "then": [
+    "none is found"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
   },
   {
    "id": "PY-FIXT-001",
@@ -14669,11 +14693,37 @@
    "layer": "unit"
   },
   {
+   "id": "PY-OETLOCAL-017",
+   "suite": "pytest",
+   "title": "the weights run gives the same numbers, to the last bit, whatever order the survey file lists its households in",
+   "file": "tests/test_local_checks.py",
+   "line": 569,
+   "node": "tests/test_local_checks.py::test_the_weights_run_writes_the_same_bytes_whatever_the_row_order",
+   "given": [
+    "a made-up 2023 survey of 50 households with irregular weights and spending, so the order of additions shows in the last bits",
+    "the same survey with its households, their spending and their persons in a shuffled order"
+   ],
+   "when": [
+    "the tables are built and the weights run is made for 2023 on each, in separate archives"
+   ],
+   "then": [
+    "the six tables' unrounded numbers are exactly equal, and the archived files byte for byte the same",
+    "the households' sums in file order and in shuffled order do differ in a last bit, so the test could fail"
+   ],
+   "notes": "The tables add households one by one in household-id order, so the bits never depend on how a file lists them.",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-OETLOCAL-014",
    "suite": "pytest",
    "title": "the weights run calibrates the households' weights to EU-SILC's tenure split, except in the comparison tables",
    "file": "tests/test_local_checks.py",
-   "line": 574,
+   "line": 642,
    "node": "tests/test_local_checks.py::test_the_weights_run_calibrates_to_eu_silcs_tenure_split",
    "given": [
     "the archive above, but EU-SILC 2023 with 60% of households renting and 40% owning (the survey: half and half)"
@@ -14700,7 +14750,7 @@
    "suite": "pytest",
    "title": "the weights run builds no income-ranked groups and no income limits from the 2010 survey",
    "file": "tests/test_local_checks.py",
-   "line": 614,
+   "line": 682,
    "node": "tests/test_local_checks.py::test_the_2010_survey_gets_no_income_groups_and_no_income_limits",
    "given": [
     "an archive with the 2010 survey (made up, 50 households), its table 1.03 and EU-SILC 2010"
@@ -14726,7 +14776,7 @@
    "suite": "pytest",
    "title": "a year whose household types disagree with ELSTAT's stops the weights run",
    "file": "tests/test_local_checks.py",
-   "line": 654,
+   "line": 722,
    "node": "tests/test_local_checks.py::test_household_types_that_disagree_with_elstats_stop_the_run",
    "given": [
     "the made-up survey for 2019, a year whose ELSTAT type column should be usable, but which carries none"
@@ -14751,7 +14801,7 @@
    "suite": "pytest",
    "title": "the income limits get standard errors from the bootstrap when replicates are asked for",
    "file": "tests/test_local_checks.py",
-   "line": 673,
+   "line": 741,
    "node": "tests/test_local_checks.py::test_the_income_limits_get_standard_errors_from_the_bootstrap",
    "given": [
     "the made-up survey of 50 households for 2023"
@@ -14776,7 +14826,7 @@
    "suite": "pytest",
    "title": "the bands run archives a standard error for every rate of every series and of the gap",
    "file": "tests/test_local_checks.py",
-   "line": 745,
+   "line": 813,
    "node": "tests/test_local_checks.py::test_the_bands_run_archives_a_standard_error_for_every_rate",
    "given": [
     "made-up surveys of 50 households for 2016-2018, each with its full sampling design",
@@ -14806,7 +14856,7 @@
    "suite": "pytest",
    "title": "index years fed by a survey published without its sampling design get no band",
    "file": "tests/test_local_checks.py",
-   "line": 781,
+   "line": 849,
    "node": "tests/test_local_checks.py::test_years_fed_by_a_survey_without_its_design_get_no_band",
    "given": [
     "made-up surveys for 2016-2018, the 2017 one read from a file without primary sampling units"
@@ -14832,7 +14882,7 @@
    "suite": "pytest",
    "title": "the mapping tables are rebuilt from the correspondence, the HICP weights and the surveys",
    "file": "tests/test_local_checks.py",
-   "line": 816,
+   "line": 884,
    "node": "tests/test_local_checks.py::test_the_mapping_tables_are_rebuilt_from_their_sources",
    "given": [
     "an archived correspondence holding every link of the package's ECOICOP v1 -> COICOP 2018 table, plus a class-level link",
@@ -14863,7 +14913,7 @@
    "suite": "pytest",
    "title": "a correspondence file without its columns or with too few subclass links is refused",
    "file": "tests/test_local_checks.py",
-   "line": 895,
+   "line": 963,
    "node": "tests/test_local_checks.py::test_a_correspondence_file_that_isnt_one_is_refused",
    "given": [
     "a CSV without the srcNot column, and one with only two subclass links"
@@ -14878,6 +14928,108 @@
    ],
    "notes": "",
    "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-001",
+   "suite": "pytest",
+   "title": "weighted sums equal plain Python adding the terms one by one, to the last bit",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 28,
+   "node": "tests/test_local_fixed_sums.py::test_weighted_sums_equal_plain_python_bit_for_bit",
+   "given": [
+    "300 rows of made-up spending (most cells zero) and weights for 1, 2, 3 and 7 replicates",
+    "some rows whose weights are all zero, and some cells whose weight alone is zero"
+   ],
+   "when": [
+    "the weighted sums are taken"
+   ],
+   "then": [
+    "every cell is bit for bit what plain Python gives adding the non-zero terms first row to last",
+    "it agrees with a matrix product to rounding, and differs from it in some last bit on these numbers"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-002",
+   "suite": "pytest",
+   "title": "A running sum adds its rows first to last, and gives zeros for none",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 50,
+   "node": "tests/test_local_fixed_sums.py::test_a_running_sum_adds_first_to_last",
+   "given": [
+    "the terms 1, 1e16 and -1e16, in that order (1 is lost when added to 1e16)"
+   ],
+   "when": [
+    "their running sum is taken"
+   ],
+   "then": [
+    "it is 0, not the 1 another order of additions gives",
+    "the sum of no rows is zeros of the right shape"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-003",
+   "suite": "pytest",
+   "title": "Subset sums add each subset's rows in row order, and an empty subset gives zeros",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 63,
+   "node": "tests/test_local_fixed_sums.py::test_subset_sums_add_each_subset_in_row_order",
+   "given": [
+    "four rows of sums over two replicates, and subsets {0, 1}, {1, 2, 3}, {3} and none"
+   ],
+   "when": [
+    "the subset sums are taken"
+   ],
+   "then": [
+    "each is the running sum of its rows, in row order, and the empty one is zeros"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-004",
+   "suite": "pytest",
+   "title": "A value that isn't a finite number is refused, not summed",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 78,
+   "node": "tests/test_local_fixed_sums.py::test_a_value_that_is_not_a_finite_number_is_refused",
+   "given": [
+    "made-up spending with one NaN or infinite cell (where skipping a zero term would no longer be exact)"
+   ],
+   "when": [
+    "the weighted sums are taken"
+   ],
+   "then": [
+    "a FormatError names the input"
+   ],
+   "notes": "",
+   "examples": [
+    "nan",
+    "inf"
+   ],
    "defects": [],
    "tags": [],
    "problems": [],
@@ -16975,7 +17127,7 @@
    "line": 35,
    "node": "tests/test_module1_combinations.py::test_48_settings_with_the_default_first",
    "given": [
-    "the module 1 options"
+    "the group-inflation options"
    ],
    "when": [
     "every setting is listed"
@@ -22762,6 +22914,31 @@
    "layer": "repository"
   },
   {
+   "id": "PY-SENSOR-011",
+   "suite": "pytest",
+   "title": "Each kind of matrix product planted in a file is found, and elementwise arithmetic is not",
+   "file": "tests/test_sensors.py",
+   "line": 285,
+   "node": "tests/test_sensors.py::test_a_matrix_product_in_a_file_is_found",
+   "given": [
+    "a file with `a @ b`, `a @= b`, np.dot, a.dot, np.matmul, np.einsum and np.linalg.multi_dot",
+    "a file with elementwise products and sums only"
+   ],
+   "when": [
+    "both are scanned for matrix products"
+   ],
+   "then": [
+    "each of the seven is reported with its line, and the second file passes"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
    "id": "PY-SITEDATA-001",
    "suite": "pytest",
    "title": "every setting gets its files, and the shared ones are there",
@@ -22928,7 +23105,7 @@
    "line": 155,
    "node": "tests/test_sitedata.py::test_the_made_up_outputs_pass_the_weights_check",
    "given": [
-    "the made-up module 1 outputs and store (surveys 2008-2024, data to 2026-09)"
+    "the made-up group-inflation outputs and store (surveys 2008-2024, data to 2026-09)"
    ],
    "when": [
     "the build's weights check runs on them"
@@ -23813,7 +23990,7 @@
    "title": "the published HICP check counts the months that agree and labels the rest as rounding",
    "file": "tests/test_v1.py",
    "line": 76,
-   "node": "tests/test_v1.py::test_module5_labels_the_hicp_rebuild",
+   "node": "tests/test_v1.py::test_consistency_labels_the_hicp_rebuild",
    "given": [
     "the committed Greek extract and V1's finest-detail comparison"
    ],
