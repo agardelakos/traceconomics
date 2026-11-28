@@ -39,7 +39,7 @@ jobs:
   wiki:
     runs-on: ubuntu-24.04
     permissions:
-      contents: write     # the branch test-history, and the wiki
+      contents: write # the branch test-history, and the wiki
     # One update at a time. A newer waiting update replaces an older waiting one: harmless, since
     # each regenerates every page and pulls whatever the bucket holds.
     concurrency:

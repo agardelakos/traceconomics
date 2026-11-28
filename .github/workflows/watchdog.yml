@@ -9,7 +9,7 @@ name: watchdog
 
 on:
   schedule:
-    - cron: "0 13 * * *"     # 13:00 UTC: 2-3 hours after the 13:00 Greek-time run
+    - cron: "0 13 * * *" # 13:00 UTC: 2-3 hours after the 13:00 Greek-time run
   workflow_dispatch:
 
 permissions:

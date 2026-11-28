@@ -9,8 +9,8 @@ showcase job, scheduled run and release step checks comes from the registry
 jobs from `.github/workflows/tests.yml` and `showcase.yml`, the schedules from every workflow's
 `schedule:`, the steps from `src/traceconomics/release.py`, the site
 checks from the numbered header of `site/scripts/checks.mjs`, the repository checks from the test
-files marked `repository`, the linters' settings from their configuration, the coverage floors from
-the code that applies them.
+files marked `repository`, the linters' settings from their configuration (Prettier's file types
+from its check script), the coverage floors from the code that applies them.
 
 It refuses to write the page while the registry and the sources disagree (`problems()`): a job or
 step, showcase job or scheduled workflow with no entry, an entry for one that doesn't exist, a site
@@ -41,6 +41,7 @@ RELEASE = Path("src/traceconomics/release.py")
 SITE_CHECKS = Path("site/scripts/checks.mjs")
 PYPROJECT = Path("pyproject.toml")
 PRETTIER = Path("site/.prettierrc.json")
+SITE_PACKAGE = Path("site/package.json")
 ESLINT = Path("site/eslint.config.mjs")
 STYLELINT = Path("site/stylelint.config.mjs")
 HEAD = "> Generated, do not edit. Made from the repository on every wiki run (`tests/catalog/checks_page.py`); a correction goes into the check or into `tests/catalog/checks.toml`, and this page follows.\n"
@@ -149,6 +150,18 @@ def floor(root: Path, spec: dict) -> str:
     return f"{value:g}%"
 
 
+def file_types(patterns: list[str]) -> list[str]:
+    """The file extensions a list of globs reaches, sorted: `*.{ts,md}` gives `.md` and `.ts`."""
+    out = set()
+    for pattern in patterns:
+        last = pattern.rsplit("/", 1)[-1]
+        if m := re.search(r"\.\{([^{}]+)\}$", last):
+            out.update("." + ext for ext in m.group(1).split(","))
+        elif m := re.search(r"(\.\w+)$", last):
+            out.add(m.group(1))
+    return sorted(out)
+
+
 def style(root: Path = ROOT) -> list[tuple[str, str, str]]:
     """The formatters and linters: (tool, its settings in a few words, its configuration file)."""
     py = tomllib.loads((root / PYPROJECT).read_text(encoding="utf-8"))["tool"]["ruff"]
@@ -162,10 +175,13 @@ def style(root: Path = ROOT) -> list[tuple[str, str, str]]:
     ]
     pr = json.loads((root / PRETTIER).read_text(encoding="utf-8"))
     plugins = ", ".join(f"`{p}`" for p in pr.get("plugins", []))
+    # What Prettier reaches is the file patterns its check script passes, not its configuration.
+    check = json.loads((root / SITE_PACKAGE).read_text(encoding="utf-8"))["scripts"]["format:check"]
+    types = ", ".join(f"`{t}`" for t in file_types(re.findall(r'"([^"]+)"', check)))
     out.append(
         (
-            "Prettier (the site, Markdown, the wiki)",
-            f"width {pr['printWidth']}" + (f"; plugins {plugins}" if plugins else ""),
+            "Prettier",
+            f"width {pr['printWidth']}" + (f"; plugins {plugins}" if plugins else "") + f"; file types {types}",
             PRETTIER.as_posix(),
         )
     )
