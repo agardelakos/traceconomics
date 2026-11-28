@@ -11,6 +11,10 @@ dir = "~/traceconomics-archive"
 # Sent with every request so publishers can see who is fetching.
 user_agent = "Traceconomics/0.1 (archive of public statistics)"
 pause_seconds = 2.0
+# On days with no release, check the release inputs for files corrected off the calendars (about
+# 40 small requests a day, ELSTAT's survey tables once a week). Turn on only on the machine that
+# runs the daily job.
+daily_check = false
 
 [schedule]
 timezone = "Europe/Athens"

@@ -136,7 +136,7 @@ python -m traceconomics schedule units --out ~/.config/systemd/user   # Linux: t
 python -m traceconomics schedule install   # Windows: the daily trigger in Task Scheduler
 ```
 
-The job is triggered daily but only works on release days (read from both publishers' calendars). A day the computer was off is caught up at the next trigger and reported as missed.
+The job is triggered daily and does its full run on release days (read from both publishers' calendars). A day the computer was off is caught up at the next trigger and reported as missed. On other days, with `daily_check = true` in `[fetch]`, it checks only the files releases are built from, to archive a file a publisher corrects in place between releases: Eurostat's datasets by their update time, ELSTAT's price index pages and every file they list, and the survey's page once a week. A check that finds nothing sends no report.
 
 ## Run it on a Linux server
 

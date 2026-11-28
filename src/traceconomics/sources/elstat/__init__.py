@@ -11,6 +11,10 @@ What is fetched:
   year's dates before the page switches to the new year (`calendar_pdf.py`);
 - the catalogue of public use files (microdata), to notice a new survey year.
   The microdata themselves need a login and are added by hand (`traceconomics import`).
+
+Between release days the daily check (`check`) downloads the CPI and HICP pages and every
+document they list each day, and the survey's page once a week, so a file corrected in place is
+archived the day after, before the next release overwrites it.
 """
 
 from __future__ import annotations
@@ -296,6 +300,60 @@ def new_documents(archive: Archive, http, topic: str) -> list[str]:
     return [doc for doc, _ in docs if archive.latest(SOURCE, f"doc-{doc}") is None]
 
 
+# How often the daily check between release days downloads each page's documents again, in days.
+# ELSTAT overwrites some files in place under the same document ID (the CPI and HICP time-series
+# tables every month), and only a new download shows it. The CPI and HICP pages are checked every
+# day (about 27 requests together); the survey's page lists about 42 tables that change rarely, so
+# once a week keeps the load on ELSTAT small.
+CHECK_EVERY_DAYS = {"cpi": 1, "hicp": 1, "hbs": 7}
+
+
+@dataclass(frozen=True)
+class PageRead:
+    """What reading one publication page's documents found."""
+
+    ok: bool  # every document asked for came (none failed)
+    new: bool  # at least one document came with new content
+    new_ids: bool  # at least one of those is a document ID the archive didn't hold before
+
+
+def _read_page(ctx: RunContext, topic: str, url: str, *, every_document: bool) -> PageRead | None:
+    """Fetch a publication page, then its documents: all of them, or only IDs not archived yet.
+
+    None when the page couldn't be read (the failure is reported).
+    """
+    _, page = ctx.fetch_and_store(SOURCE, f"page-{topic}", url, ext=".html", content_of=page_content)
+    if page is None:
+        return None
+    docs = document_links(page)
+    if not docs:
+        ctx.fail(SOURCE, f"page-{topic}", "no documents found; the page layout may have changed")
+        return None
+    ok, new, new_ids = True, False, False
+    for doc, title in docs:
+        dataset = f"doc-{doc}"
+        held = ctx.archive.latest(SOURCE, dataset) is not None
+        if held and not every_document:
+            continue  # already archived, and nothing released since
+        res, _ = ctx.fetch_and_store(SOURCE, dataset, DOC_URL.format(doc=doc), extra={"title": title, "listed_on": url})
+        ok = ok and res is not None
+        stored = res is not None and res.status == "stored"
+        new = new or stored
+        new_ids = new_ids or (stored and not held)
+    return PageRead(ok, new, new_ids)
+
+
+def _note_new_ids(state: dict, topic: str, read: PageRead, day: date) -> None:
+    """Remember the day a run last archived a document ID new to the topic's page.
+
+    A release's new documents archived before its release day (by the daily check, when ELSTAT
+    publishes early or moved the date) must still count as that release on the day: otherwise the
+    day sees nothing new, calls the release late every day, and reads the page in full for ever.
+    """
+    if read.new_ids:
+        state.setdefault("elstat_new_ids", {})[topic] = day.isoformat()
+
+
 def run(ctx: RunContext, state: dict) -> ReleaseDays:
     """Fetch everything due today.
 
@@ -308,33 +366,26 @@ def run(ctx: RunContext, state: dict) -> ReleaseDays:
     # 2. Publication pages and their documents.
     last_full = state.setdefault("elstat_last_full", {})
     for topic, url in PAGES.items():
-        result, page = ctx.fetch_and_store(SOURCE, f"page-{topic}", url, ext=".html", content_of=page_content)
-        if page is None:
-            continue
-        docs = document_links(page)
-        if not docs:
-            ctx.fail(SOURCE, f"page-{topic}", "no documents found; the page layout may have changed")
-            continue
         since = last_full.get(topic)
         cutoff = ctx.released_through or ctx.today
         released = [d for d in dates.get(topic, []) if d <= cutoff and (since is None or d > date.fromisoformat(since))]
         full = since is None or bool(released)
-        ok, new = True, False
-        for doc, title in docs:
-            dataset = f"doc-{doc}"
-            if not full and ctx.archive.latest(SOURCE, dataset):
-                continue  # already archived, and nothing released since
-            res, _ = ctx.fetch_and_store(
-                SOURCE, dataset, DOC_URL.format(doc=doc), extra={"title": title, "listed_on": url}
-            )
-            ok = ok and res is not None
-            new = new or (res is not None and res.status == "stored")
+        early_ids = state.get("elstat_new_ids", {}).get(topic, "")
+        read = _read_page(ctx, topic, url, every_document=full)
+        if read is None:
+            continue
+        _note_new_ids(state, topic, read, ctx.today)
+        # New document IDs a daily check archived after the last full read are this release's,
+        # come early. Only new IDs count: a file corrected in place under an old ID is not a
+        # release, and must never make a late release look arrived.
+        early = bool(released) and since is not None and early_ids > since
+        new = read.new or early
         if new:
             ctx.brought.add(f"{SOURCE}-{topic}")
         # A release day whose documents all came back unchanged leaves the page unread: the release
         # is late, and ELSTAT updates some files in place under their old IDs (table 05 on
         # 2026-11-10), so the next run must download every document again, not only new IDs.
-        if full and ok and (new or not released):
+        if full and read.ok and (new or not released):
             last_full[topic] = cutoff.isoformat()
 
     # 3. The microdata catalogue: a new survey year means a manual download is due.
@@ -351,3 +402,24 @@ def run(ctx: RunContext, state: dict) -> ReleaseDays:
                 "download it and run `traceconomics import`:\n" + "\n".join(changes)
             )
     return days
+
+
+def check(ctx: RunContext, state: dict) -> None:
+    """The daily check between release days: each page due today, and every document it lists.
+
+    It catches what ELSTAT changes off its calendar, a file corrected in place under its old ID
+    included. A page is due once `CHECK_EVERY_DAYS` have passed since its last complete check; a
+    check that failed is tried again the next day. The release-day bookkeeping (the last full read,
+    the topics brought) is left to the release-day run; only new document IDs are noted for it.
+    """
+    checked = state.setdefault("elstat_checked", {})
+    for topic, url in PAGES.items():
+        last = checked.get(topic)
+        if last is not None and (ctx.today - date.fromisoformat(last)).days < CHECK_EVERY_DAYS[topic]:
+            continue
+        read = _read_page(ctx, topic, url, every_document=True)
+        if read is None:
+            continue
+        _note_new_ids(state, topic, read, ctx.today)
+        if read.ok:
+            checked[topic] = ctx.today.isoformat()
