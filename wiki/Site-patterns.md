@@ -86,19 +86,20 @@ Uniform already, so they stay classes, defined in `site/src/styles/global.css`:
 
 Every size, space, colour and weight comes from `site/src/styles/tokens.css`:
 
-- **Spacing:** `--space-1` to `--space-8` (4, 8, 12, 16, 24, 32, 48, 64 px), and `--space-half`
-  (2px) only inside small components (chips, flags, badges) and between rows that belong together.
-- **Controls:** `--control-h` (44px) for buttons, tabs, chips and inputs; `--control-h-compact`
-  (32px) for controls inside menus and folds. 44px meets WCAG 2.2's enhanced target size (2.5.5);
-  32px meets the minimum (2.5.8, 24px) with room.
-- **Type:** `--text-xs` to `--text-3xl` (12 to 36px), display sizes `--text-stat`, `--text-hero`,
+- **Spacing:** <!-- gen: tokens space -->`--space-1` to `--space-8` (4, 8, 12, 16, 24, 32, 48, 64 px)<!-- /gen -->, and `--space-half`
+  (<!-- gen: token --space-half -->2px<!-- /gen -->) only inside small components (chips, flags, badges) and between rows that belong together.
+- **Controls:** `--control-h` (<!-- gen: token --control-h -->44px<!-- /gen -->) for buttons, tabs, chips and inputs;
+  `--control-h-compact` (<!-- gen: token --control-h-compact -->32px<!-- /gen -->) for controls inside menus and folds.
+  For comparison, WCAG 2.2's enhanced target size is 44px (2.5.5) and its minimum 24px (2.5.8).
+- **Type:** `--text-xs` to `--text-3xl` (<!-- gen: token --text-xs -->12px<!-- /gen --> to <!-- gen: token --text-3xl -->36px<!-- /gen -->), display sizes `--text-stat`, `--text-hero`,
   `--text-title` (the home page's title, which grows with the screen), and `--text-code` for code
   inside text. Weights `--weight-regular`, `--weight-semibold`, `--weight-bold`: the three the site
   loads.
 - **Colours:** only the `--color-*` and `--series-*` tokens, each with its dark-mode value.
-- **Breakpoints:** a phone below 600px, a wide screen from 900px; written as ranges,
-  `@media (width < 600px)`, `@media (width >= 900px)`. CSS can't read a custom property in a media
-  query, so these two numbers are the agreed list instead of tokens.
+- **Breakpoints:** a phone below <!-- gen: breakpoint 1 -->600px<!-- /gen -->, a wide screen from <!-- gen: breakpoint 2 -->900px<!-- /gen -->;
+  written as ranges, `width <` the first and `width >=` the second, so no width falls between two
+  rules. CSS can't read a custom property in a media query, so these two numbers are the agreed list
+  in `site/stylelint.config.mjs` instead of tokens.
 
 ## Layout on a page: utilities, not inline styles
 
@@ -131,3 +132,7 @@ Stylelint rule says why on that line:
 `/* stylelint-disable-next-line declaration-property-value-allowed-list -- a hairline: … */`.
 
 Layout and navigation changes need a maintainer's agreement first (CONTRIBUTING.md).
+
+---
+
+_This page is kept in the repository, in [`wiki/Site-patterns.md`](https://github.com/agardelakos/traceconomics/blob/main/wiki/Site-patterns.md), and copied here automatically. Changes go through a pull request; an edit made here is replaced at the next update._

@@ -21,7 +21,8 @@ The code is `src/traceconomics/module5/`, run in every release build as the step
   income and unemployment, as each source answers them.
 
 Each check's result (`module5/record.py`) holds every period compared, how often the two sides
-agree, and why they differ.
+agree, and why they differ. `module5/run.py` runs every check and writes the results the site and
+the downloads read; a check whose inputs aren't in the store yet is left out, and the run says so.
 
 ## A difference is explained, never called an error
 
@@ -31,4 +32,12 @@ the difference reads "not known yet".
 
 ## Where it is tested
 
-Tests PY-M5-001 to PY-M5-019, in `tests/test_module5.py`.
+- **The checks:** <!-- gen: cases PY-M5 -->[PY-M5-001 to PY-M5-019](Tests-pytest#m5)<!-- /gen -->, in `tests/test_module5.py`.
+- **AADE's workbooks**, read for the "same question" entries: <!-- gen: cases PY-AADE -->[PY-AADE-001 to PY-AADE-004](Tests-pytest#aade)<!-- /gen -->, in
+  `tests/test_aade.py`.
+- **Around them:** the command `traceconomics module5 run` (`tests/test_cli.py`), the HICP rebuild's
+  label (`tests/test_v1.py`) and the export of the results to the site (`tests/test_export_site.py`).
+
+---
+
+_This page is kept in the repository, in [`wiki/Consistency-checks-methods.md`](https://github.com/agardelakos/traceconomics/blob/main/wiki/Consistency-checks-methods.md), and copied here automatically. Changes go through a pull request; an edit made here is replaced at the next update._

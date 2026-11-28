@@ -13,36 +13,47 @@ that it should grow. A floor works the same way upwards: it may rise, never fall
 grows, and that is its tightening: the IDs of removed or renamed tests, which can never be used
 again.
 
-| Ratchet                 | What it lists                                                                                     | Checked by                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Skips                   | every skip, skipif, xfail, `test.skip` and `test.fixme` in the test code, per file, with a reason | `tests/skips.toml`, `tests/test_skips.py`                                |
-| Private text            | where an e-mail address or a local path is expected in a source file, with a reason               | `tests/private_text.toml`, `tests/test_private_text.py`                  |
-| Glossary terms in Greek | the English and Greek pairs that may still say one concept two ways                               | `site/src/i18n/terms-allow.json`, site check 9                           |
-| Figures typed into text | every number with a unit written into the text instead of read from the data                      | `site/src/i18n/figures-allow.json`, site check 11                        |
-| Test cases              | the rules every test case must meet; `all = true` makes each rule an error in every file          | `tests/catalog/strict.toml`, the `catalog` job                           |
-| Python coverage         | a floor that started at the first measured total and only ever goes up                            | `tests/coverage/overview.py` (`RATCHET`)                                 |
-| Removed test IDs        | the IDs of removed or renamed tests, which can never be used again                                | the `catalog` job, from the run history and `tests/catalog/renamed.toml` |
+| Ratchet                     | What it lists                                                                                     | Checked by                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Skips                       | every skip, skipif, xfail, `test.skip` and `test.fixme` in the test code, per file, with a reason | `tests/skips.toml`, `tests/test_skips.py`                                |
+| Private text                | where an e-mail address or a local path is expected in a source file, with a reason               | `tests/private_text.toml`, `tests/test_private_text.py`                  |
+| Glossary terms in Greek     | the English and Greek pairs that may still say one concept two ways                               | `site/src/i18n/terms-allow.json`, site check 9                           |
+| Figures typed into text     | every number with a unit written into the text instead of read from the data                      | `site/src/i18n/figures-allow.json`, site check 11                        |
+| Test cases                  | the rules every test case must meet; `all = true` makes each rule an error in every file          | `tests/catalog/strict.toml`, the `catalog` job                           |
+| Python coverage             | a floor that started at the first measured total and only ever goes up                            | `tests/coverage/overview.py` (`RATCHET`)                                 |
+| Removed test IDs            | the IDs of removed or renamed tests, which can never be used again                                | the `catalog` job, from the run history and `tests/catalog/renamed.toml` |
+| Figures typed into the wiki | every number typed into a hand-written wiki page outside a generated block, with its reason       | `tests/wiki_figures.toml`, `tests/test_wiki_pages.py`                    |
 
 ## Docs as code: pages that can't drift
 
 The guides are documents, and a document that describes code is wrong as soon as the code changes,
-unless a sensor fails. Each of these tests reads a document and the code it describes, and fails
-when they disagree, so the guides and the sensors stay in step:
+unless a sensor fails. So a document either is written from the code, or has a test that reads it
+next to the code and fails when they disagree. Every such test is listed, with what it keeps true, on
+[Checks](Checks#repository-checks) (made from the tests themselves, so the list is complete).
+Examples: the [Checks](Checks) and [Rules: guides and sensors](Rules-guides-and-sensors) registries
+must match the CI jobs, release steps and hard rules they describe; `security.txt`'s contacts must
+match `SECURITY.md`; the lock files must match `pyproject.toml`'s pins.
 
-| Document                                              | What keeps it true                                                                                                                                |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Checks](Checks)                                      | every CI job, showcase job, scheduled run and release step has exactly one entry in its registry (`tests/test_checks_page.py`)                    |
-| [Rules: guides and sensors](Rules-guides-and-sensors) | the registry holds exactly the hard rules in `AGENTS.md`, each with a guide, and every test and file it names exists (`tests/test_rules_page.py`) |
-| The wiki's hand-written pages                         | every file and test ID they name exists, every wiki link has a page, every quoted block matches its docstring (`tests/test_wiki_pages.py`)        |
-| The code reference                                    | every public module, function and class has a docstring whose first line is a sentence (`tests/test_docstrings.py`)                               |
-| The survey tables' fingerprints                       | every file that can change the tables is covered (`tests/test_survey_tables.py`)                                                                  |
-| `security.txt`                                        | its contacts match `SECURITY.md` (`tests/test_security_txt.py`)                                                                                   |
-| The lock files                                        | they match `pyproject.toml`'s pins (`tests/test_lock_files.py`)                                                                                   |
-| The site checks' list of private text                 | the same kinds as the source scan (`tests/test_private_text.py`)                                                                                  |
+**The generated pages** ([Checks](Checks), [Rules: guides and sensors](Rules-guides-and-sensors), the
+test pages, the code reference and the code map) are written from the repository on every wiki run,
+so they can't fall behind it. The Checks and Rules generators go further: they refuse to write while
+their registry and its sources disagree. Nobody edits a generated page by hand.
 
-The generated pages ([Checks](Checks), [Rules: guides and sensors](Rules-guides-and-sensors), the test
-pages, the code reference and the code map) go further: they are written from the repository on every wiki run, and the
-generator refuses to write while its sources disagree. Nobody edits them by hand.
+**The hand-written pages** (`wiki/`) are kept true three ways:
+
+- **Facts taken from the code are generated inside the page.** A page marks such a fact with
+  `<!-- gen: <block> … -->` and `tests/catalog/wiki_blocks.py --write` writes it: a constant, a design
+  token, a docstring's formula or list, an area's test cases, the required checks, the folder of
+  source adapters. A test fails while any block differs from what the script would write, so a code
+  change that alters a fact fails its own pull request until the page follows.
+- **Numbers typed into the text are a ratchet** (above): every number outside a block, a code span,
+  a link or a date must be listed in `tests/wiki_figures.toml` with its reason (a dated measurement,
+  an outside standard). A new typed number fails until it is made a block or listed. The method pages
+  are left out: their numbers are method and data facts, not facts about the code.
+- **Structure is checked** (`tests/test_wiki_pages.py`): every file a page names exists (a bare file
+  name must be unique), every link to a page has one behind it, generated pages included, every
+  anchor matches a heading, every test ID exists, a whole area's IDs come from a block, and every
+  page ends with the note that it is kept in the repository.
 
 ---
 

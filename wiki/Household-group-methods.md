@@ -45,7 +45,7 @@ other cereals" from 2015.
   its remaining v1 subclasses by the 2015 survey's spending.
 
 The mapping is applied household by household, so totals are kept and every grouping works on the
-result. `traceconomics check mapping` checks the tables; tests PY-MAP-001 to PY-MAP-018.
+result. `traceconomics check mapping` checks the tables; tests <!-- gen: cases PY-MAP -->[PY-MAP-001 to PY-MAP-018](Tests-pytest#map)<!-- /gen -->.
 
 ## Calibrating to the census's renters
 
@@ -66,7 +66,7 @@ one year); the target spreads that step over the ten years between the censuses,
 - Each bootstrap replicate is calibrated again, so the standard errors include the calibration.
 
 Tests PY-CALIB-003 and PY-CALIB-004, PY-TENURE-001; `traceconomics check tenure` prints each survey's
-factors.
+factors (PY-TENURE-002 to PY-TENURE-004).
 
 ## The groups
 
@@ -96,7 +96,7 @@ factors.
   Groupings not ranked by income still use 2010.
 - A household that can't be placed in a grouping is left out of that grouping only.
 
-Tests PY-GROUPS-001 to PY-GROUPS-032.
+Tests <!-- gen: cases PY-GROUPS -->[PY-GROUPS-001 to PY-GROUPS-032](Tests-pytest#groups)<!-- /gen -->.
 
 ## Each group's basket
 
@@ -127,8 +127,8 @@ options: rule F (survey y-3, fixed and never revised) and rule U (the same year'
 studies made after the fact; not a Laspeyres-type index).
 
 Release step `check-weights` restates rule N for the newest year and fails the build if the
-outputs used another survey (`module1/weights_check.py`, PY-WCHK-001 to PY-WCHK-003). Tests of the rules:
-PY-SCHED-001 to PY-SCHED-010.
+outputs used another survey (`module1/weights_check.py`, <!-- gen: cases PY-WCHK -->[PY-WCHK-001 to PY-WCHK-003](Tests-pytest#wchk)<!-- /gen -->).
+Tests of the rules: <!-- gen: cases PY-SCHED -->[PY-SCHED-001 to PY-SCHED-011](Tests-pytest#sched)<!-- /gen -->.
 
 ## Pricing and price-updating
 
@@ -156,12 +156,14 @@ Households in one area are alike, so the uncertainty comes from which areas were
 bootstrap resamples areas within each stratum (`local/bootstrap.py`; Rao and Wu 1988, in the
 rescaled-weights form of Rao, Wu and Yue 1992):
 
-<!-- from: traceconomics.local.bootstrap -->
+<!-- gen: docstring traceconomics.local.bootstrap code 1 -->
 
 ```text
 in every stratum h with n_h areas, draw n_h - 1 areas with replacement;
 area i drawn r_hi times gets the weight factor r_hi * n_h / (n_h - 1).
 ```
+
+<!-- /gen -->
 
 1,000 replicates with a fixed seed, so a rerun gives the same errors. Because weights, not data,
 are rescaled, the method suits statistics built on quantiles: in every replicate the households
@@ -178,7 +180,7 @@ are ranked again and the cut points move.
 - **A lower bound:** the bands cover the sampling of households, not the sampling error of the
   price indices themselves (unpublished).
 
-Tests PY-BOOT-001 to PY-BOOT-010, PY-BANDS-001 to PY-BANDS-006.
+Tests <!-- gen: cases PY-BOOT -->[PY-BOOT-001 to PY-BOOT-010](Tests-pytest#boot)<!-- /gen -->, <!-- gen: cases PY-BANDS -->[PY-BANDS-001 to PY-BANDS-006](Tests-pytest#bands)<!-- /gen -->.
 
 ## Income limits
 

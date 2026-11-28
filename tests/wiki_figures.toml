@@ -1,0 +1,53 @@
+# Numbers typed into the wiki's hand-written pages: the typed-numbers ratchet.
+#
+# A number a page states about the repository (a threshold, a count, a size, a schedule) goes stale
+# the day the code changes, so it is written by a generated block instead (`<!-- gen: … -->`,
+# filled by `python -I tests/catalog/wiki_blocks.py --write`). What is left typed is listed here,
+# page by page, each figure with the reason it can't drift: a dated measurement, an outside
+# standard, a fact about the world rather than the code. tests/test_wiki_pages.py fails on a typed
+# number missing here, and on an entry no longer on its page, so the list stays exact.
+#
+# `python -I tests/catalog/wiki_blocks.py --figures` prints every typed number per page. Not counted:
+# generated blocks, code spans and blocks, link targets, dates, test IDs, numbered-list markers. The
+# method pages are left out (`FIGURES_EXEMPT` in wiki_blocks.py): their numbers are method and data
+# facts, not facts about the code.
+
+["Adding-a-source-or-country"]
+"3166" = "the standard's name, ISO 3166-1"
+
+["Design-principles"]
+"3166" = "the standard's name, ISO 3166-1"
+"4.0" = "the licence's name, CC BY 4.0"
+
+["Harness-engineering"]
+"2026" = "history: when the term spread, and when the hard rules got their sensors"
+"1,000" = "a quotation from the OpenAI post"
+"127.0.0.1" = "a quotation of the network sensor's message"
+
+["Home"]
+"2010" = "the first month of the published series, a fact about the published data"
+
+["How-a-release-goes-live"]
+"2026" = "history: when the Januaries were replayed, and the last of them"
+"2015" = "history: the first January replayed"
+"1.1e-4" = "history: the replay's measured miss for a correct January"
+"1.0e-4" = "history: the replay's measured miss for last year's basket kept"
+
+["Ratchets-and-docs-as-code"]
+"9" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
+"11" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
+
+["Site-patterns"]
+"2.2" = "the standard's version, WCAG 2.2"
+"44px" = "WCAG 2.2's enhanced target size, an outside standard"
+"2.5.5" = "a WCAG success criterion's number"
+"24px" = "WCAG 2.2's minimum target size, an outside standard"
+"2.5.8" = "a WCAG success criterion's number"
+"12" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
+"13" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
+
+["Test-strategy"]
+"2.2" = "the standard's version, WCAG 2.2"
+"11" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
+"73.9%" = "history: the Python coverage first measured, 2026-11-07"
+"97.4%" = "history: the Python coverage measured when it reached the floor, 2026-11-07"

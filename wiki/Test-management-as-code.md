@@ -23,12 +23,13 @@ Rules:
 - **A renamed ID stays reserved.** An ID is renamed only through a reviewed list
   (`tests/catalog/renamed.toml`): past runs read under the new ID, and the old one is never used
   again.
-- **Defect links** go on the test: `xfail`, `test.fail` and skip reasons carry `#<issue>`.
+- **Defect links** go on the test: when a skip, `xfail` or `test.fail` waits on an issue, its reason
+  names it (`#<issue>`). Every skip's reason is listed in `tests/skips.toml`.
 - **A check in CI** refuses a case without an ID or without Given/When/Then, in every suite.
 
 A catalog of all cases is generated from the tests by the tooling in `tests/catalog/`: `collect.py`
 reads the four suites (pytest and Selenium through a collection plugin, Playwright from its test
-listing, Vitest from a run's report), `validate.py` is the CI check, `history.py` keeps the run
+listing, Vitest from a run's report), `validate.py` is the CI check, `tests/catalog/history.py` keeps the run
 records and `wiki.py` writes the `Tests` pages. `tests/catalog/strict.toml` sets how strict the
 check is: since every test has its case, it applies to all files (`all = true`), and a Selenium
 case missing from the cross-suite mapping is an error too. A Playwright case missing from it is only
@@ -55,8 +56,8 @@ and platform (for example "release build, Linux Arm").
 
 Run history is part of the [testing showcase](Testing-showcase): the `showcase` workflow records
 each run on `main` after the pipeline's run, and the daily wiki update records the release runs.
-Records are appended to the branch `test-history`, keeping the last 200 runs per trigger (a
-working assumption, to be revisited with real volumes). Pull-request runs are not recorded: they
+Records are appended to the branch `test-history`, keeping the last <!-- gen: argdefault tests/catalog/history.py --keep -->200<!-- /gen -->
+runs per trigger (a working assumption, to be revisited with real volumes). Pull-request runs are not recorded: they
 test code that may never merge.
 
 ## Generated wiki pages

@@ -51,6 +51,9 @@ WantedBy=timers.target
 """
 
 POLL_NAME = "traceconomics-poll"
+# Minutes between two release-day polls: at most 12 requests an hour to each awaited page, a
+# publisher's file seen within 5 minutes of its release (the wiki's release page reads this).
+POLL_EVERY = 5
 
 POLL_SERVICE = """[Unit]
 Description=Traceconomics: on a release day, start the run as soon as the release is out
@@ -63,14 +66,14 @@ TimeoutStartSec=8h
 ExecStart={command}
 """
 
-# Every 5 minutes from the release time until the daily run. No catching up (Persistent=false):
+# Every POLL_EVERY minutes from the release time until the daily run. No catching up (Persistent=false):
 # a missed poll is covered by the next one or by the daily run. While a poll's run and build go
 # on, the timer can't start the service again: systemd leaves a running oneshot alone.
 POLL_TIMER = """[Unit]
-Description=Traceconomics: release-day poll ({hours}:xx every 5 minutes, {timezone})
+Description=Traceconomics: release-day poll ({hours}:xx every {every} minutes, {timezone})
 
 [Timer]
-OnCalendar=*-*-* {hours}:00/5:00 {timezone}
+OnCalendar=*-*-* {hours}:00/{every}:00 {timezone}
 Persistent=false
 
 [Install]
@@ -219,7 +222,7 @@ def systemd_units(
         f"{TASK_NAME}.service": SERVICE.format(command=" ".join(cmd)),
         f"{TASK_NAME}.timer": TIMER.format(time=config.run_after.strftime("%H:%M"), timezone=config.timezone),
         f"{POLL_NAME}.service": POLL_SERVICE.format(command=" ".join(poll)),
-        f"{POLL_NAME}.timer": POLL_TIMER.format(hours=hours, timezone=config.timezone),
+        f"{POLL_NAME}.timer": POLL_TIMER.format(hours=hours, every=POLL_EVERY, timezone=config.timezone),
     }
 
 

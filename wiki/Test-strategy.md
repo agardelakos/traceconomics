@@ -29,9 +29,9 @@ What runs, on what, and what it proves. Each is a computational sensor in the te
 | Unit and integration                | pytest                                                                           | every push and pull request                                                                                                 | parsers, archive, store, engine, method code, export, release logic behave as specified                                                                                                                                                                                                                                                                                          |
 | Microdata code                      | pytest with the optional `local` extra (separate job)                            | every push and pull request                                                                                                 | groups, income bands, bootstrap standard errors, code mapping and the survey reader, on synthetic surveys                                                                                                                                                                                                                                                                        |
 | Repository checks                   | pytest, layer `repository`                                                       | every push and pull request                                                                                                 | the repository's own files keep their promises: fixtures byte-identical to what was served, lock files matching the pins, a docstring on every public part, the wiki and the registries matching what they describe, and the hard rules' sensors (no network in a test, nothing private in the source, every skip listed): [Rules: guides and sensors](Rules-guides-and-sensors) |
-| Test catalog                        | `tests/catalog/validate.py` (`catalog`, required)                                | every push and pull request                                                                                                 | every test carries its case, a stable ID and Given/When/Then; no ID is used twice or reused                                                                                                                                                                                                                                                                                      |
-| Code style                          | Ruff (Python); Prettier, ESLint and Stylelint (the site, its Markdown, the wiki) | every push and pull request (`lint`, required)                                                                              | one format everywhere; likely bugs the type checker misses (unused values, `zip` without `strict`, `any`); the formatters never reach fixtures or generated files (`tests/test_lint_config.py`)                                                                                                                                                                                  |
-| Code scanning                       | CodeQL                                                                           | every push and pull request, and weekly                                                                                     | likely security flaws in the Python and the site's code (required as code scanning results)                                                                                                                                                                                                                                                                                      |
+| Test catalog                        | `tests/catalog/validate.py` (`catalog`)                                          | every push and pull request                                                                                                 | every test carries its case, a stable ID and Given/When/Then; no ID is used twice or reused                                                                                                                                                                                                                                                                                      |
+| Code style                          | Ruff (Python); Prettier, ESLint and Stylelint (the site, its Markdown, the wiki) | every push and pull request (`lint`)                                                                                        | one format everywhere; likely bugs the type checker misses (unused values, `zip` without `strict`, `any`); the formatters never reach fixtures or generated files (`tests/test_lint_config.py`)                                                                                                                                                                                  |
+| Code scanning                       | CodeQL                                                                           | every push and pull request, and weekly                                                                                     | likely security flaws in the Python and the site's code                                                                                                                                                                                                                                                                                                                          |
 | Site unit tests                     | Vitest                                                                           | every push and pull request; release builds                                                                                 | formatting, topics, i18n parity, structured data, the calculator engine and its parity with the published series                                                                                                                                                                                                                                                                 |
 | Site checks                         | `site/scripts/checks.mjs`                                                        | every push and pull request; release builds                                                                                 | translations complete, glossary terms kept in both languages, every figure typed into the text listed, sources resolvable, no inline scripts or third-party resources, page budgets, internal links, sitemap and canonical addresses, the site's UI patterns (no inline styles, navigation from components, the strip on every inner page)                                       |
 | Browser (primary)                   | Playwright, Chromium                                                             | every push and pull request, on the made-up data in every data state (`site`, `data-states`); release `ui-test` and `smoke` | every interactive part works in both languages; accessibility; CSP and headers; privacy                                                                                                                                                                                                                                                                                          |
@@ -124,13 +124,21 @@ code**: fixed made-up prices and baskets go through the real series code, output
 export, so the files have exactly the production format. The numbers mean nothing, and are
 deterministic. Release builds run the same suites on the real data.
 
-Real data pass through a few **states** every month and year, and the site must work in each: the
-HICP a month behind the CPI (about a week every month, the default), the HICP caught up, a new
-year's January (a new chain link, first-estimate weights) and a new survey year (weights going from
-first estimate to final). `tests/sitedata.py --state <name>` writes each; CI's `data-states` job
-builds the site and runs the Playwright suite on every one besides the default. A test asserts what
-holds in every valid state, never one state's particulars: a test written for one state fails there,
-in the pull request, rather than on a release day.
+Real data pass through a few **states** every month and year, and the site must work in each.
+`tests/sitedata.py --state <name>` writes each:
+
+<!-- gen: data-states -->
+
+- `hicp-behind` (the default): ELSTAT's CPI is out, Eurostat's HICP for the same month not yet: about a week every month.
+- `hicp-caught-up`: Eurostat's HICP has caught up: the rest of every month.
+- `january`: A new year's first month (January's CPI, out in February): a new chain link at December and, for the new year, weights from a first estimate; the HICP still ends in December.
+- `new-survey`: A new survey year has come in: the last year's weights go from a first estimate to final.
+
+<!-- /gen -->
+
+CI's `data-states` job builds the site and runs the Playwright suite on every state besides the
+default. A test asserts what holds in every valid state, never one state's particulars: a test
+written for one state fails there, in the pull request, rather than on a release day.
 
 A second **value set** (`tests/sitedata.py --values b`) has the same pages and other numbers. CI's
 `same-in-both` job builds the site on each and compares every page's figures place by place
@@ -178,11 +186,13 @@ engine, the arithmetic every published number rests on, mutation testing measure
 ([Mutation testing](Tests-Mutation)), part of the [testing showcase](Testing-showcase); it runs by
 hand, not on every push.
 
-Both totals take the same colours: red below 90%, yellow from 90%, green from 95%. The site's figure
-fails its build below 90%. The Python figure was first measured at 73.9%, so its run failed below a
-**ratchet** instead (`RATCHET` in `tests/coverage/overview.py`): set from that baseline, raised as
-tests were added, never lowered to pass a run. It reached the 90% floor on 2026-11-07 (measured at
-97.4%), so the Python run now fails below 90%, as the site's does.
+Both totals take the same colours: red below <!-- gen: value tests/coverage/overview.py FLOOR % -->90%<!-- /gen -->,
+yellow from there, green from <!-- gen: value tests/coverage/overview.py GOOD % -->95%<!-- /gen -->. The site's figure fails its
+build below <!-- gen: value site/scripts/coverage-options.mjs FLOOR % -->90%<!-- /gen -->, and the Python run
+below <!-- gen: value tests/coverage/overview.py RATCHET % -->90%<!-- /gen --> (`RATCHET` in `tests/coverage/overview.py`). That
+Python floor is a **ratchet**: when coverage was first measured, on 2026-11-07, the total was
+73.9%, so the run failed below that baseline instead; it was raised as tests were added, never
+lowered to pass a run, and reached the site's floor the same day (measured at 97.4%).
 
 CI's `coverage` job writes the split on the run's page and keeps the Python HTML report (artifact
 `python-coverage`, each line showing the layers and tests that ran it; the site's is `site-coverage`); on
@@ -194,8 +204,7 @@ CI's `coverage` job writes the split on the run's page and keeps the Python HTML
 Three gates, each a place where a failed sensor blocks something. [Checks](Checks) lists every
 sensor behind them, what it proves and how to run it first.
 
-- **A merge to `main`:** the required checks pass (`python`, `site`, `catalog`, `lint`, and code
-  scanning's results). Every other job of the pipeline still turns the run red.
+- **A merge to `main`:** the required checks pass: <!-- gen: required-checks -->`python`, `lint`, `site`, `catalog` and code scanning's results<!-- /gen -->. Every other job of the pipeline still turns the run red.
 - **A release build:** every release step passes, the checks against official figures among them,
   then the full browser suite on the built files before the upload, and the smoke set on the
   uploaded preview, with the host's real headers. A build held back by its browser tests can be

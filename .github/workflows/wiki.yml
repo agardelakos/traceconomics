@@ -6,7 +6,9 @@
 #     test-results bucket (tests/catalog/vm_pull.py), checked and appended to the branch
 #     test-history. The read link is the secret TESTRESULTS_READ_URL; without it this step is skipped.
 #  2. The wiki, made again from nothing on every run, so a page no longer made is removed: the
-#     hand-written pages copied from wiki/; the Tests pages from the catalog and the run history
+#     hand-written pages copied from wiki/, their generated blocks written again from the code
+#     (tests/catalog/wiki_blocks.py; the tests already keep them current on main, so this changes
+#     nothing unless a block's source moved without a test noticing); the Tests pages from the catalog and the run history
 #     (tests/catalog/wiki.py); the code reference from the package's docstrings
 #     (tests/catalog/code_reference.py); the code map from the stored map, with its charts as SVG
 #     files beside it (tests/catalog/code_map_pages.py); the Checks page from the registry of checks
@@ -108,6 +110,7 @@ jobs:
           # `git add -A` records only what really changed.
           git rm -q -r --ignore-unmatch -- '*.md' '*.svg'
           cp "$GITHUB_WORKSPACE"/wiki/*.md .
+          python -I "$GITHUB_WORKSPACE/tests/catalog/wiki_blocks.py" --write --wiki .
           python -I "$GITHUB_WORKSPACE/tests/catalog/wiki.py" --store "$RUNNER_TEMP/store" --out . --repo "$GITHUB_REPOSITORY"
           python -I "$GITHUB_WORKSPACE/tests/catalog/code_reference.py" --src "$GITHUB_WORKSPACE/src/traceconomics" \
             --out . --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --store "$RUNNER_TEMP/store"
