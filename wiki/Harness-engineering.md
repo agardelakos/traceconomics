@@ -62,8 +62,8 @@ build, a promotion. The word is ours, not the model's.
   `main`;
 - **after integration:** the [testing showcase](Testing-showcase) on `main`: a second browser suite,
   the code map, mutation testing (her own example of a sensor for this stage);
-- **continuous:** weekly runs, the watchdog on the release server, dependency updates, the
-  publishers' reuse terms;
+- **continuous:** weekly runs, the watchdog workflow that checks the release server's heartbeat,
+  dependency updates, the publishers' reuse terms;
 - **runtime:** the release build's checks, which gate the upload and the promotion, and the check
   that the live site serves the promoted build.
 
@@ -111,8 +111,8 @@ in Böckeler's words, "a positive kind of prompt injection". The rule sensors ai
 "Whenever an issue happens multiple times, the feedforward and feedback controls should be
 improved." Two examples from this repository:
 
-- Six of the twelve hard rules once held only while every reader obeyed them. Four got sensors of
-  their own (no network in a test, nothing private in the source, the skip ratchet, the banned
+- In November 2026, six of the twelve hard rules of the time held only while every reader obeyed
+  them. Four got sensors of their own (no network in a test, nothing private in the source, the skip ratchet, the banned
   imports), each with its sensor test.
 - The first [agent evals](Agent-evals) found a bug in a sensor test itself: its copy of the site
   skipped a folder that was a link. The copy was fixed, so the test now sees what the real build
@@ -140,3 +140,7 @@ changed tolerance hides a real difference from an official figure. Machines can'
 are marked "review only" on [Rules: guides and sensors](Rules-guides-and-sensors), each with its
 reason. "A good harness should not necessarily aim to fully eliminate human input, but to direct it
 to where our input is most important": the harness sends people's attention to those rules.
+
+---
+
+_This page is kept in the repository, in [`wiki/Harness-engineering.md`](https://github.com/agardelakos/traceconomics/blob/main/wiki/Harness-engineering.md), and copied here automatically. Changes go through a pull request; an edit made here is replaced at the next update._

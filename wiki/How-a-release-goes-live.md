@@ -4,17 +4,20 @@ When ELSTAT or Eurostat publishes new price data, the site should show it the sa
 nobody needing to be at a keyboard, and never with a wrong number. This page explains how a
 release build decides by itself whether it may go live, and how we tested that decision.
 
-**Status:** every build makes the decision today. Since November 2026 it runs in **shadow mode**:
-each build reports what it would have done and why, a maintainer still promotes it, and the two
-are compared over several release days before the switch is turned on.
+**The switch.** Every build makes the decision; the setting `[release] auto_promote` says what
+happens with it: <!-- gen: auto-promote -->`off`, `shadow` and `on`<!-- /gen -->. Off, a maintainer promotes every build;
+in **shadow** mode, each build reports what it would have done and why, and a maintainer still
+promotes it; on, a build that passes the rules goes live by itself. Which one production uses is a
+deployment setting. History: production has run in shadow mode since 2026-11-20, so that its
+decisions can be compared with a maintainer's over several release days before the switch is
+turned on.
 
 ## From a publisher's release to a build
 
 1. **Release days come from the publishers' own calendars**, read on every run (ELSTAT's web
    calendar and its yearly PDF for next year's dates; Eurostat's release calendar).
-2. **On a release day, a poll checks for the new files** every 5 minutes from 12:00 Greek time,
-   the publishers' release time: one request per check, at most 12 per topic before the daily run
-   at 13:00. The signal is a new document on the publisher's page (ELSTAT) or a moved "last data
+2. **On a release day, a poll checks for the new files**, Greek time, from the publishers'
+   release time: <!-- gen: poll -->every 5 minutes from 12:00, at most 12 checks per topic before the daily run at 13:00<!-- /gen -->, one request per check. The signal is a new document on the publisher's page (ELSTAT) or a moved "last data
    update" time (Eurostat), not just a changed page. The daily run stays as the fallback, and
    alerts if a release day passes with nothing new.
 3. **The new files are archived as received**, and a release build starts. A build that finds
@@ -39,18 +42,37 @@ Each step must pass, or the build stops and nothing is published. The steps are 
 
 A build that passed every step goes to production by itself only when **nothing but the
 publishers' data changed** since the build production serves, and the numbers moved as they
-normally do. The rules are in `src/traceconomics/release_decision.py`, each with its basis in the
-docstring:
+normally do. The rules are in `src/traceconomics/release_decision.py`; each one that fails is a
+reason to hold the build. As its docstring states them:
 
-| Rule                        | Why                                                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| The same code               | A code change always waits for a maintainer, so the first build after a deploy holds.                                                |
-| The same own inputs         | A rebuilt survey table changes numbers without any publisher releasing anything.                                                     |
-| Something new               | No new publisher file means nothing to publish.                                                                                      |
-| No revised value            | Archived copies one release apart revised none of about 555,000 values, so any revision is unusual enough to look at.                |
-| No month beyond its record  | Each group's gap to all households, and its monthly change, must stay within the largest in the group's published history (2009 on). |
-| The text's figures stand    | A sentence quoting a figure the data can't recompute names its source datasets; if one changed, a person reads the sentence again.   |
-| Production is what we think | The live site must serve the build on record, or the comparison would be with the wrong build.                                       |
+<!-- gen: docstring traceconomics.release_decision list 1 -->
+
+- **The same code.** The build's git commit equals the production build's. Code reaches the
+  machine only through a deploy, so a deploy's first build always holds, and so does a build whose
+  commit can't be read.
+- **The same own inputs.** The tables we build ourselves from the survey microdata (archive
+  source `oet-local`) are the same archived files as in the production build, and no dataset
+  appeared or went. A rebuilt table changes the numbers without any publisher releasing anything.
+- **Something new.** At least one publisher file is new; otherwise there is nothing to publish.
+- **No revised value.** The default setting's annual rates that production published are all
+  unchanged. Archived copies one release apart (ELSTAT's CPI tables 07 and 05, Eurostat's HICP
+  for Greece, 2026-10 to 2026-11) revised none of about 555,000 values, so a revision is itself
+  unusual and worth a look, whatever its size.
+- **No month beyond a group's record.** For each household group, the gap between its annual rate
+  and all households' rate, and the change of that gap from the month before, stay within the
+  largest the group has had in the published history (2009 on; records from 0.39 to 3.39 points for
+  the gap, 0.23 to 1.45 for its change, mostly set in 2022). Judged this way against the history so
+  far, no month of 2023 to 2026 would have held. A month like 2022's holds for a look, which is the
+  point. The records are read from production's own outputs, so a month the owner promotes after a
+  hold becomes part of the history.
+- **The text's figures still stand.** A past figure typed into the site's text that the data can't
+  recompute names the archived datasets it rests on (`quoted_figures`); a change to one of them
+  holds the build, so a person reads the sentence again. (Figures the data can recompute are
+  checked by the build itself, step `check-figures`.)
+- **Production is what its record says.** The production address serves the production build's
+  own files; otherwise the comparison would be with the wrong build.
+
+<!-- /gen -->
 
 The rules lean towards holding: a hold costs one promote by hand, while a wrong "fine" puts a wrong
 number live. A held build's email names every reason, as loudly as an alert. After an automatic
@@ -63,11 +85,12 @@ build is always kept.
 failed their browser tests, because the real data had moved into a state the made-up test data
 never reached: the HICP a month behind the CPI, then catching up. Once it exposed a real bug, once
 a test's wrong assumption. CI now builds and tests the site on made-up
-data in each such state (`tests/sitedata.py --state`: the HICP behind or caught up, January with a
-new year's weights, a new survey year), so that kind of failure shows up in a pull request instead.
+data in each such state (`tests/sitedata.py --state`; the states are listed in
+[Test strategy](Test-strategy#test-data-for-the-site)), so that kind of failure shows up in a pull
+request instead.
 
 **January, replayed on the archive.** January is the riskiest month: both publishers switch to a
-new basket of weights, and the index is linked to the previous December. We replayed twelve past
+new basket of weights, and the index is linked to the previous December. In November 2026 we replayed twelve past
 Januaries (2015 to 2026) from the archived files, cut back to what was published on each release
 day, and planted the two breaks that matter: the link at the wrong month, and last year's weights
 kept.

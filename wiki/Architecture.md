@@ -18,13 +18,27 @@ flowchart LR
     D --> W["Static site<br/>Astro + Observable Plot"]
 ```
 
-1. **Sources** (`sources/`). One adapter per publisher finds and fetches its files: `elstat/`,
-   `eurostat/` and `ec_empl.py`, plus `terms.py`, which watches those publishers' reuse terms and
-   alerts when they change. AADE's yearly workbooks are the exception: its CDN refuses requests from
-   cloud servers, so they are downloaded by hand and added with `traceconomics import --source aade`,
-   and `aade/` only names and parses them. `base.py` is the shared HTTP client: one request at a time, a pause between requests, a
-   User-Agent naming the project, retries with growing waits, `robots.txt` respected. Publishers'
-   release calendars decide when the job runs.
+1. **Sources** (`sources/`). One adapter per publisher finds and fetches its files, beside the
+   shared HTTP client and the watch on the publishers' reuse terms, which alerts when they change:
+
+   <!-- gen: modules src/traceconomics/sources -->
+   - `aade/`: AADE, Greece's Independent Authority for Public Revenue: its yearly statistics on personal income tax returns.
+   - `base.py`: What every source adapter shares: a polite HTTP client and the run context.
+   - `ec_empl.py`: The European Commission's labour market policy (LMP) database, run by DG EMPL.
+   - `elstat/`: ELSTAT, the Hellenic Statistical Authority (statistics.gr).
+   - `eurostat/`: Eurostat datasets, all countries: the HICP, the EU-SILC income limits and the consistency topic's tables.
+   - `oet_local.py`: Read the weights tables that the local survey run writes (source `oet-local`) into the store.
+   - `terms.py`: The publishers' reuse terms, watched for changes.
+
+   <!-- /gen -->
+
+   The shared client is polite by construction: one request at a time, a pause between requests,
+   a User-Agent naming the project, retries with growing waits, `robots.txt` respected.
+   Publishers' release calendars decide when the job runs. AADE's yearly workbooks are the
+   exception to fetching: its CDN refuses requests from cloud servers, so they are downloaded by
+   hand and added with `traceconomics import --source aade`, and `aade/` only names and parses
+   them.
+
 2. **Raw archive** (`archive/store.py`). Every file is stored exactly as received, with a manifest
    (URL, time, HTTP headers, SHA-256). A new snapshot is kept only when the content changed.
    Nothing is ever changed or deleted. It lives outside the repository, in a folder set by the
@@ -38,10 +52,19 @@ flowchart LR
    and parent fallback, chain-linking each year's index at December of the year before, and rates.
    `validate/` checks it against official figures before anything else uses it. Formulas and
    checks: [Price index methods](Price-index-methods).
-5. **Topic code** (`module1/` for inflation by household group, `module5/` for the consistency of
-   official figures). Weights timing, prices, indices, rates, contributions and every option
-   combination, written as Parquet and CSV. How the group weights are made:
+5. **Topic code**, one package per topic:
+
+   <!-- gen: modules src/traceconomics module* -->
+   - `module1/`: Module 1: inflation by household group, built from the store and the local weights.
+   - `module5/`: Consistency of official figures: checks whether the official figures add up.
+
+   <!-- /gen -->
+
+   Each reads the store and writes its results as Parquet and CSV; for inflation by household
+   group, that is weights timing, prices, indices, rates, contributions and every option
+   combination. How the group weights are made:
    [Household group methods](Household-group-methods).
+
 6. **Export** (`export/`). The small files the site reads: series, the calculator's inputs,
    category names in both languages, and the bibliography.
 7. **Site** (`site/`). Static pages built at build time from those files. The browser computes

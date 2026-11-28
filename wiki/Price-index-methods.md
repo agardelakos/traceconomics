@@ -14,12 +14,14 @@ says nothing about why.
 Each year has fixed weights, and each year is computed relative to December of the year before,
 the link month. The years are then multiplied together (`engine/chain.py`):
 
-<!-- from: traceconomics.engine.chain -->
+<!-- gen: docstring traceconomics.engine.chain code 1 -->
 
 ```text
 link(y, m)  = sum_i w_i * P_i(y, m) / P_i(Dec y-1)  /  sum_i w_i
 I(y, m)     = I(Dec y-1) * link(y, m)
 ```
+
+<!-- /gen -->
 
 This is how the HICP (HICP Methodological Manual 2024, section 2.4) and the Greek CPI are built,
 which is what makes the official indices rebuildable from their parts.
@@ -110,7 +112,7 @@ PY-JAN-004 and PY-CLI-049 to PY-CLI-052.
   (PY-ENG-018, PY-ENG-019).
 - **On real data:** V1 and V1-CPI run in every release build and fail it on a miss; their output
   lists every fallback and the coverage.
-- **January:** a synthetic two-year CPI with a basket change (PY-JAN-001 to PY-JAN-004) passes the checks
+- **January:** a synthetic two-year CPI with a basket change (<!-- gen: cases PY-JAN -->[PY-JAN-001 to PY-JAN-004](Tests-pytest#jan)<!-- /gen -->) passes the checks
   on a correct January and fails them with the link at the wrong month or last year's weights kept.
 
 ---
