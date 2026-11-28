@@ -60,8 +60,9 @@ These protect what the project promises: every number traceable, reproducible an
   never guessed at. A changed layout is a reason to look, not to carry on with numbers that may be
   wrong.
 - **Outputs are byte-identical on every machine.** Sort every query whose rows feed an output
-  (`ORDER BY`), write text with `\n` line endings, and write Parquet through
-  `module1.output.parquet_connection()`. The same archive must give the same files on x86 and Arm.
+  (`ORDER BY`), sum products of floats through `local/fixed_sums.py` (never a matrix product),
+  write text with `\n` line endings, and write Parquet through
+  `group_inflation.output.parquet_connection()`. The same archive must give the same files on x86 and Arm.
 - **Standard library first.** Code outside `src/traceconomics/local/` must not import pandas or
   numpy; CI installs neither. A new runtime dependency needs an issue, an exact pin in
   `pyproject.toml` and every lock file regenerated (the command is in each file's header;

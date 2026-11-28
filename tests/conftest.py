@@ -18,7 +18,7 @@ SELENIUM = Path(__file__).parent / "selenium"
 #   unit         one of our components on its own; it may use its own files (a temporary folder),
 #                its collaborators are faked or absent
 #   integration  two or more of our components meeting through a real resource: an archive on disk,
-#                the observation store, the run job, module1's outputs read by the site export
+#                the observation store, the run job, group_inflation's outputs read by the site export
 #   repository   checks on the repository's own files (fixtures, lock files, wiki pages, the test
 #                tooling): no package code runs
 # The Selenium browser tests (tests/selenium) test the built site, not the package: no layer here.

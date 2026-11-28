@@ -19,8 +19,8 @@ import json
 from pathlib import Path
 
 from traceconomics.checks import require
-from traceconomics.module5 import cpi, hbs, questions, rebuilds
-from traceconomics.module5.record import Check, load_explanations
+from traceconomics.consistency import cpi, hbs, questions, rebuilds
+from traceconomics.consistency.record import Check, load_explanations
 
 FORMAT = "m5-v1"
 LICENCE = "CC BY 4.0"

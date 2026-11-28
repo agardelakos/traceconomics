@@ -53,7 +53,7 @@ Every release build rebuilds the series, checks them against the official figure
 The site reads files written by the pipeline. The group series need the household budget survey microdata, which are processed locally and never published; only group totals and shares are.
 
 ```sh
-python -m traceconomics module1 run --out ~/traceconomics-outputs           # every group and option combination
+python -m traceconomics group-inflation run --out ~/traceconomics-outputs           # every group and option combination
 python -m traceconomics export site --out site/public/data        # the website's data files, labels and sources
 cd site
 npm ci                                                  # exact versions from package-lock.json
@@ -103,7 +103,7 @@ python -m traceconomics fetch-history cpi07 --years 2011-2013   # one-off, slow:
 python -m traceconomics store update       # read new archived files into the store (`rebuild` starts over)
 python -m traceconomics weights run        # spending shares by group, from the survey microdata (local extra)
 python -m traceconomics bands run          # error bands for the group series (local extra)
-python -m traceconomics module1 run --out ~/traceconomics-outputs   # every group and option combination
+python -m traceconomics group-inflation run --out ~/traceconomics-outputs   # every group and option combination
 python -m traceconomics export site --out site/public/data           # the files the website reads
 python -m traceconomics mapping build --out src/traceconomics/data  # rebuild the mapping tables (local extra)
 ```

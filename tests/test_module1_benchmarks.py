@@ -12,8 +12,8 @@ from storetools import months, store
 
 from traceconomics.archive.store import Archive
 from traceconomics.checks import FormatError
-from traceconomics.module1 import attribution, benchmarks
-from traceconomics.module1.weights_used import Basket
+from traceconomics.group_inflation import attribution, benchmarks
+from traceconomics.group_inflation.weights_used import Basket
 
 pytestmark = pytest.mark.unit
 
@@ -235,7 +235,7 @@ def test_v4_rebuilds_kepe_with_its_settings_and_both_unstated_choices(monkeypatc
     And each variant's largest gap is 0.1 pp and its mean gap one third of that
     And only 2021 to 2024 are kept
     """
-    from traceconomics.module1 import index, weights_used
+    from traceconomics.group_inflation import index, weights_used
 
     pub = benchmarks.kepe_published()["chart1"]
     names = {"Q1": "P20", "Q5": "R20", "D10": "R10"}
@@ -291,8 +291,8 @@ def test_v5_walks_from_bruegel_to_our_default_one_setting_at_a_time(tmp_path, mo
     And O0 our default with CPI prices
     And every rung covers 2020 to 2023
     """
-    from traceconomics.module1 import index
-    from traceconomics.module1.schedule import rule_n
+    from traceconomics.group_inflation import index
+    from traceconomics.group_inflation.schedule import rule_n
 
     archive = Archive(tmp_path)
     _hbs(archive)
@@ -366,8 +366,8 @@ def test_v5_walks_from_kepe_to_our_default(monkeypatch):
     And K2 our Rule N on the divisions, and K3 our default at the finest detail
     And each rung covers 2021 to 2024
     """
-    from traceconomics.module1 import index
-    from traceconomics.module1.schedule import rule_n
+    from traceconomics.group_inflation import index
+    from traceconomics.group_inflation.schedule import rule_n
 
     basket = Basket({"01": 1.0, "011": 1.0}, {})
     monkeypatch.setattr(attribution, "load_baskets", lambda con, spending: {("B", "Q1", 2020): basket})

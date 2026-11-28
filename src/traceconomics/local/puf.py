@@ -41,7 +41,7 @@ from __future__ import annotations
 import io
 import re
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pandas as pd
@@ -85,6 +85,28 @@ class Survey:
     person_link: str = ""
     households_without_persons: tuple[str, ...] = ()
     derived_totals: tuple[str, ...] = ()  # codes whose all-modes total is purchases + non-monetary
+
+
+def in_household_order(survey: Survey) -> Survey:
+    """The survey with its households, their spending and their persons sorted by household id.
+
+    The tables add households one by one in row order (`fixed_sums`); sorting by id first makes
+    that order a property of the survey, not of how its file happens to list the rows.
+    """
+    require(survey.households.hh.is_unique, f"{survey.year}: a household id appears twice")
+    order = survey.households.hh.astype(str).sort_values(kind="mergesort").index
+
+    def take(frame: pd.DataFrame) -> pd.DataFrame:
+        return frame.loc[order].reset_index(drop=True)
+
+    persons = survey.persons.sort_values("hh", kind="mergesort", key=lambda s: s.astype(str)).reset_index(drop=True)
+    return replace(
+        survey,
+        households=take(survey.households),
+        spending=take(survey.spending),
+        purchases=take(survey.purchases),
+        persons=persons,
+    )
 
 
 ME01_CODES = {"1", "2", "3", "4", "5", "6", "7", "8", ""}  # 1 working, 2 unemployed, ... 8 under 14

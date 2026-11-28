@@ -817,7 +817,7 @@ def test_check_v3_flags_years_that_need_an_explanation(run, monkeypatch, no_stor
     And only the year with the large effect is flagged "TO EXPLAIN"
     And it exits with code 0 (V3 is a report)
     """
-    from traceconomics.module1 import checks
+    from traceconomics.group_inflation import checks
 
     rows = [
         SimpleNamespace(year=1990, official=2.0, l1=2.1, l2=2.2, weights_effect=0.1, timing_effect=0.1),
@@ -841,7 +841,7 @@ def test_check_v6_passes_within_rounding_only(run, monkeypatch, no_store, ours, 
     Then it prints how many contributions are equal and the largest difference
     And it passes with exit code 0 within 0.01 pp, and fails with 1 beyond it
     """
-    from traceconomics.module1 import checks
+    from traceconomics.group_inflation import checks
 
     monkeypatch.setattr(
         checks,
@@ -863,7 +863,7 @@ def test_check_v4_fails_on_bruegel_and_reports_kepe(run, monkeypatch, no_store):
     And it prints KEPE's annual averages against the published chart
     And it exits with code 1, Bruegel being the tier-B check
     """
-    from traceconomics.module1 import benchmarks
+    from traceconomics.group_inflation import benchmarks
 
     monkeypatch.setattr(
         benchmarks,
@@ -900,7 +900,7 @@ def test_check_v5_prints_each_setting_gap(run, monkeypatch, no_store):
     Then it prints a header with the years and one line per setting with signed gaps
     And it exits with code 0 (V5 is a report)
     """
-    from traceconomics.module1 import attribution
+    from traceconomics.group_inflation import attribution
 
     monkeypatch.setattr(attribution, "v5_bruegel", lambda con, archive: {"their settings": {2021: 0.5, 2022: -1.25}})
     monkeypatch.setattr(attribution, "v5_kepe", lambda con, archive: {"our default": {2021: 0.0, 2022: 2.0}})
@@ -915,14 +915,14 @@ def test_check_v5_prints_each_setting_gap(run, monkeypatch, no_store):
 def test_check_combos_prints_the_identities_and_the_option_effects(run, monkeypatch, tmp_path, ok):
     """PY-CLI-033: check combos prints the identities and each option's effect, and fails on a broken identity
 
-    Given module 1 outputs whose identities hold, or break once
+    Given group-inflation outputs whose identities hold, or break once
     And an earlier build to compare the default with
     When check combos is run with both folders
     Then the identity check is given both outputs' m1 folders
     And it prints each identity, the price source, timing, imputed rent and tutoring tables
     And it ends with "Identities passed." and exit code 0, or "Identities FAILED." and 1
     """
-    from traceconomics.module1 import combos_check as cc
+    from traceconomics.group_inflation import combos_check as cc
 
     seen = []
     monkeypatch.setattr(
@@ -982,7 +982,7 @@ def test_check_seam_and_prices_are_reports(run, monkeypatch, no_store):
     And prices prints the year's pairs, median gap, share within 0.1 pp and largest gap
     And both exit with code 0
     """
-    from traceconomics.module1 import checks
+    from traceconomics.group_inflation import checks
 
     monkeypatch.setattr(checks, "seam", lambda con, archive: {"all households": (4.75, 4.5)})
     monkeypatch.setattr(
@@ -994,7 +994,7 @@ def test_check_seam_and_prices_are_reports(run, monkeypatch, no_store):
     assert code == 0 and "2020     120      0.012          90%       3.50" in out
 
 
-# -- exports and module 1 ----------------------------------------------------------------------------
+# -- exports and group inflation ----------------------------------------------------------------------------
 
 
 def test_export_skeleton_and_site(run, monkeypatch, no_store, tmp_path):
@@ -1027,11 +1027,11 @@ def test_export_skeleton_and_site(run, monkeypatch, no_store, tmp_path):
 
 
 @pytest.mark.integration
-def test_module1_run_writes_the_default_setting(setup, run, monkeypatch, tmp_path):
-    """PY-CLI-036: module1 run computes the chosen settings and writes their files
+def test_group_inflation_run_writes_the_default_setting(setup, run, monkeypatch, tmp_path):
+    """PY-CLI-036: group-inflation run computes the chosen settings and writes their files
 
     Given the made-up store and prices of the site's browser tests
-    When module1 run is run for the default setting, purchases only
+    When group-inflation run is run for the default setting, purchases only
     Then it prints one progress line for the one setting, naming its series and their months
     And it writes the index, rates, availability and metadata files under gr/m1
     And it ends with the writer's row counts as JSON
@@ -1039,7 +1039,7 @@ def test_module1_run_writes_the_default_setting(setup, run, monkeypatch, tmp_pat
     """
     import sitedata
 
-    from traceconomics.module1 import combinations, index
+    from traceconomics.group_inflation import combinations, index
 
     cpi, hicp = sitedata.blocks(), sitedata.blocks(hicp=True)
     sitedata.write_store(setup.cfg.store_dir, cpi, hicp)
@@ -1050,7 +1050,9 @@ def test_module1_run_writes_the_default_setting(setup, run, monkeypatch, tmp_pat
     monkeypatch.setattr(index, "build_all", lambda con, archive, spending, groups: [])
     monkeypatch.setattr(index, "price_blocks", lambda con, archive: cpi)
     out_dir = tmp_path / "outputs"
-    code, out = run("module1", "run", "--out", str(out_dir), "--combinations", "default", "--spending", "purchases")
+    code, out = run(
+        "group-inflation", "run", "--out", str(out_dir), "--combinations", "default", "--spending", "purchases"
+    )
     assert code == 0
     progress = [line for line in out.splitlines() if line.startswith("[")]
     assert len(progress) == 1 and progress[0].startswith("[1/1] ") and " series, " in progress[0]
@@ -1061,20 +1063,20 @@ def test_module1_run_writes_the_default_setting(setup, run, monkeypatch, tmp_pat
 
 
 @pytest.mark.integration
-def test_module5_run_prints_each_check_and_writes_its_files(setup, run, monkeypatch, tmp_path):
-    """PY-CLI-044: module5 run prints each check's count and writes the results
+def test_consistency_run_prints_each_check_and_writes_its_files(setup, run, monkeypatch, tmp_path):
+    """PY-CLI-044: consistency run prints each check's count and writes the results
 
     Given the made-up store of the site's browser tests, and one check of three months with one difference to rounding
     And no survey tables or questions in the store
-    When module5 run is run
+    When consistency run is run
     Then it prints the check's count, its span and its differences by cause
     And it says the survey tables and income limits aren't in the store yet
     And it writes the check's CSV and checks.json under gr/m5, and exits with code 0
     """
     import sitedata
 
-    from traceconomics.module5 import run as m5
-    from traceconomics.module5.record import Check, Comparison
+    from traceconomics.consistency import run as m5
+    from traceconomics.consistency.record import Check, Comparison
 
     sitedata.write_store(setup.cfg.store_dir, sitedata.blocks(), sitedata.blocks(hicp=True))
     check = Check("gr-x", "gr", "percent", 0.0, {"source": "a"}, {"source": "b"})
@@ -1086,7 +1088,7 @@ def test_module5_run_prints_each_check_and_writes_its_files(setup, run, monkeypa
     monkeypatch.setattr(m5, "all_checks", lambda con, archive, archive_dir, duck: [check])
     monkeypatch.setattr(m5, "all_questions", lambda con: [])
     out_dir = tmp_path / "outputs"
-    code, out = run("module5", "run", "--out", str(out_dir))
+    code, out = run("consistency", "run", "--out", str(out_dir))
     lines = out.splitlines()
     assert code == 0
     assert "gr-x: 2 of 3 agree (2024-01 to 2024-03); differ: {'rounding': 1}" in lines

@@ -12,10 +12,10 @@ np = pytest.importorskip("numpy")
 
 from traceconomics.archive.store import Archive  # noqa: E402
 from traceconomics.checks import FormatError  # noqa: E402
+from traceconomics.group_inflation import index  # noqa: E402
 from traceconomics.local import bootstrap, calibration as cal, mapping, puf, silc, tenure_check as tc, weights  # noqa: E402
 from traceconomics.local.groups import assign  # noqa: E402
 from traceconomics.local.puf import Survey, classification  # noqa: E402
-from traceconomics.module1 import index  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -293,7 +293,7 @@ def test_the_tenure_check_refuses_stored_baskets_that_differ(made_up, monkeypatc
     Then the first stops with a FormatError naming the gap and saying the store is stale
     And the second runs, reporting the gap
     """
-    from traceconomics.module1.weights_used import Basket
+    from traceconomics.group_inflation.weights_used import Basket
 
     _, stored, _ = tc.survey_baskets(weights.prepare(None, 2024), set(WANTED))
 

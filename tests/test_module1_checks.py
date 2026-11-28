@@ -1,4 +1,4 @@
-"""Module 1's checks against official figures (V3, V6, V-prices, the 2010 seam), on numbers worked
+"""The group-inflation checks against official figures (V3, V6, V-prices, the 2010 seam), on numbers worked
 out by hand."""
 
 import gzip
@@ -10,8 +10,8 @@ from storetools import months, store
 
 from traceconomics.archive.store import Archive
 from traceconomics.checks import FormatError
-from traceconomics.module1 import checks, index
-from traceconomics.module1.schedule import elstat_rule
+from traceconomics.group_inflation import checks, index
+from traceconomics.group_inflation.schedule import elstat_rule
 
 pytestmark = pytest.mark.unit
 

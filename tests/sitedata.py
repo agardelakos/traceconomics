@@ -36,8 +36,8 @@ import openpyxl
 
 from traceconomics.archive.store import Archive
 from traceconomics.export import site
-from traceconomics.module1 import availability, combinations, output
-from traceconomics.module1.weights_used import CODED_2018_FROM, SUPPRESSED, Basket
+from traceconomics.group_inflation import availability, combinations, output
+from traceconomics.group_inflation.weights_used import CODED_2018_FROM, SUPPRESSED, Basket
 from traceconomics.sources.elstat.parse import TOTAL
 
 FIRST, LAST = 2008, 2026
@@ -480,8 +480,8 @@ def write_archive(root: Path) -> Archive:
     return archive
 
 
-def module1_outputs(outputs: Path, store_con, cpi, hicp, kept) -> None:
-    """What `traceconomics module1 run --combinations all` writes, from the made-up inputs."""
+def group_inflation_outputs(outputs: Path, store_con, cpi, hicp, kept) -> None:
+    """What `traceconomics group-inflation run --combinations all` writes, from the made-up inputs."""
     folder = outputs / "gr" / "m1"
     writer, summaries = output.Writer(folder), []
     for _, series, used in combinations.iterate(None, None, blocks={"cpi": cpi, "hicp": hicp}, baskets=kept):
@@ -494,14 +494,14 @@ def module1_outputs(outputs: Path, store_con, cpi, hicp, kept) -> None:
     )
 
 
-def module5_outputs(outputs: Path, store_con) -> None:
-    """What `traceconomics module5 run` writes, made up so each way a check can stand appears once:
+def consistency_outputs(outputs: Path, store_con) -> None:
+    """What `traceconomics consistency run` writes, made up so each way a check can stand appears once:
     one explained by rounding and a written finding (June 2001, whose page is in the site's
     content), one whose differences have no known cause, one where every period agrees, the
     household types with a year whose official variable can't be compared, and the income limits
     question, built by the real code from the made-up store."""
-    from traceconomics.module5 import hbs, run
-    from traceconomics.module5.record import Check, Comparison
+    from traceconomics.consistency import hbs, run
+    from traceconomics.consistency.record import Check, Comparison
 
     def check(cid, unit, rows):
         c = Check(
@@ -624,7 +624,7 @@ def module5_outputs(outputs: Path, store_con) -> None:
         ),
     ]
     # Each source as the real question describes it (dataset, reference, definition): only the values are made up.
-    from traceconomics.module5.questions import SOURCES
+    from traceconomics.consistency.questions import SOURCES
 
     extra = []
     for qid, unit, values in made_up:
@@ -640,7 +640,7 @@ def generate(
     out: Path, work: Path, *, log=print, state: str = DEFAULT_STATE, values: str = DEFAULT_VALUES
 ) -> list[Path]:
     """Write the made-up site data into `out` (e.g. site/public/data); `work` holds the store,
-    the archive and module 1's outputs."""
+    the archive and the group-inflation outputs."""
     from traceconomics.store.query import open_views
 
     use_state(state)
@@ -651,8 +651,8 @@ def generate(
         archive = write_archive(work / "archive")
         con = duckdb.connect()
         open_views(con, work / "store")
-        module1_outputs(work / "outputs", con, cpi, hicp, kept)
-        module5_outputs(work / "outputs", con)
+        group_inflation_outputs(work / "outputs", con, cpi, hicp, kept)
+        consistency_outputs(work / "outputs", con)
         return site.export(
             con, archive, work / "outputs", out, log=log, blocks={"cpi": cpi, "hicp": hicp}, baskets=kept
         )

@@ -8,8 +8,8 @@ import pytest
 
 from traceconomics.checks import FormatError
 from traceconomics.export import calculator, site
-from traceconomics.module1 import availability, combinations, index, output
-from traceconomics.module1.weights_used import Basket
+from traceconomics.group_inflation import availability, combinations, index, output
+from traceconomics.group_inflation.weights_used import Basket
 
 pytestmark = pytest.mark.integration
 
@@ -117,7 +117,7 @@ def write_outputs(tmp_path):
 def test_series_file_holds_published_values_on_one_month_axis(tmp_path):
     """PY-SITEEXP-004: a setting's series file holds the published values on one month axis
 
-    Given module 1 outputs written for three groups under the default setting
+    Given group-inflation outputs written for three groups under the default setting
     And a standard error for the B Q1-Q5 annual gap in 2015-06
     When the series file is made for the default setting
     Then group B/Q1's annual rate at 2022-12 on the shared month axis is the series' rate rounded to 1 decimal
@@ -143,7 +143,7 @@ def test_series_file_holds_published_values_on_one_month_axis(tmp_path):
 def test_a_rule_u_series_file_ends_with_its_surveys(tmp_path):
     """PY-SITEEXP-013: a weights timing "U" series file ends with its surveys
 
-    Given module 1 outputs written with weights timing "U"
+    Given group-inflation outputs written with weights timing "U"
     When the series file is made for that setting
     Then it ends in 2024-12, with unit "I24"
     """
@@ -155,7 +155,7 @@ def test_a_rule_u_series_file_ends_with_its_surveys(tmp_path):
 def test_downloads_add_a_csv_of_every_table_only_for_the_default_setting(tmp_path):
     """PY-SITEEXP-005: downloads add a CSV of every table only for the default setting
 
-    Given module 1 outputs written for the default setting and for weights timing "U"
+    Given group-inflation outputs written for the default setting and for weights timing "U"
     When the download files are written for the non-default setting
     And for the default setting, with a checksum file
     Then the non-default downloads include the weights-used table as Parquet but not as CSV, and the rates as CSV
@@ -175,7 +175,7 @@ def test_downloads_add_a_csv_of_every_table_only_for_the_default_setting(tmp_pat
 def test_downloads_write_on_one_thread_and_give_the_connection_back_as_it_was(tmp_path):
     """PY-SITEEXP-015: the downloads are written on one thread, and the connection gets its thread count back
 
-    Given module 1 outputs and a connection set to four threads
+    Given group-inflation outputs and a connection set to four threads
     When the default setting's downloads are written twice, into two folders
     Then the connection is at four threads again after each
     And both folders hold the same bytes
@@ -321,15 +321,15 @@ def test_pps_factor_refuses_limits_that_dont_share_one(eur, pps, message):
 def test_m5_results_are_copied_with_checksums(tmp_path):
     """PY-SITEEXP-014: the consistency checks reach the site's data as written, with their checksums
 
-    Given module5's results for Greece: one check and one question, with their CSV files
+    Given the consistency checks' results for Greece: one check and one question, with their CSV files
     When they are exported to the site's data, over an older copy holding a stale file
     Then checks.json is copied byte for byte, the CSVs go under downloads/, and the stale file is gone
     And SHA256SUMS lists every file
-    And an outputs folder without module5 results exports nothing and says so
+    And an outputs folder without consistency results exports nothing and says so
     """
-    from traceconomics.module5.hbs import income_limits
-    from traceconomics.module5.record import Check, Comparison
-    from traceconomics.module5.run import write
+    from traceconomics.consistency.hbs import income_limits
+    from traceconomics.consistency.record import Check, Comparison
+    from traceconomics.consistency.run import write
 
     c = Check("gr-x", "gr", "percent", 1e-9, {"source": "a"}, {"source": "b"})
     c.comparisons = [Comparison("2001-01", 1.0, 1.0, True)]

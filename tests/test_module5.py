@@ -1,4 +1,4 @@
-"""Consistency of official figures (module5): the checks, the explanations file and the written results."""
+"""Consistency of official figures (the `consistency` package): the checks, the explanations file and the written results."""
 
 import csv
 import json
@@ -6,10 +6,10 @@ import json
 import pytest
 
 from traceconomics.checks import FormatError
-from traceconomics.module5 import cpi
-from traceconomics.module5.hbs import Question
-from traceconomics.module5.record import Check, Comparison, load_explanations
-from traceconomics.module5.run import write
+from traceconomics.consistency import cpi
+from traceconomics.consistency.hbs import Question
+from traceconomics.consistency.record import Check, Comparison, load_explanations
+from traceconomics.consistency.run import write
 
 pytestmark = pytest.mark.unit
 
@@ -126,7 +126,7 @@ def test_rebuild_months_off_by_more_than_rounding_are_findings():
     When it is turned into a published check, with no explanation written
     Then the first agrees, the second is "rounding" and the third "not-known"
     """
-    from traceconomics.module5.rebuilds import from_validation
+    from traceconomics.consistency.rebuilds import from_validation
     from traceconomics.validate.compare import Comparison as Validation
 
     v = Validation(name="x", rows=[("2020-01", 1.04, 1.01), ("2020-02", 1.06, 0.96), ("2020-03", 1.3, 1.0)])
@@ -163,7 +163,7 @@ def test_household_types_compare_shares_and_keep_unusable_years():
     And the agreement and status of each year are kept with the check
     And every difference without a written cause links to the household-type finding
     """
-    from traceconomics.module5.hbs import TYPES_FINDING, household_types
+    from traceconomics.consistency.hbs import TYPES_FINDING, household_types
 
     years = {
         **_types(2022, [("A1", 0.200, 0.205), ("A2", 0.300, 0.280)], 0.98),
@@ -185,7 +185,7 @@ def test_income_limits_line_up_by_the_year_the_incomes_describe(tmp_path):
     Then the HBS 2024 limits and SILC 2025's sit under income year 2024, SILC 2024's under 2023
     And the CSV has one row per period and source, and checks.json lists the question with both sources' definitions
     """
-    from traceconomics.module5.hbs import income_limits
+    from traceconomics.consistency.hbs import income_limits
 
     q = income_limits(
         {2024: {"Q1": 8000.0, "Q2": 10800.0}}, {2024: {"Q1": 6653.0, "Q2": 9513.0}, 2025: {"Q1": 7110.0, "Q2": 10269.0}}
@@ -254,7 +254,7 @@ def test_renters_line_up_households_and_persons_by_source():
     And the persons lines are Eurostat's 20.3% and the HBS's 15.0%
     And each line carries its definition and reference key
     """
-    from traceconomics.module5 import questions
+    from traceconomics.consistency import questions
 
     g = {"geo": "GR"}
     rows = [
@@ -294,7 +294,7 @@ def test_a_question_needs_two_sources_and_keeps_aades_text():
     Then the unemployment question is left out, since one source alone is not a comparison
     And the national accounts line reads 140,001,000,000 euros and AADE's exactly 91,674,362,821.89
     """
-    from traceconomics.module5 import questions
+    from traceconomics.consistency import questions
 
     lfs = [("eurostat:une_rt_a", "2024", 450.0, {"geo": "GR", "age": "Y15-74", "unit": "THS_PER", "sex": "T"})]
     assert questions.unemployment(_store(lfs)) is None
@@ -318,7 +318,7 @@ def test_rent_weight_puts_every_source_in_percent_of_spending():
     When the rent-weight question is built
     Then the CPI reads 3.63%, the HICP 3.11%, the national accounts 4.78% and the HBS 4.23%
     """
-    from traceconomics.module5 import questions
+    from traceconomics.consistency import questions
 
     rows = [
         ("elstat:cpi07", "2024", 36.3, {"unit": "PM", "coicop18": "041"}),
@@ -353,7 +353,7 @@ def test_rent_change_indexes_average_rents_to_2015():
     And the HBS line reads 100 in 2015 and 105 in 2021 (average rent 3,600 to 3,780 a year), the SILC line 100 and 110 (3,000 to 3,300)
     And a line without a 2015 value gives no index
     """
-    from traceconomics.module5 import questions
+    from traceconomics.consistency import questions
 
     rows = []
     for ds, (r15, r20, r21) in (
@@ -388,7 +388,7 @@ def test_attribution_names_every_publisher_and_dataset_the_questions_use(tmp_pat
     import re
     from pathlib import Path
 
-    from traceconomics.module5 import questions
+    from traceconomics.consistency import questions
 
     write(
         [],
@@ -421,7 +421,7 @@ def test_spending_check_counts_figures_to_the_cent_and_links_years_with_other_we
     """
     import duckdb
 
-    from traceconomics.module5 import hbs
+    from traceconomics.consistency import hbs
 
     con = duckdb.connect()
     con.execute(
@@ -482,7 +482,7 @@ def test_cpi_rebuild_labels_each_month_from_the_validation(monkeypatch):
     Then it is the items check, both sides citing table 07
     And the months read: agree, rounding, and a difference whose cause isn't known
     """
-    from traceconomics.module5 import rebuilds
+    from traceconomics.consistency import rebuilds
     from traceconomics.validate import v1_cpi
 
     rows = [("2015-01", 1.02, 1.04), ("2015-02", 1.06, 1.16), ("2015-03", 2.0, 2.3)]
@@ -508,7 +508,7 @@ def test_hicp_rebuild_uses_the_finest_detail_and_is_left_out_without_its_files(m
     """
     from types import SimpleNamespace
 
-    from traceconomics.module5 import rebuilds
+    from traceconomics.consistency import rebuilds
     from traceconomics.validate import v1
 
     held = {"prc_hicp_minr": {"path": "minr.tsv"}}
@@ -535,7 +535,7 @@ def test_all_checks_in_order_without_missing_parts_and_never_two_with_one_id(mon
     Then they come in that order, without the HICP
     And two checks sharing an id stop the run with a FormatError naming the ids
     """
-    from traceconomics.module5 import cpi as m5cpi, hbs, rebuilds, run
+    from traceconomics.consistency import cpi as m5cpi, hbs, rebuilds, run
 
     def made(cid):
         return Check(cid, "gr", "percent", 0.0, {}, {})
@@ -604,7 +604,7 @@ def test_household_types_are_read_by_year_type_and_measure():
     """
     import duckdb
 
-    from traceconomics.module5 import hbs
+    from traceconomics.consistency import hbs
 
     con = duckdb.connect()
     con.execute(
@@ -637,7 +637,7 @@ def test_the_cpi_checks_are_table05_against_its_own_index_then_against_ours(monk
     Then there are two: table 05 against its own index, then against the rates rebuilt from table 07
     And each is given table 05's rates and the explanations
     """
-    from traceconomics.module1 import prices
+    from traceconomics.group_inflation import prices
 
     seen = []
     monkeypatch.setattr(cpi, "table05", lambda con: ("INDEX", "RATE"))

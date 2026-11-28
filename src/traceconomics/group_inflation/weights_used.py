@@ -36,8 +36,8 @@ import duckdb
 from traceconomics.checks import require
 from traceconomics.engine.chain import DROP, Prices
 from traceconomics.engine.tree import ancestors
-from traceconomics.module1.prices import update_factor
-from traceconomics.module1.schedule import Entry
+from traceconomics.group_inflation.prices import update_factor
+from traceconomics.group_inflation.schedule import Entry
 
 GAMES_OF_CHANCE = "0947"
 NOT_BY_LEVEL, SECONDARY = "105", "1020"

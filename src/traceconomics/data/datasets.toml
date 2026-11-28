@@ -125,7 +125,7 @@ freq = "A"
 dimensions = ["geo", "grouping", "group", "unit", "measure"]
 
 # Our household types next to ELSTAT's own (HB074), one file per survey year: a check of our
-# rule against the office's, published by the consistency topic (module5), not by module1.
+# rule against the office's, published by the consistency topic, not by the group-inflation topic.
 ["oet-local".hbs_hhtypes]
 archive = ["oet-local/hbs-hhtypes-gr-*"]
 format = "oet-hhtypes"
@@ -133,7 +133,7 @@ freq = "A"
 dimensions = ["geo", "group", "measure"]
 
 # Rent paid for the main home by tenure, euros a year, one file per survey year: the survey's
-# answer to "how much rent do households pay?", published by the consistency topic (module5).
+# answer to "how much rent do households pay?", published by the consistency topic.
 ["oet-local".hbs_rent]
 archive = ["oet-local/hbs-rent-gr-*"]
 format = "oet-rent"
@@ -142,7 +142,7 @@ dimensions = ["geo", "tenure", "measure"]
 
 # Our reading of the survey file against ELSTAT's published spending table (table 1.03), item by
 # item and per band where the bands can be rebuilt, one file per survey year: the V2 check,
-# published by the consistency topic (module5).
+# published by the consistency topic.
 ["oet-local".hbs_spending]
 archive = ["oet-local/hbs-spending-gr-*"]
 format = "oet-spending"

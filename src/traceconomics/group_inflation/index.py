@@ -1,4 +1,4 @@
-"""Module 1: each group's inflation, from the weights it uses and the CPI's item indices.
+"""Each group's inflation, from the weights it uses and the CPI's item indices.
 
 For every group: the weights-timing rule picks a survey for each index year; the weights used
 are that survey's shares, priced and price-updated (`weights_used`); the engine chains the years
@@ -17,9 +17,9 @@ from dataclasses import dataclass, field
 from traceconomics.checks import require
 from traceconomics.engine import ChainResult, chain, rebase
 from traceconomics.engine.rates import annual_average_rate, annual_rate, monthly_rate
-from traceconomics.module1.prices import cpi_blocks  # noqa: F401  (re-exported for callers)
-from traceconomics.module1.schedule import RULES, Entry, held_for_rule, with_stand_ins
-from traceconomics.module1.weights_used import (
+from traceconomics.group_inflation.prices import cpi_blocks  # noqa: F401  (re-exported for callers)
+from traceconomics.group_inflation.schedule import RULES, Entry, held_for_rule, with_stand_ins
+from traceconomics.group_inflation.weights_used import (
     CODED_2018_FROM,
     PRICED,
     Used,
@@ -145,7 +145,7 @@ def build(
 
 def price_blocks(con, archive, when=None) -> dict:
     """The default prices: ELSTAT's re-issued table 07 from 2011, its original tables for 2008-2010."""
-    from traceconomics.module1 import originals
+    from traceconomics.group_inflation import originals
 
     blocks = cpi_blocks(con, when)
     early, _ = originals.blocks(archive)

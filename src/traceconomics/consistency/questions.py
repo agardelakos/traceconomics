@@ -29,7 +29,7 @@ division that makes a share; AADE's figures are never changed (its terms forbid 
 
 from __future__ import annotations
 
-from traceconomics.module5.hbs import Question, _latest
+from traceconomics.consistency.hbs import Question, _latest
 
 # Every question's sources, in the order they are shown: what each line is, where it comes from
 # (`source`: the store dataset; `reference`: its bibliography key, `more`: further keys), and what
@@ -351,7 +351,7 @@ def rent_change(store_con) -> Question | None:
 
     None with fewer than two sources.
     """
-    from traceconomics.module1 import prices
+    from traceconomics.group_inflation import prices
 
     yearly = {}
     has_cpi = store_con.execute("SELECT count(*) FROM observations WHERE dataset = 'elstat:cpi07'").fetchone()[0]

@@ -156,7 +156,7 @@ def beyond_records(old_rows, new_rows) -> list[str]:
 
 
 def beyond_records_in(old_rates: Path, new_rates: Path) -> list[str]:
-    """`beyond_records` for two module 1 rates files: production's (old) and this build's (new)."""
+    """`beyond_records` for two group-inflation rates files: production's (old) and this build's (new)."""
     return beyond_records(_rows(old_rates), _rows(new_rates))
 
 

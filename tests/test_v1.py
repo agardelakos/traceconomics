@@ -73,14 +73,14 @@ def test_v1_keeps_every_compared_month():
     assert max(gaps) == pytest.approx(r.worst_rate_gap)
 
 
-def test_module5_labels_the_hicp_rebuild():
+def test_consistency_labels_the_hicp_rebuild():
     """PY-VONE-004: the published HICP check counts the months that agree and labels the rest as rounding
 
     Given the committed Greek extract and V1's finest-detail comparison
     When it is turned into the published check
     Then it compares the same months, the same number agree, and every other month is labelled "rounding"
     """
-    from traceconomics.module5.rebuilds import from_validation
+    from traceconomics.consistency.rebuilds import from_validation
 
     weights, prices, official, rates = load()
     r = {x.name: x for x in v1.run(weights, prices, official, rates, last_year=int(max(official)[:4]))}["finest detail"]

@@ -18,8 +18,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from traceconomics.module1.index import DEFAULT_OPTIONS, Series
-from traceconomics.module1.output import FLAGS
+from traceconomics.group_inflation.index import DEFAULT_OPTIONS, Series
+from traceconomics.group_inflation.output import FLAGS
 
 HOSPITAL_SURVEYS = range(2008, 2015)  # the public files of these surveys leave out hospital services
 LOCKDOWN_SURVEY = 2020

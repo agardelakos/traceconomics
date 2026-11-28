@@ -41,8 +41,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from traceconomics.group_inflation.index import HOUSEHOLD_TYPES  # noqa: F401  (the groups `household_type` gives)
 from traceconomics.local.puf import Survey
-from traceconomics.module1.index import HOUSEHOLD_TYPES  # noqa: F401  (the groups `household_type` gives)
 
 PENSION = "4"  # HI11: main income source "Pensions, retirement benefits" (every year's codebook)
 

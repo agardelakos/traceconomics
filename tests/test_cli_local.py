@@ -60,8 +60,8 @@ def test_bands_run_prints_the_summary_and_the_default_gap_errors(run, monkeypatc
     And it prints the run's summary as JSON, without the table
     And it prints the gap's standard error by year for the default setting only
     """
+    from traceconomics.group_inflation import combinations
     from traceconomics.local import bands
-    from traceconomics.module1 import combinations
 
     default = dict(
         spending="purchases",

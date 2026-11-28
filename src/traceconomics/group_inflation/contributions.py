@@ -17,7 +17,7 @@ weights and leaves make the parts add up to the group's rate.
 from __future__ import annotations
 
 from traceconomics.engine.chain import Prices, _price_ratio, link_month
-from traceconomics.module1.index import Series
+from traceconomics.group_inflation.index import Series
 
 
 def division_links(series: Series, blocks: dict[int, Prices], digits: int = 2) -> dict[int, dict[str, dict]]:

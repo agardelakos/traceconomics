@@ -50,7 +50,7 @@ export interface SeriesFile {
       se_avg: Record<string, number>;
     }
   >;
-  /** "grouping/group" -> the notes that apply to that series (module1/availability.py, footnotes). */
+  /** "grouping/group" -> the notes that apply to that series (group_inflation/availability.py, footnotes). */
   footnotes: Record<string, Footnotes>;
 }
 

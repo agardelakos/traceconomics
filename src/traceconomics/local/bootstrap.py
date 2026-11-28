@@ -37,6 +37,7 @@ import numpy as np
 import pandas as pd
 
 from traceconomics.checks import require
+from traceconomics.local.fixed_sums import Columns
 from traceconomics.local.groups import RANKED, cut_points, quintile_matrix, ranking
 from traceconomics.local.puf import Survey
 from traceconomics.local.shares import PUBLISHED, basket, group_shares, memberships
@@ -136,6 +137,7 @@ def standard_errors(
     ranked = [g for g in PUBLISHED if g in RANKED]
 
     trees, xs = zip(*(basket(survey, spending, option) for option in (1, 2)), strict=True)
+    xs = [Columns(x) for x in xs]  # each basket indexed once, summed for every group and chunk
     point = {}  # the estimate, from the full-sample weights
     for t, x in zip(trees, xs, strict=True):
         for g, label, m in memberships(groups, PUBLISHED):

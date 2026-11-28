@@ -6,7 +6,7 @@ import pytest
 
 from traceconomics.archive.store import Archive
 from traceconomics.checks import FormatError
-from traceconomics.module1 import originals
+from traceconomics.group_inflation import originals
 from traceconomics.sources.elstat.original07 import TOTAL, Original07
 
 pytestmark = pytest.mark.unit

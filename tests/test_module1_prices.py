@@ -7,9 +7,9 @@ import pytest
 
 from traceconomics.checks import FormatError
 from traceconomics.engine.chain import DROP
-from traceconomics.module1.prices import cpi_blocks, update_factor, year_ratio
-from traceconomics.module1.schedule import FINAL, FIRST, Entry
-from traceconomics.module1.weights_used import Basket, pricing_map, weights_used
+from traceconomics.group_inflation.prices import cpi_blocks, update_factor, year_ratio
+from traceconomics.group_inflation.schedule import FINAL, FIRST, Entry
+from traceconomics.group_inflation.weights_used import Basket, pricing_map, weights_used
 
 pytestmark = pytest.mark.unit
 
@@ -195,7 +195,7 @@ def test_tutoring_fraction_and_exclusion_with_a_2018_coded_survey():
     Then the fraction is 10.5's share of 10.1 + 10.2 + 10.5 (0.5)
     And all of 10501 is removed and every other leaf is kept as it was
     """
-    from traceconomics.module1.weights_used import exclude_tutoring, tutoring_fraction
+    from traceconomics.group_inflation.weights_used import exclude_tutoring, tutoring_fraction
 
     b2024 = Basket({"101": 0.01, "102": 0.02, "105": 0.03}, {})
     assert tutoring_fraction(b2024) == pytest.approx(0.5)
@@ -212,7 +212,7 @@ def test_tutoring_exclusion_with_an_older_survey_uses_the_groups_split():
     And 10.1's and 10.2's leaves shrink in proportion
     And food is untouched
     """
-    from traceconomics.module1.weights_used import exclude_tutoring
+    from traceconomics.group_inflation.weights_used import exclude_tutoring
 
     leaves = {"10101": 0.01, "10102": 0.03, "10200": 0.04, "10501": 0.02, "01": 0.90}
     out, removed = exclude_tutoring(leaves, 0.5)
@@ -231,7 +231,7 @@ def test_a_small_tutoring_split_is_covered_by_tutoring_alone():
     When tutoring is excluded
     Then 10.5 alone covers it, and 10200 keeps its 0.04
     """
-    from traceconomics.module1.weights_used import exclude_tutoring
+    from traceconomics.group_inflation.weights_used import exclude_tutoring
 
     leaves = {"10101": 0.01, "10102": 0.03, "10200": 0.04, "10501": 0.02, "01": 0.90}
     assert exclude_tutoring(leaves, 0.1)[0]["10200"] == 0.04  # 10.5 alone covers it
@@ -254,7 +254,7 @@ def test_tutoring_exclusion_with_a_split_of_one_leaves_zero_not_negative_weights
     shares (rounding), and the engine refuses negative weights.
     """
     from traceconomics.engine.tree import leaves as tree_leaves
-    from traceconomics.module1.weights_used import exclude_tutoring
+    from traceconomics.group_inflation.weights_used import exclude_tutoring
 
     leaves = {
         "10101": 0.01524560164915884,
@@ -328,7 +328,7 @@ def test_hicp_blocks_keep_an_item_only_for_years_it_fully_prices():
     And the item that starts in a December is not in 2015's block
     And food's 2015 block holds December 2014 and the twelve months of 2015
     """
-    from traceconomics.module1.prices import hicp_blocks
+    from traceconomics.group_inflation.prices import hicp_blocks
 
     rows = [("01", f"{y}-{m:02d}", 100.0) for y in (2014, 2015) for m in range(1, 13)] + [("01", "2013-12", 99.0)]
     rows += [("105", f"2014-{m:02d}", 100.0) for m in range(1, 13)] + [("105", "2013-12", 99.0)]  # stops 2014-12

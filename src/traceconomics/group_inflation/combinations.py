@@ -1,4 +1,4 @@
-"""Every combination of module 1's user options, and the table saying which are available when.
+"""Every combination of the group-inflation topic's user options, and the table saying which are available when.
 
 The options (each with a default, the first value listed):
 
@@ -20,10 +20,10 @@ from __future__ import annotations
 
 import itertools
 
-from traceconomics.module1 import index
-from traceconomics.module1.index import DEFAULT_OPTIONS
-from traceconomics.module1.prices import hicp_blocks
-from traceconomics.module1.weights_used import load_baskets
+from traceconomics.group_inflation import index
+from traceconomics.group_inflation.index import DEFAULT_OPTIONS
+from traceconomics.group_inflation.prices import hicp_blocks
+from traceconomics.group_inflation.weights_used import load_baskets
 
 OPTIONS = {
     "spending": ("purchases", "all"),

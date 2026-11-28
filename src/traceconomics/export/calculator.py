@@ -22,7 +22,7 @@ from __future__ import annotations
 from traceconomics.checks import FormatError, require
 from traceconomics.engine.chain import DROP, _price_ratio, link_month, months
 from traceconomics.engine.rates import rebase
-from traceconomics.module1.index import BASE_YEAR, HOUSEHOLD_TYPES, Series
+from traceconomics.group_inflation.index import BASE_YEAR, HOUSEHOLD_TYPES, Series
 
 PRESETS = (
     [("all", "all")]

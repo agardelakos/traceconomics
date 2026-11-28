@@ -1,4 +1,4 @@
-// The consistency topic's data (`traceconomics module5 run`, exported to /data/v1/{country}/m5/latest/):
+// The consistency topic's data (`traceconomics consistency run`, exported to /data/v1/{country}/m5/latest/):
 // each check of an official figure against its own inputs, and each question several sources answer.
 // Read while the site is built; pages put every number in the HTML.
 
@@ -62,7 +62,9 @@ export interface Results {
 export function results(country: string): Results {
   const r = readJson<Results>(`${m5Dir(country)}/checks.json`);
   if (r.format !== "m5-v1" || r.country !== country)
-    throw new Error(`${m5Dir(country)}/checks.json is not module5's results for ${country}`);
+    throw new Error(
+      `${m5Dir(country)}/checks.json is not the consistency checks' results for ${country}`,
+    );
   return { ...r, questions: r.questions ?? [] };
 }
 

@@ -34,14 +34,21 @@ from traceconomics import __version__
 from traceconomics.archive.store import Archive
 from traceconomics.checks import require
 from traceconomics.engine.chain import _price_ratio, link_month, months
+from traceconomics.group_inflation.index import Series
+from traceconomics.group_inflation.prices import update_factor
+from traceconomics.group_inflation.weights_used import (
+    BY_LEVEL,
+    CODED_2018_FROM,
+    EXCLUDED,
+    NOT_BY_LEVEL,
+    TUTORING_EXCLUDED_FROM,
+)
 from traceconomics.local import bootstrap
 from traceconomics.local.calibration import calibrate
+from traceconomics.local.fixed_sums import Columns, weighted_sums
 from traceconomics.local.groups import RANKED, quintile_matrix, ranking
 from traceconomics.local.shares import basket, group_shares, memberships
 from traceconomics.local.weights import prepare
-from traceconomics.module1.index import Series
-from traceconomics.module1.prices import update_factor
-from traceconomics.module1.weights_used import BY_LEVEL, CODED_2018_FROM, EXCLUDED, NOT_BY_LEVEL, TUTORING_EXCLUDED_FROM
 
 SOURCE = "oet-local"
 DATASET = "hbs-bands-gr"
@@ -63,6 +70,7 @@ def replicate_leaf_shares(
     were calibrated, applied again to each replicate's (as for the shares' standard errors)."""
     d = bootstrap.design(survey)
     tree, x = basket(survey, spending, option)
+    x = Columns(x)  # indexed once, summed for every group and chunk
     leaf_rows = [tree.codes.index(c) for c in tree.leaves]
     if d.status == "unavailable":
         return d, tree.leaves, None
@@ -186,7 +194,8 @@ def bands(series: list[Series], blocks, replicate_sets: dict[int, tuple], replic
                     if k not in ratio_cache:
                         ratio_cache[k] = _price_ratio(block, k[1], period, base)[0]
                     ratios.append(ratio_cache[k])
-                index[period] = index[base] * (np.array(ratios) @ w)
+                # The items in sorted order, on every machine the same (`fixed_sums`).
+                index[period] = index[base] * weighted_sums(np.array(ratios)[:, None], w)[0]
         result.unavailable_years[(s.grouping, s.group)] = unavailable
         rates[(s.grouping, s.group)] = (series_rates(index, f"{first}-01"), unavailable)
 
@@ -223,7 +232,7 @@ def run(archive: Archive, con, replicates: int = bootstrap.REPLICATES, only=None
     The file is archived as `oet-local/hbs-bands-gr`. One spending concept and imputed-rent option at
     a time: their replicate shares serve every price source, timing rule and tutoring option.
     """
-    from traceconomics.module1 import combinations
+    from traceconomics.group_inflation import combinations
 
     only = only or combinations.settings()
     wanted = set(combinations.GROUPS)

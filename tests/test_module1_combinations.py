@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from traceconomics.module1 import availability, combinations, index, output
-from traceconomics.module1.schedule import FINAL, Entry
-from traceconomics.module1.weights_used import Basket, Used
+from traceconomics.group_inflation import availability, combinations, index, output
+from traceconomics.group_inflation.schedule import FINAL, Entry
+from traceconomics.group_inflation.weights_used import Basket, Used
 
 pytestmark = pytest.mark.unit
 
@@ -35,7 +35,7 @@ def baskets():
 def test_48_settings_with_the_default_first():
     """PY-COMBO-001: 48 settings, with the default first
 
-    Given the module 1 options
+    Given the group-inflation options
     When every setting is listed
     Then there are 48, the first being the default
     And each has its own label
@@ -215,7 +215,7 @@ def test_code_fingerprint_ignores_line_endings(monkeypatch, tmp_path):
 
     The same code checked out on Windows (CRLF) and on Linux (LF) must give the same fingerprint.
     """
-    from traceconomics.module1 import output
+    from traceconomics.group_inflation import output
 
     pkg = tmp_path / "fakepkg"
     pkg.mkdir()
@@ -240,7 +240,7 @@ def test_the_published_metadata_has_lf_line_endings(tmp_path):
     Python on Windows writes CRLF unless told otherwise; published files must be byte-identical
     whichever machine wrote them.
     """
-    from traceconomics.module1 import output
+    from traceconomics.group_inflation import output
 
     path = output.write_metadata(tmp_path, first_period="2008-12", last_period="2026-09", manifest={})
     data = path.read_bytes()
@@ -261,7 +261,7 @@ def test_parquet_is_written_with_one_thread():
     contributions table (2.8 million rows) 2 threads gave a different file from 1 or 16. Published
     files must be byte-identical wherever they are built, so they are written with one thread.
     """
-    from traceconomics.module1 import output
+    from traceconomics.group_inflation import output
 
     con = output.parquet_connection()
     assert con.execute("SELECT current_setting('threads')").fetchone()[0] == 1

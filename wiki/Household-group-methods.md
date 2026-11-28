@@ -20,8 +20,8 @@ test.
 3. **Group** the households (`local/groups.py`).
 4. **Share**: each group's spending on each item over its total (`local/shares.py`), with
    bootstrap standard errors (`local/bootstrap.py`).
-5. **Time** the weights: which survey each index year uses (`module1/schedule.py`).
-6. **Price and price-update** the shares (`module1/weights_used.py`), then **chain** at December
+5. **Time** the weights: which survey each index year uses (`group_inflation/schedule.py`).
+6. **Price and price-update** the shares (`group_inflation/weights_used.py`), then **chain** at December
    with the engine ([Price index methods](Price-index-methods)).
 7. **Bands**: the same steps on every bootstrap replicate (`local/bands.py`).
 
@@ -122,17 +122,17 @@ The weights for index year y should finally be survey y-1's pattern, the period 
 weights to represent (Reg. 2020/1148, Art. 3(1)(b)). That survey's microdata come out about 16
 months into year y, so until then year y uses a first estimate, the newest survey available when
 the year began, and is revised once when survey y-1 arrives. This is rule N, the default
-(`module1/schedule.py`, release dates in `data/hbs_puf_releases.toml`). Two alternatives are
+(`group_inflation/schedule.py`, release dates in `data/hbs_puf_releases.toml`). Two alternatives are
 options: rule F (survey y-3, fixed and never revised) and rule U (the same year's survey, as in
 studies made after the fact; not a Laspeyres-type index).
 
 Release step `check-weights` restates rule N for the newest year and fails the build if the
-outputs used another survey (`module1/weights_check.py`, <!-- gen: cases PY-WCHK -->[PY-WCHK-001 to PY-WCHK-003](Tests-pytest#wchk)<!-- /gen -->).
+outputs used another survey (`group_inflation/weights_check.py`, <!-- gen: cases PY-WCHK -->[PY-WCHK-001 to PY-WCHK-003](Tests-pytest#wchk)<!-- /gen -->).
 Tests of the rules: <!-- gen: cases PY-SCHED -->[PY-SCHED-001 to PY-SCHED-011](Tests-pytest#sched)<!-- /gen -->.
 
 ## Pricing and price-updating
 
-For each index year and group (`module1/weights_used.py`):
+For each index year and group (`group_inflation/weights_used.py`):
 
 1. Each leaf is priced with its own index or, by the rules above, another one: games of chance are
    dropped where the price source has no index for them; tutoring (education not defined by level)

@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
         "tenure: what calibrating the survey's weights to the census's tenure split changes in "
         "the series (needs the local extra); "
         "inputs: our survey tables still match the code and the files they were built from; "
-        "weights: the newest year's weights in the module 1 outputs follow rule N; "
+        "weights: the newest year's weights in the group-inflation outputs follow rule N; "
         "figures: the past figures typed into the site's text still read true in the site's data",
     )
     ck.add_argument("--geo", default="GR", help="country (ISO code, default GR)")
@@ -105,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         "--outputs",
         type=Path,
         default=Path.home() / "traceconomics-outputs",
-        help="combos, weights: the module 1 outputs folder (default ~/traceconomics-outputs)",
+        help="combos, weights: the group-inflation outputs folder (default ~/traceconomics-outputs)",
     )
     ck.add_argument(
         "--baseline", type=Path, help="combos: an earlier build's outputs folder to compare the default with"
@@ -125,18 +125,18 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument(
         "what",
         choices=["skeleton", "site"],
-        help="skeleton: Greece's all-households HICP, rebuilt; site: the website's data from module 1's outputs",
+        help="skeleton: Greece's all-households HICP, rebuilt; site: the website's data from the group-inflation outputs",
     )
     ex.add_argument("--out", type=Path, required=True, help="folder to write into (e.g. site/public/data)")
     ex.add_argument(
         "--outputs",
         type=Path,
         default=Path.home() / "traceconomics-outputs",
-        help="site: module 1's outputs folder (default ~/traceconomics-outputs)",
+        help="site: the group-inflation outputs folder (default ~/traceconomics-outputs)",
     )
     ex.add_argument("--no-downloads", action="store_true", help="site: skip the per-setting download files")
 
-    m1 = sub.add_parser("module1", help="inflation by household group, from the store")
+    m1 = sub.add_parser("group-inflation", help="inflation by household group, from the store")
     m1.add_argument("action", choices=["run"], help="run: compute every group's index and rates and write them")
     m1.add_argument(
         "--out", type=Path, required=True, help="folder to write into (rebuildable, e.g. ~/traceconomics-outputs)"
@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
         help="spending concept(s) to compute (default: both)",
     )
 
-    m5 = sub.add_parser("module5", help="consistency of official figures: every check, from the store")
+    m5 = sub.add_parser("consistency", help="consistency of official figures: every check, from the store")
     m5.add_argument(
         "action", choices=["run"], help="run: compare each official figure with its own inputs and write the results"
     )
@@ -421,7 +421,7 @@ def _check_v2(cfg) -> int:
 
 
 def _check_weights(cfg, outputs: Path) -> int:
-    from traceconomics.module1 import weights_check
+    from traceconomics.group_inflation import weights_check
     from traceconomics.store.db import connect
     from traceconomics.store.query import open_views
 
@@ -458,7 +458,7 @@ def _check_figures(data: Path | None, allow: Path | None) -> int:
 
 
 def _check_v6(cfg) -> int:
-    from traceconomics.module1 import checks
+    from traceconomics.group_inflation import checks
     from traceconomics.store.db import connect
     from traceconomics.store.query import open_views
 
@@ -480,7 +480,7 @@ def _check_v6(cfg) -> int:
 
 
 def _check_v3(cfg) -> int:
-    from traceconomics.module1 import checks
+    from traceconomics.group_inflation import checks
     from traceconomics.store.db import connect
     from traceconomics.store.query import open_views
 
@@ -666,8 +666,8 @@ def _dispatch(args, cfg) -> int:
     if args.command == "store":
         return _store(cfg, args.action, args.dataset)
 
-    if args.command == "module5":
-        from traceconomics.module5 import run as m5
+    if args.command == "consistency":
+        from traceconomics.consistency import run as m5
         from traceconomics.store.db import connect
         from traceconomics.store.query import open_views
 
@@ -688,8 +688,8 @@ def _dispatch(args, cfg) -> int:
             print(f"  wrote {path}")
         return 0
 
-    if args.command == "module1":
-        from traceconomics.module1 import availability, combinations, index, output
+    if args.command == "group-inflation":
+        from traceconomics.group_inflation import availability, combinations, index, output
         from traceconomics.store.db import connect
         from traceconomics.store.query import open_views
 
@@ -759,7 +759,7 @@ def _dispatch(args, cfg) -> int:
 
         con = connect(cfg.store_memory_limit, cfg.store_threads)
         open_views(con, cfg.store_dir)
-        from traceconomics.module1 import combinations
+        from traceconomics.group_inflation import combinations
 
         only = combinations.settings() if args.combinations == "all" else [combinations.DEFAULT]
         r = bands.run(
@@ -804,7 +804,7 @@ def _dispatch(args, cfg) -> int:
         if args.which == "v6":
             return _check_v6(cfg)
         if args.which == "v4":
-            from traceconomics.module1 import benchmarks
+            from traceconomics.group_inflation import benchmarks
             from traceconomics.store.db import connect
             from traceconomics.store.query import open_views
 
@@ -842,7 +842,7 @@ def _dispatch(args, cfg) -> int:
             print("V4 passed (Bruegel, tier B; KEPE is a report)." if ok else "V4 FAILED (Bruegel, tier B).")
             return 0 if ok else 1
         if args.which == "v5":
-            from traceconomics.module1 import attribution
+            from traceconomics.group_inflation import attribution
             from traceconomics.store.db import connect
             from traceconomics.store.query import open_views
 
@@ -860,7 +860,7 @@ def _dispatch(args, cfg) -> int:
                     print(name.ljust(52) + "  ".join(f"{g[y]:+5.2f}" for y in years))
             return 0
         if args.which == "combos":
-            from traceconomics.module1 import combos_check as cc
+            from traceconomics.group_inflation import combos_check as cc
 
             folder = args.outputs / "gr" / "m1"
             base = args.baseline / "gr" / "m1" if args.baseline else None
@@ -903,7 +903,7 @@ def _dispatch(args, cfg) -> int:
             print("Identities passed." if ok else "Identities FAILED.")
             return 0 if ok else 1
         if args.which == "seam":
-            from traceconomics.module1 import checks
+            from traceconomics.group_inflation import checks
             from traceconomics.store.db import connect
             from traceconomics.store.query import open_views
 
@@ -915,7 +915,7 @@ def _dispatch(args, cfg) -> int:
                 print(f"  {g:24s} original {a:6.2f}%   re-issued {b:6.2f}%   difference {a - b:+.2f} pp")
             return 0
         if args.which == "prices":
-            from traceconomics.module1 import checks
+            from traceconomics.group_inflation import checks
             from traceconomics.store.db import connect
             from traceconomics.store.query import open_views
 

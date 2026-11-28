@@ -209,3 +209,29 @@ def skip_problems(counts: dict[tuple[str, str], int], listed: list[dict]) -> lis
         elif have < should:
             out.append(f"{key[0]}: {have} × {key[1]}, the list has {should}: lower the count in tests/skips.toml")
     return out
+
+
+# -- the fixed-order sums sensor -------------------------------------------------------------------
+# A matrix product hands its additions to the BLAS library, whose order depends on the processor and
+# the thread count, so two machines can write different last digits (`AGENTS.md`, conventions: sums
+# in a fixed order, through `traceconomics.local.fixed_sums`). `tests/test_fixed_order.py` runs it.
+
+MATRIX_PRODUCTS = ("dot", "matmul", "einsum", "inner", "tensordot", "vdot", "multi_dot")
+
+
+def matrix_products(root: Path, files: list[str]) -> list[str]:
+    """Every matrix product (`@`, or a call of one of MATRIX_PRODUCTS) in the given Python files, as path:line."""
+    import ast
+
+    found = []
+    for name in files:
+        tree = ast.parse((root / name).read_text(encoding="utf-8"), filename=name)
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.BinOp, ast.AugAssign)) and isinstance(node.op, ast.MatMult):
+                found.append(f"{name}:{node.lineno}: @")
+            elif isinstance(node, ast.Call):
+                f = node.func
+                called = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else None
+                if called in MATRIX_PRODUCTS:
+                    found.append(f"{name}:{node.lineno}: {called}()")
+    return sorted(found)

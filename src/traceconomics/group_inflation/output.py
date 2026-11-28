@@ -1,4 +1,4 @@
-"""Write module 1's results: one folder, rebuildable from the store at any time.
+"""Write the group-inflation results: one folder, rebuildable from the store at any time.
 
     <out>/gr/m1/m1_index.{csv,parquet}          the group indices (2025 = 100)
     <out>/gr/m1/m1_rates.{csv,parquet}          annual, monthly and annual-average rates; the Q1-Q5 gap
@@ -31,7 +31,7 @@ from pathlib import Path
 import duckdb
 
 from traceconomics import __version__, references
-from traceconomics.module1.index import DEFAULT_OPTIONS, Series
+from traceconomics.group_inflation.index import DEFAULT_OPTIONS, Series
 
 KEY = [
     "geo",
@@ -59,7 +59,7 @@ SOURCES = [
     "preston-2009",
 ]
 CODE = {
-    "traceconomics.module1": (
+    "traceconomics.group_inflation": (
         "schedule.py",
         "prices.py",
         "weights_used.py",
@@ -234,7 +234,7 @@ def iter_rows(series: list[Series], blocks=None):
     contributions."""
     contrib = {}
     if blocks is not None:
-        from traceconomics.module1.contributions import ribe
+        from traceconomics.group_inflation.contributions import ribe
 
         by_source = set(blocks) <= set(FLAGS)
         for s in series:

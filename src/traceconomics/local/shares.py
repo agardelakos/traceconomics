@@ -23,8 +23,9 @@ Which spending (`SPENDING`, the user chooses):
   20-49 "flagged", 50 or more "normal" (Eurostat's publication thresholds for
   household surveys).
 
-The sums are matrix products over households, so the same code serves one set of
-weights (the estimate) or many (bootstrap replicates, see `bootstrap`).
+The sums run over households, so the same code serves one set of weights (the estimate) or
+many (bootstrap replicates, see `bootstrap`). They add in a fixed order (`fixed_sums`), never
+through a matrix product, so every machine writes the same digits.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from traceconomics.local.fixed_sums import Columns, running_sum, subset_sums, weighted_sums
 from traceconomics.local.groups import VALIDATION_ONLY, assign
 from traceconomics.local.puf import Survey
 
@@ -73,13 +75,14 @@ class Tree:
         return cls(option, kept, codes, incidence)
 
 
-def group_shares(x: np.ndarray, weights: np.ndarray, tree: Tree) -> np.ndarray:
+def group_shares(x: np.ndarray | Columns, weights: np.ndarray, tree: Tree) -> np.ndarray:
     """One group's shares, codes x R, from spending and weights already zero outside the group.
 
-    x is households x leaves, in euros; weights are households x R.
+    x is households x leaves, in euros; weights are households x R. Households are added in row
+    order, a code's leaves and the total's in the tree's (sorted) order.
     """
-    sums = x.T @ weights  # leaves x R
-    return tree.incidence @ sums / sums.sum(axis=0)
+    sums = weighted_sums(x, weights)  # leaves x R
+    return subset_sums(sums, tree.incidence) / running_sum(sums)
 
 
 def basket(survey: Survey, spending: str, option: int) -> tuple[Tree, np.ndarray]:
@@ -122,11 +125,13 @@ def shares(survey: Survey, groups: pd.DataFrame | None = None, spending: str = "
     rows = []
     for option in (1, 2):
         tree, x = basket(survey, spending, option)
-        reporting = (x > 0).astype(float)
+        reporting = x > 0
+        x = Columns(x)  # indexed once, summed for every group
         for grouping, group, member in memberships(groups):
             share = group_shares(x, (w * member)[:, None], tree)[:, 0]
             # Households that reported anything under each code (at a leaf: on the item itself).
-            n = ((reporting[member] @ tree.incidence.T) > 0).sum(axis=0)
+            mine = reporting[member]
+            n = [int(mine[:, under].any(axis=1).sum()) for under in tree.incidence.astype(bool)]
             for code, s, k in zip(tree.codes, share, n, strict=True):
                 rows.append(
                     {

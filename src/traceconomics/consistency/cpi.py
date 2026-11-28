@@ -14,9 +14,9 @@ published levels, so anything larger means one side changed.
 
 from __future__ import annotations
 
+from traceconomics.consistency.record import Check, Comparison, Explanation, explain
 from traceconomics.engine import rates
-from traceconomics.module1 import prices
-from traceconomics.module5.record import Check, Comparison, Explanation, explain
+from traceconomics.group_inflation import prices
 from traceconomics.sources.elstat.parse import TOTAL
 
 AGREE = 1e-9  # percentage points; the same rule as the site's official.json
