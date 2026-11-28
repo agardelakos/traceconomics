@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "135b78ce3af35e9d78e53f9430030ec62ec7df6f",
- "generated": "2026-11-28T17:39:02Z",
+ "commit": "d5740f42272f5b289fbe4f4bd1afb774bcd8da4f",
+ "generated": "2026-11-28T18:31:34Z",
  "missing": [],
  "cases": [
   {
@@ -7941,14 +7941,15 @@
     "the made-up package, a stored code map and a mutation result with two survivors, one listed as behaving the same with its reason"
    ],
    "when": [
-    "the code map is generated, then again after the engine's source changed, then from a result with no survivors"
+    "the code map is generated, then again after the engine's source changed, then from a result with no survivors, then from one with no date"
    ],
    "then": [
     "the engine's page gives the score, the changes, the date and the commit, the survivors and how many aren't explained yet",
     "it links to the mutation testing page for the changes, the survivors and the score over time",
     "no other page shows the result",
     "once the engine's source has changed, the page says the result may no longer hold",
-    "with no survivors it says none survived"
+    "with no survivors it says none survived",
+    "with no date it gives the commit straight after the tests, with no stray comma"
    ],
    "notes": "",
    "examples": [],
@@ -7963,7 +7964,7 @@
    "suite": "pytest",
    "title": "Without a stored code map no page is written, the map's old pages go, and other pages stay",
    "file": "tests/test_code_map_pages.py",
-   "line": 380,
+   "line": 387,
    "node": "tests/test_code_map_pages.py::test_without_a_map_no_page_is_written_and_old_ones_go",
    "given": [
     "a wiki folder with an old code-map page and chart, a code reference page, and a sidebar with the code map's block filled"
