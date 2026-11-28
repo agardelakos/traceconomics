@@ -73,6 +73,9 @@ class Config:
     # Both ELSTAT and Eurostat publish at 12:00 Greek time; the job waits an hour.
     run_after: time = time(13, 0)
     request_pause_seconds: float = 2.0
+    # On a day with no run due, check the release inputs for changes made off the calendars (a
+    # file corrected in place). Off by default: a machine that doesn't run the job sends nothing.
+    daily_check: bool = False
     email: EmailConfig | None = None
     # Release dates added by hand, for when a published calendar can't be read.
     extra_release_dates: tuple[date, ...] = field(default_factory=tuple)
@@ -110,6 +113,14 @@ def load(path: Path | None = None) -> Config:
 def _path(text: str, base_dir: Path) -> Path:
     p = Path(os.path.expandvars(os.path.expanduser(text)))
     return p if p.is_absolute() else base_dir / p
+
+
+def _flag(section: dict, key: str) -> bool:
+    """A true/false setting, false when absent. A string ("false") would read as true, so it's refused."""
+    value = section.get(key, False)
+    if not isinstance(value, bool):
+        raise ConfigError(f"{key} must be true or false, not {value!r}")
+    return value
 
 
 def parse(raw: dict, base_dir: Path) -> Config:
@@ -161,6 +172,7 @@ def parse(raw: dict, base_dir: Path) -> Config:
             timezone=schedule.get("timezone", "Europe/Athens"),
             run_after=time(hour, minute),
             request_pause_seconds=float(fetch.get("pause_seconds", 2.0)),
+            daily_check=_flag(fetch, "daily_check"),
             email=email,
             extra_release_dates=tuple(date.fromisoformat(d) for d in schedule.get("extra_release_dates", [])),
             store_dir=_path(store.get("dir", "~/traceconomics-store"), base_dir),

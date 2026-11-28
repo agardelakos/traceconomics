@@ -26,7 +26,8 @@ A source is an adapter in `src/traceconomics/sources/`: one module or package pe
 (`elstat/`, `eurostat/`). It has three jobs.
 
 1. **Find and fetch.** It knows the publisher's pages, files or API, and its release calendar (so
-   the job runs on release days). It fetches through the shared client in `sources/base.py`
+   the job runs on release days). A file a release is built from also belongs in the daily check
+   between release days (`job._run_check`), so a correction published off the calendar is archived. It fetches through the shared client in `sources/base.py`
    (`RunContext`), which is polite by construction: one request at a time, a pause, a User-Agent
    naming the project, retries with growing waits, `robots.txt` respected. Prefer bulk files and
    download only when the publisher's update time changed.

@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -1150,3 +1151,223 @@ def test_a_due_run_skips_at_once_beside_another_archive_run(tmp_path, fake_http,
         job.run(c, now=at(2026, 10, 18, 14))
     assert not exc.value.waited and not exc.value.alert
     assert waits == [] and not (c.archive_dir / "outbox").exists() and fake_http.requested == []
+
+
+# -- the daily check between release days --------------------------------------
+
+
+def checking(c):
+    """The same settings with the daily check on."""
+    return replace(c, daily_check=True)
+
+
+def eurostat_update(fake_http, when=b"2026-11-04T11:00:00+0100", content=b"tsv.gz bytes, the October flash"):
+    """Eurostat's HICP updated: a new "last data update" in its dataflows and new content in its files."""
+    flow = fake_http.files["/dataflow/"]
+    fake_http.files["/dataflow/"] = flow.replace(b"2026-10-16T23:00:00+0200", when)
+    fake_http.files["format=TSV"] = content
+
+
+def up_to_nov_9(c, fake_http):
+    """A first run on 2026-10-18, then Eurostat's release of 2026-11-04 arriving on time, so no run is due before 2026-11-10."""
+    job.run(c, now=at(2026, 10, 18, 14))
+    eurostat_update(fake_http)
+    assert job.run(c, now=at(2026, 11, 4, 14))["reason"] == "release day"
+    assert not job.check_due(job.load_state(c.archive_dir), c, at(2026, 11, 9, 14)).due
+
+
+def test_without_the_daily_check_a_quiet_day_asks_no_publisher(tmp_path, fake_http):
+    """PY-JOB-051: with the daily check off, a day with no run due sends no request to a publisher
+
+    Given the daily check off (the default), and an archive filled by a first run
+    When the next day's job finds no run due
+    Then its result is "not-due", with no check in its record
+    And no request was sent
+    """
+    c = cfg(tmp_path)
+    job.run(c, now=at(2026, 10, 18, 14))
+    asked = len(fake_http.requested)
+    r = job.run(c, now=at(2026, 10, 19, 14))
+    assert r["result"] == "not-due" and "check" not in r
+    assert len(fake_http.requested) == asked
+
+
+def test_a_quiet_daily_check_reads_the_release_inputs_and_sends_no_email(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-052: a daily check that finds nothing changed reads every release input, sends no email and starts no build
+
+    Given the daily check and release builds on, and an archive filled by a first run
+    When the next day's job finds no run due and nothing changed at the publishers
+    Then it asked for ELSTAT's three publication pages and every document they list, and for each live Eurostat and DG EMPL dataflow
+    And it asked for no calendar, terms page, microdata catalogue or full data file
+    And its record is "not-due", with nothing stored and nothing failed, and its heartbeat was sent
+    And no email went out, no build started, and the last good run didn't move
+    """
+    c, beats, builds = _follow_ups(tmp_path, monkeypatch)
+    c = checking(c)
+    job.run(c, now=at(2026, 10, 18, 14))
+    asked, mails = len(fake_http.requested), len(outbox(c))
+    r = job.run(c, now=at(2026, 10, 19, 14))
+    new = fake_http.requested[asked:]
+    assert {p for p in ("DKT87", "DKT90", "SFA05") if any(p in u for u in new)} == {"DKT87", "DKT90", "SFA05"}
+    assert {"114858", "594835"} <= {u.split("documentID=")[1].split("&")[0] for u in new if "documentID=" in u}
+    assert len([u for u in new if "/dataflow/" in u]) == len(eurostat.LIVE) + len(ec_empl.LIVE)
+    assert not [u for u in new if any(k in u for k in ("/en/calendar", "eventsJson", "notice", "puf_en", "TSV"))]
+    assert r["result"] == "not-due" and r["check"]["stored"] == 0 and r["check"]["failures"] == []
+    assert r["check"]["unchanged"] > 0 and r["heartbeat"] == "sent" and beats == ["ok", "not-due"]
+    assert len(outbox(c)) == mails and len(builds) == 1
+    assert job.load_state(c.archive_dir)["last_good_run"] == "2026-10-18"
+
+
+def test_a_file_corrected_in_place_is_archived_and_built_but_is_no_release(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-053: a file corrected in place between release days is archived the next day, and its build starts
+
+    Given the daily check and release builds on, and an archive filled by a first run
+    When ELSTAT replaces its documents' content under the same IDs, Eurostat's HICP is updated off its calendar, and the next day's job finds no run due
+    Then the check stores the corrected files
+    And a release build starts, its reason beginning "off-calendar change: ", and the record names it
+    And an email reports the check, not as an alert
+    And no release day was confirmed by it
+    """
+    c, beats, builds = _follow_ups(tmp_path, monkeypatch)
+    c = checking(c)
+    job.run(c, now=at(2026, 10, 18, 14))
+    confirmed = job.load_state(c.archive_dir).get("release_confirmed")
+    fake_http.files["documentID="] = b"xlsx bytes, corrected"
+    eurostat_update(fake_http, b"2026-10-19T09:00:00+0200", b"tsv.gz bytes, corrected")
+    r = job.run(c, now=at(2026, 10, 19, 14))
+    assert r["check"]["stored"] > 0 and r["release"] == "R1"
+    assert len(builds) == 2 and builds[1].startswith("off-calendar change: ")
+    last = outbox(c)[-1]
+    assert "alert" not in last.name and "daily check" in last.read_text(encoding="utf-8")
+    assert job.load_state(c.archive_dir).get("release_confirmed") == confirmed
+
+
+def test_the_survey_page_is_checked_once_a_week(tmp_path, fake_http):
+    """PY-JOB-054: the daily check reads the survey's page once a week, the CPI's every day
+
+    Given the daily check on, and an archive filled by a first run
+    When the job runs on each of the next eight days with no run due
+    Then the CPI page is asked for on each of them
+    And the survey's page on the first day and again on the eighth, seven days later, and on none between
+    """
+    c = checking(cfg(tmp_path))
+    job.run(c, now=at(2026, 10, 18, 14))
+    cpi, hbs = [], []
+    for day in range(19, 27):
+        asked = len(fake_http.requested)
+        assert job.run(c, now=at(2026, 10, day, 14))["result"] == "not-due"
+        new = fake_http.requested[asked:]
+        cpi.append(any("DKT87" in u for u in new))
+        hbs.append(any("SFA05" in u for u in new))
+    assert cpi == [True] * 8
+    assert hbs == [True, False, False, False, False, False, False, True]
+
+
+def test_a_release_archived_early_by_the_check_counts_on_its_day(tmp_path, fake_http):
+    """PY-JOB-055: a new document the check archives the day before its release day counts as that release
+
+    Given ELSTAT's CPI release day on 2026-11-10, the daily check on, and an archive kept up to date to 2026-11-09
+    When the CPI page lists a document ID never archived on 2026-11-09, and that day's check archives it
+    Then on 2026-11-10 the poll finds no new document and starts no run
+    And the run after the run time confirms the CPI's release day, without calling it late
+    And the CPI page counts as read in full for 2026-11-10, so the next days don't read every document again
+    """
+    c = checking(cfg(tmp_path))
+    cpi_release_on_nov_10(fake_http)
+    up_to_nov_9(c, fake_http)
+    fake_http.files[CPI_PAGE] = fake_http.files[CPI_PAGE].replace(b"documentID=594835", b"documentID=604757")
+    early = job.run(c, now=at(2026, 11, 9, 14))
+    assert early["result"] == "not-due" and Archive(c.archive_dir).latest("elstat", "doc-604757") is not None
+    assert job.poll(c, now=at(2026, 11, 10, 12, 5))["result"] == "not out yet"
+    job.run(c, now=at(2026, 11, 10, 14))
+    assert "ELSTAT's CPI" not in report_of(c)
+    state = job.load_state(c.archive_dir)
+    assert state["release_confirmed"]["elstat-cpi"] == "2026-11-10"
+    assert state["elstat_last_full"]["cpi"] == "2026-11-10"
+
+
+def test_a_correction_in_place_never_makes_a_late_release_look_arrived(tmp_path, fake_http):
+    """PY-JOB-056: a file corrected in place the day before a release day doesn't count as that release
+
+    Given ELSTAT's CPI release day on 2026-11-10, the daily check on, and an archive kept up to date to 2026-11-09
+    When ELSTAT corrects its documents under their old IDs on 2026-11-09, and that day's check archives them
+    And nothing more changes on 2026-11-10 (the release is late)
+    Then the run after the run time on 2026-11-10 alerts that the CPI release day brought no new file
+    """
+    c = checking(cfg(tmp_path))
+    cpi_release_on_nov_10(fake_http)
+    up_to_nov_9(c, fake_http)
+    fake_http.files["documentID="] = b"xlsx bytes, corrected"
+    assert job.run(c, now=at(2026, 11, 9, 14))["check"]["stored"] > 0
+    job.run(c, now=at(2026, 11, 10, 14))
+    assert LATE_CPI in report_of(c)
+
+
+def test_a_failed_daily_check_alerts_and_tries_the_page_again(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-057: a release input failing in the daily check sends an alert, starts no build and is tried again the next day
+
+    Given the daily check and release builds on, and an archive filled by a first run
+    When the CPI page can't be fetched while a document changed, and the next day's job finds no run due
+    Then the check's record names the failure, and an alert email goes out
+    And no build starts, and no run becomes due
+    And the next day's check asks for the CPI page again, but not for the survey's page
+    """
+    c, beats, builds = _follow_ups(tmp_path, monkeypatch)
+    c = checking(c)
+    job.run(c, now=at(2026, 10, 18, 14))
+    page = fake_http.files.pop(CPI_PAGE)
+    fake_http.files["documentID="] = b"xlsx bytes, corrected"
+    r = job.run(c, now=at(2026, 10, 19, 14))
+    assert r["check"]["failures"] and "elstat/page-cpi" in r["check"]["failures"][0]
+    assert "alert" in outbox(c)[-1].name and len(builds) == 1 and "release" not in r
+    assert not job.check_due(job.load_state(c.archive_dir), c, at(2026, 10, 20, 14)).due
+    fake_http.files[CPI_PAGE] = page
+    asked = len(fake_http.requested)
+    job.run(c, now=at(2026, 10, 20, 14))
+    new = fake_http.requested[asked:]
+    assert any(CPI_PAGE in u for u in new) and not any("SFA05" in u for u in new)
+
+
+def test_a_daily_check_build_beside_a_running_build_is_queued(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-058: a build the daily check calls for while another build runs is queued, not lost
+
+    Given the daily check and release builds on, a first run's archive, and a build running (the release builds' lock held)
+    When Eurostat updates its HICP off its calendar, and the next day's job finds no run due
+    Then the record names its build as queued
+    And the queued build's reason says "off-calendar change: " and names the HICP dataset, with no release time
+    """
+    from traceconomics import release
+    from traceconomics.config import ReleaseConfig
+
+    monkeypatch.setattr(job.heartbeat, "send", lambda record: "sent")
+    monkeypatch.setattr(job.backup, "sync", lambda root: {"result": "ok"})
+    on = ReleaseConfig(enabled=True, releases_dir=tmp_path / "rel", site_dir=tmp_path / "site")
+    c = checking(cfg(tmp_path, release=on))
+    with job.RunLock(on.releases_dir):
+        job.run(c, now=at(2026, 10, 18, 14))
+        release.take_wanted(on.releases_dir)
+        eurostat_update(fake_http, b"2026-10-19T09:00:00+0200", b"tsv.gz bytes, corrected")
+        r = job.run(c, now=at(2026, 10, 19, 14))
+    assert r["release"] == "queued"
+    wanted = release.take_wanted(on.releases_dir)
+    assert "off-calendar change: " in wanted["reason"]
+    assert "eurostat/prc_hicp_minr" in wanted["reason"] and wanted["released"] is None
+
+
+def test_a_dry_run_on_a_quiet_day_plans_the_check(tmp_path, fake_http):
+    """PY-JOB-059: a dry run on a day with no run due lists the daily check's requests and sends none
+
+    Given the daily check on, and an archive filled by a first run
+    When the job runs as a dry run the next day, with no run due
+    Then its result is "not-due" and its plan names the CPI page and a Eurostat dataflow check
+    And no request was sent, and the archive's index didn't grow
+    """
+    c = checking(cfg(tmp_path))
+    job.run(c, now=at(2026, 10, 18, 14))
+    asked = len(fake_http.requested)
+    index = (c.archive_dir / "raw" / "index.jsonl").read_bytes()
+    r = job.run(c, dry_run=True, now=at(2026, 10, 19, 14))
+    assert r["result"] == "not-due"
+    assert any("page-cpi" in p for p in r["planned"]) and any("prc_hicp_minr: check" in p for p in r["planned"])
+    assert len(fake_http.requested) == asked
+    assert (c.archive_dir / "raw" / "index.jsonl").read_bytes() == index

@@ -20,7 +20,17 @@ turned on.
    release time: <!-- gen: poll -->every 5 minutes from 12:00, at most 12 checks per topic before the daily run at 13:00<!-- /gen -->, one request per check. The signal is a new document on the publisher's page (ELSTAT) or a moved "last data
    update" time (Eurostat), not just a changed page. The daily run stays as the fallback, and
    alerts if a release day passes with nothing new.
-3. **The new files are archived as received**, and a release build starts. Only a failed fetch
+3. **Between release days, a daily check looks for corrections.** Publishers sometimes replace a
+   file in place, under the same address, on a day that isn't in any calendar; the next release
+   would overwrite it again before anyone archived it. So on every day without a release, the daily
+   run checks the files releases are built from: Eurostat's datasets by their "last data update"
+   time (one small request each), and ELSTAT's publication pages with every file they list
+   (<!-- gen: daily-check -->the CPI and HICP pages every day; the household budget survey page every 7 days<!-- /gen -->).
+   A changed file is archived and starts a build like any other, which goes through the same
+   checks and the same decision; a revised value already published holds it for a maintainer. It
+   never counts as a release: only a document new to the page can stand for one that came early,
+   so a correction can't hide a late release. A day where nothing changed sends no report.
+4. **The new files are archived as received**, and a release build starts. Only a failed fetch
    of something the release is built from stops it (a data file, or the publisher's page that
    lists them): that run alerts and the next one tries again. A failure elsewhere (a calendar, a
    terms page) is reported, and the build goes ahead, naming what wasn't refreshed. A build that

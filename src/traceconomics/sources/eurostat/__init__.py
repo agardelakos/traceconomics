@@ -8,8 +8,9 @@ Eurostat's "last data update" time has changed since our last copy. Eurostat
 keeps flash and first-final values itself (prc_hicp_fpd), so our copies mainly
 add later revisions. The ECOICOP v1 datasets are frozen since 2025-12 and are
 copied once, in case they are removed. `ilc_di01` (income by fifths and tenths, in euros and in
-purchasing power standards) is checked like the HICP, on every run the job makes (a due day, or
-one forced by hand): the check is one small request, and the file changes a few times a year.
+purchasing power standards) is checked like the HICP. Every live dataset is checked on every run
+the job makes (a due day, or one forced by hand) and, where the daily check is on, on every other
+day too: the check is one small request, and the file is downloaded only when it changed.
 
 The consistency topic's tables are checked the same way: household consumption by purpose
 (`nama_10_co3_p3`: rent paid, CP041) and household income (`nasa_10_nf_tr`, B6G) from the

@@ -16,6 +16,12 @@ awaited until they do: every run after it is due, and every run that brings
 nothing for it raises an alert. Without this, a release published after the
 13:00 run passed as a quiet "0 new" day and the site kept last month's data
 until someone noticed.
+
+On a day with no run due, the daily check (`[fetch] daily_check`) looks for what
+changed off the calendars: a publisher's file corrected in place between release
+days would otherwise be overwritten by the next release before it was archived.
+What it archives starts a release build like any run's new data, but never
+counts as a release. A quiet check sends no email; the heartbeat shows it ran.
 """
 
 from __future__ import annotations
@@ -320,16 +326,37 @@ def run(
 
     if not (due.due or force):
         record = {"started": iso(started), "result": "not-due", "reason": due.reason}
-        if not dry_run:
-            with RunLock(root):
-                visits = export_analytics(config, archive, state, now)
-                downloads = export_analytics(config, archive, state, now, analytics.DOWNLOADS)
-                save_state(root, state)
-            record["analytics"], record["downloads"] = visits, downloads
-            if visits.get("stored") or downloads.get("stored"):
-                record["backup"] = backup.sync(root)
-            record["heartbeat"] = heartbeat.send(record)
-            archive.append_run(record)
+        check = None
+        if config.daily_check:
+            check = RunContext(
+                archive=archive,
+                http=HttpClient(config.user_agent, config.request_pause_seconds),
+                today=now.date(),
+                dry_run=dry_run,
+            )
+        if dry_run:
+            if check is not None:
+                _run_check(check, state)
+                record["planned"] = check.planned
+            return record
+        # The check writes into the archive like a due run, so it waits for a survey run the same way.
+        with _daily_lock(config, root) if check is not None else RunLock(root):
+            if check is not None:
+                _run_check(check, state)
+            visits = export_analytics(config, archive, state, now)
+            downloads = export_analytics(config, archive, state, now, analytics.DOWNLOADS)
+            save_state(root, state)
+        record["analytics"], record["downloads"] = visits, downloads
+        build = _report_check(config, now, archive, state, check, record) if check is not None else None
+        if record.get("check", {}).get("stored") or visits.get("stored") or downloads.get("stored"):
+            record["backup"] = backup.sync(root)
+        record["heartbeat"] = heartbeat.send(record)
+        if build:
+            record["release"] = stamp(build[1])
+        archive.append_run(record)
+        if build:
+            built = release.build(config, reason=build[0], now=build[1], released=None)
+            record["release"] = built["id"] or "queued"
         return record
 
     early = now.time() < config.run_after
@@ -388,17 +415,11 @@ def run(
     if stored or visits.get("stored") or downloads.get("stored"):
         record["backup"] = backup.sync(root)
     record["heartbeat"] = heartbeat.send(record)
-    build = None
-    if config.release.enabled and good:
-        if new_inputs := release.feeds_store(archive, stored):
-            # The build's id is its start time: named in the run's record before the build starts,
-            # so the log matches a run to its build even if the build never finishes.
-            build_at = utc_now()
-            record["release"] = stamp(build_at)
-            reason = "new data: " + ", ".join(sorted(set(new_inputs)))
-            if ctx.failed:
-                reason += "; not refreshed: " + ", ".join(sorted({f"{s}/{d}" for s, d in ctx.failed}))
-            build = (reason, build_at)
+    build = _build_wanted(config, archive, stored, ctx, "new data: ") if good else None
+    if build:
+        # The build's id is its start time: named in the run's record before the build starts,
+        # so the log matches a run to its build even if the build never finishes.
+        record["release"] = stamp(build[1])
     archive.append_run(record)
     if build:
         reason, build_at = build
@@ -407,6 +428,69 @@ def run(
         # None: another build was running, so this one is queued and starts when that one ends.
         record["release"] = built["id"] or "queued"
     return record
+
+
+def _build_wanted(config: Config, archive: Archive, stored, ctx: RunContext, why: str) -> tuple[str, datetime] | None:
+    """The release build a run's new files call for, as (reason, start time), or None.
+
+    None when release builds are off or no new file feeds the store. The reason starts with `why`,
+    names the new inputs and any dataset that failed to refresh."""
+    from traceconomics import release  # imports this module; loaded only when needed
+
+    if not config.release.enabled:
+        return None
+    new_inputs = release.feeds_store(archive, stored)
+    if not new_inputs:
+        return None
+    reason = why + ", ".join(sorted(set(new_inputs)))
+    if ctx.failed:
+        reason += "; not refreshed: " + ", ".join(sorted({f"{s}/{d}" for s, d in ctx.failed}))
+    return reason, utc_now()
+
+
+# -- the daily check: what changed off the calendars ---------------------------
+
+
+def _run_check(ctx: RunContext, state: dict) -> None:
+    """Check the release inputs for changes made between release days, and archive what changed.
+
+    Eurostat's and DG EMPL's live datasets (one small request each, a download only when the
+    "last data update" moved) and ELSTAT's publication pages with every document they list
+    (`elstat.check`). Nothing else: calendars, terms pages and the microdata catalogue wait for
+    the next due run. Nothing it brings counts as a release: the release days stay with the
+    calendars, the poll and the due runs.
+    """
+    elstat.check(ctx, state)
+    for dataset in eurostat.LIVE:
+        eurostat.check_and_fetch(ctx, dataset)
+    for dataset in ec_empl.LIVE:
+        eurostat.check_and_fetch(ctx, dataset, source=ec_empl.SOURCE, api=ec_empl.API, agency="EMPL")
+
+
+def _report_check(
+    config: Config, now: datetime, archive: Archive, state: dict, ctx: RunContext, record: dict
+) -> tuple[str, datetime] | None:
+    """Record the daily check in the run's record, email when it found something, and say which build it calls for.
+
+    A quiet check (nothing new, nothing failed) sends no email: the heartbeat shows it ran. A
+    failed release input calls for no build, as on a due run: the store would miss a refresh.
+    """
+    from traceconomics import release  # imports this module; loaded only when needed
+
+    stored = [r for r in ctx.results if r.status == "stored"]
+    unchanged = [r for r in ctx.results if r.status == "unchanged"]
+    record["check"] = {"stored": len(stored), "unchanged": len(unchanged), "failures": ctx.failures}
+    if not (stored or ctx.failures):
+        return None
+    blocked = release.blocking(ctx.failed)
+    why = Due(False, [], [], "the daily check between release days, for files changed off the calendars")
+    report = render_report(
+        config, now, why, False, stored, unchanged, ctx, archive.stored_since(state.get("backup_mark")), blocked
+    )
+    flag = "ALERT: " if ctx.failures else ""
+    subject = f"{flag}daily check {now.date().isoformat()}: {len(stored)} new, {len(ctx.failures)} failed"
+    record["check"]["report"] = notify(config, subject, report)
+    return None if blocked else _build_wanted(config, archive, stored, ctx, "off-calendar change: ")
 
 
 def released_at(due: Due, tz) -> datetime | None:

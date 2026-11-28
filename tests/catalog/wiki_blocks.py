@@ -27,6 +27,7 @@ The blocks (each reads the files it names; nothing of the package is imported or
     required-checks                  the required checks, from tests/catalog/checks.toml
     data-states                      the made-up data's states, from tests/sitedata.py
     poll                             when the release-day poll runs, from the job, config and schedule
+    daily-check                      how often the daily check reads each ELSTAT page, from the ELSTAT adapter
     auto-promote                     the settings of `[release] auto_promote`, from the config code
     modules <dir> [glob]             a folder's modules and packages, each with its docstring's first line
 
@@ -255,6 +256,29 @@ def poll() -> str:
     )
 
 
+ELSTAT_PAGES = {"cpi": "CPI", "hicp": "HICP", "hbs": "household budget survey"}
+
+
+def daily_check() -> str:
+    """How often the daily check downloads each ELSTAT page's documents again."""
+    path = "src/traceconomics/sources/elstat/__init__.py"
+    for node in ast.parse(_read(path)).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "CHECK_EVERY_DAYS" for t in node.targets):
+            every = ast.literal_eval(node.value)
+            break
+    else:
+        raise BlockError(f"no CHECK_EVERY_DAYS in {path}")
+    unknown = set(every) - set(ELSTAT_PAGES)
+    if unknown:
+        raise BlockError(f"CHECK_EVERY_DAYS names pages with no name here: {', '.join(sorted(unknown))}")
+    out = []
+    for days in sorted(set(every.values())):
+        names = [ELSTAT_PAGES[t] for t in every if every[t] == days]
+        when = "every day" if days == 1 else f"every {days} days"
+        out.append(f"the {_join(names)} {'page' if len(names) == 1 else 'pages'} {when}")
+    return "; ".join(out)
+
+
 def auto_promote() -> str:
     """The settings `[release] auto_promote` accepts."""
     m = re.search(r"auto_promote not in \(([^)]*)\)", _read("src/traceconomics/config.py"))
@@ -296,6 +320,7 @@ BLOCKS = {
     "required-checks": required_checks,
     "data-states": data_states,
     "poll": poll,
+    "daily-check": daily_check,
     "auto-promote": auto_promote,
     "modules": modules,
 }

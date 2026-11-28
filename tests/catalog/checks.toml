@@ -298,8 +298,8 @@ where = ".github/dependabot.yml"
 
 [[continuous]]
 name = "Publishers' reuse terms"
-what = "The daily job reads each publisher's terms page and alerts when it changes."
-when = "every daily run"
+what = "The archive job reads each publisher's terms page on every run it makes (a release day, a catch-up or a forced run), not on the days between, and alerts when it changes."
+when = "every due run"
 where = "src/traceconomics/sources/terms.py"
 
 # Runtime: on the live site, after a release.
