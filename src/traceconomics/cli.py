@@ -587,12 +587,12 @@ def _dispatch(args, cfg) -> int:
     if args.command == "archive":
         result = job.run(cfg, force=args.force, dry_run=args.dry_run)
         print(json.dumps(result, indent=2, ensure_ascii=False))
-        return 0 if result.get("result") in ("ok", "not-due", "dry-run") else 1
+        return 0 if result.get("result") in ("ok", "ok-with-failures", "not-due", "dry-run") else 1
 
     if args.command == "poll":
         result = job.poll(cfg)
         print(json.dumps(result, indent=2, ensure_ascii=False))
-        return 0 if result.get("run", "ok") in ("ok", "not-due") else 1
+        return 0 if result.get("run", "ok") in ("ok", "ok-with-failures", "not-due") else 1
 
     if args.command == "import":
         r = backfill.import_file(

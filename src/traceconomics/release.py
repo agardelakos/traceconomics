@@ -262,6 +262,28 @@ def feeds_store(archive: Archive, results) -> list[str]:
     return out
 
 
+# ELSTAT's publication pages list the documents the store reads (`elstat/doc-*`): when a page
+# fails, the run never sees its documents, so a page counts as a release input too.
+LISTS_RELEASE_INPUTS = ("elstat", "page-")
+
+
+def blocking(failed: list[tuple[str, str]]) -> list[str]:
+    """Which failed datasets (`source/dataset`) leave a release input stale, so no release is built.
+
+    A dataset any store dataset is built from blocks, whichever file failed (a failed download
+    has no file name to match), and so does an ELSTAT publication page. Any other failure (a
+    calendar, a terms page, the microdata catalogue) is reported, but the build goes ahead: a
+    source that feeds nothing mustn't hold back a release of the ones that do.
+    """
+    specs = catalog.datasets().values()
+    src, prefix = LISTS_RELEASE_INPUTS
+    out = []
+    for source, dataset in failed:
+        if (source == src and dataset.startswith(prefix)) or any(s.covers(source, dataset) for s in specs):
+            out.append(f"{source}/{dataset}")
+    return sorted(set(out))
+
+
 # -- building ---------------------------------------------------------------
 
 

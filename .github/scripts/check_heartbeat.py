@@ -20,7 +20,9 @@ from datetime import UTC, datetime, timedelta
 # The pipeline runs daily at 13:00 Greek time (10:00 or 11:00 UTC) and this check at 13:00 UTC,
 # so a healthy heartbeat is 2-3 hours old here. One missed day makes it at least 26 hours old.
 MAX_AGE = timedelta(hours=25)
-GOOD = {"ok", "not-due"}
+# "ok-with-failures": only sources that feed no release input failed. The run counts as good and
+# its own email already alerts, so the watchdog stays for a dead server or a failed run.
+GOOD = {"ok", "ok-with-failures", "not-due"}
 
 
 def verdict(beat: dict, now: datetime) -> str | None:

@@ -72,7 +72,7 @@ def test_missed_release_day_is_caught_up_and_reported(tmp_path):
     now = at(2026, 11, 12, 8)
     d = job.check_due(s, c, now)
     assert d.due and d.missed == [date(2026, 11, 10)]
-    ctx = SimpleNamespace(alerts=[], failures=[], notes=[])
+    ctx = SimpleNamespace(alerts=[], failures=[], failed=[], notes=[])
     report = job.render_report(c, now, d, False, [], [], ctx, [])
     assert "MISSED (no run on the day): 2026-11-10" in report.splitlines()
 
@@ -379,19 +379,20 @@ def test_state_from_before_the_rule_raises_nothing_for_past_days(tmp_path, fake_
 
 
 def test_a_failed_run_reports_its_failure_not_a_late_release(tmp_path, fake_http):
-    """PY-JOB-029: a run with failures on a release day reports the failure, not a late release
+    """PY-JOB-029: a run where a release input failed reports the failure, not a late release
 
     Given a CPI release day on 2026-11-10
-    When that day's run fails on one source and brings no new CPI file
-    Then the report names the failure but not a late release
+    When that day's run fails on a release input (Eurostat's dataflow) and brings no new CPI file
+    Then the report names the failure as blocking the release, but not a late release
     And the CPI release day is still awaited the next day
     """
     c = cfg(tmp_path)
     cpi_release_on_nov_10(fake_http)
     job.run(c, now=at(2026, 10, 18, 14))
-    del fake_http.files["puf_en.jsp"]
+    del fake_http.files["/dataflow/"]
     r = job.run(c, now=at(2026, 11, 10, 14))
     assert r["result"] == "failures" and "but no new file" not in report_of(c)
+    assert "FAILURES, blocking the release:" in report_of(c)
     assert job.awaited(job.load_state(c.archive_dir), date(2026, 11, 11))["elstat-cpi"] == [date(2026, 11, 10)]
 
 
@@ -457,18 +458,72 @@ def test_new_puf_year_raises_an_alert(tmp_path, fake_http):
 
 
 def test_failures_keep_the_run_due(tmp_path, fake_http):
-    """PY-JOB-009: a run with failures doesn't count as a good run
+    """PY-JOB-009: a run where a release input failed doesn't count as a good run
 
-    Given fake publishers where the microdata catalogue page is missing
+    Given fake publishers where Eurostat's HICP dataflow is missing (a release input)
     When the scheduled job runs
     Then the result is "failures"
     And no last good run is saved in the job state
     """
     c = cfg(tmp_path)
-    del fake_http.files["puf_en.jsp"]
+    del fake_http.files["/dataflow/"]
     r = job.run(c, now=at(2026, 10, 18, 14))
     assert r["result"] == "failures"
     assert "last_good_run" not in job.load_state(c.archive_dir)
+
+
+def test_a_source_feeding_no_release_input_fails_and_the_build_goes_ahead(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-048: a failed source that feeds no release input leaves the run good, and the build goes ahead
+
+    Given release builds turned on, and fake publishers where ELSTAT's microdata catalogue page is missing
+    When the scheduled job runs and stores new files
+    Then the result is "ok-with-failures" and the last good run is saved
+    And one release build starts, its reason naming the catalogue as not refreshed
+    And the heartbeat carries the same result
+    And the report, flagged as an alert, lists the failure as not blocking
+    """
+    c, beats, builds = _follow_ups(tmp_path, monkeypatch)
+    del fake_http.files["puf_en.jsp"]
+    r = job.run(c, now=at(2026, 10, 18, 14))
+    assert r["result"] == "ok-with-failures" and r["release"] == "R1"
+    assert job.load_state(c.archive_dir)["last_good_run"] == "2026-10-18"
+    assert len(builds) == 1 and builds[0].endswith("; not refreshed: elstat/puf-catalogue")
+    assert beats == ["ok-with-failures"]
+    report = report_of(c)
+    assert "FAILURES, not blocking:" in report and "FAILURES, blocking the release:" not in report
+    assert "alert" in outbox(c)[-1].name
+
+
+def test_a_failed_terms_page_does_not_hide_a_late_release(tmp_path, fake_http):
+    """PY-JOB-049: a terms page failing on a release day doesn't hide that the release is late
+
+    Given a first run that archived ELSTAT's CPI documents
+    And ELSTAT's CPI release day on 2026-11-10
+    When the run that day finds every CPI document unchanged and ELSTAT's reuse terms page fails
+    Then the result is "ok-with-failures"
+    And the report still alerts that the CPI release day brought no new file
+    """
+    c = cfg(tmp_path)
+    cpi_release_on_nov_10(fake_http)
+    job.run(c, now=at(2026, 10, 18, 14))
+    del fake_http.files["pneumatika"]
+    r = job.run(c, now=at(2026, 11, 10, 14))
+    assert r["result"] == "ok-with-failures"
+    assert LATE_CPI in report_of(c)
+
+
+def test_every_source_failure_names_its_dataset():
+    """PY-JOB-050: no adapter appends to a run's failures directly
+
+    Given the source adapters and the job module
+    When their code is searched for direct appends to `failures`
+    Then only `RunContext.fail` in sources/base.py appends, so every failure names its dataset
+    And the job can tell a failed release input from a source that feeds nothing
+    """
+    root = Path(__file__).resolve().parent.parent / "src" / "traceconomics"
+    files = [*sorted((root / "sources").rglob("*.py")), root / "job.py"]
+    found = [p.relative_to(root).as_posix() for p in files if ".failures.append(" in p.read_text(encoding="utf-8")]
+    assert found == ["sources/base.py"]
 
 
 def test_dry_run_stores_nothing(tmp_path, fake_http):

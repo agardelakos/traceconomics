@@ -281,7 +281,7 @@ what = "The Selenium suite on main, so a change outside the repository (a new Ch
 
 [[scheduled]]
 workflow = "watchdog.yml"
-what = "The release server's heartbeat must be recent and report no failure; otherwise the workflow fails and its failure email is the alert. GitHub starts it hours late at times."
+what = "The release server's heartbeat must be recent and report no failed run (a run where only sources feeding no release input failed counts as good); otherwise the workflow fails and its failure email is the alert. GitHub starts it hours late at times."
 
 [[scheduled]]
 workflow = "wiki.yml"

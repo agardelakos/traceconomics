@@ -206,7 +206,7 @@ def _calendar(ctx: RunContext, state: dict) -> ReleaseDays:
     try:
         cal = read_calendar(data)
     except FormatError as exc:
-        ctx.failures.append(f"{SOURCE}/calendar: {exc}")
+        ctx.fail(SOURCE, "calendar", str(exc))
         return ReleaseDays({}, set())
 
     others = 0
@@ -313,7 +313,7 @@ def run(ctx: RunContext, state: dict) -> ReleaseDays:
             continue
         docs = document_links(page)
         if not docs:
-            ctx.failures.append(f"{SOURCE}/page-{topic}: no documents found; the page layout may have changed")
+            ctx.fail(SOURCE, f"page-{topic}", "no documents found; the page layout may have changed")
             continue
         since = last_full.get(topic)
         cutoff = ctx.released_through or ctx.today

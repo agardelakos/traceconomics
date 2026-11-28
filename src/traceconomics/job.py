@@ -4,8 +4,10 @@ The job is meant to be triggered every day (e.g. by Windows Task Scheduler)
 and to do real work only when a release has happened since the last good
 run: ELSTAT and Eurostat both publish at 12:00 Greek time, and the job runs
 from 13:00. A day the computer was off is caught up at the next trigger and
-reported as missed. A run with failures doesn't count as good, so the next
-trigger tries again.
+reported as missed. A run where a release input failed doesn't count as good,
+so the next trigger tries again; a failure of a source that feeds no release
+input (a calendar, a terms page) is reported, but the run counts as good and
+its release build goes ahead.
 
 A release day must bring its release. Each topic (ELSTAT's CPI, Eurostat's
 HICP, ...) keeps the last release day whose files arrived with new content
@@ -251,7 +253,13 @@ def check_due(state: dict, config: Config, now: datetime, out_today: bool = Fals
 
 
 def confirm_releases(
-    state: dict, ctx: RunContext, through: date, now: datetime, floor: str | None, early: bool = False
+    state: dict,
+    ctx: RunContext,
+    through: date,
+    now: datetime,
+    floor: str | None,
+    early: bool = False,
+    blocked: bool = False,
 ) -> None:
     """Confirm each topic's awaited release days if this run brought its files, else alert.
 
@@ -260,14 +268,15 @@ def confirm_releases(
 
     `floor` is the last good run before this one: topics without a confirmed day start there.
     `early`: a run the poll started before the run time. Today's release days of other topics
-    aren't late yet (the poll goes on, and the run at the run time alerts if they don't come)."""
+    aren't late yet (the poll goes on, and the run at the run time alerts if they don't come).
+    `blocked`: a release input failed to fetch, which is reported as such instead of a late release."""
     confirmed = state.setdefault("release_confirmed", {})
     for topic in state.get("release_dates", {}):
         confirmed.setdefault(topic, floor or through.isoformat())
     for topic, days in awaited(state, through).items():
         if topic in ctx.brought:
             confirmed[topic] = days[-1].isoformat()
-        elif not ctx.failures:  # a failed fetch is reported as such; the days stay awaited
+        elif not blocked:  # a failed release input is reported as such; the days stay awaited
             days = [d for d in days if not (early and d == now.date())]
             if not days:
                 continue
@@ -292,9 +301,15 @@ def run(
 ) -> dict:
     """One archive run.
 
+    Its result is "ok", "ok-with-failures" (only sources that feed no release input failed: the
+    run counts as good and a release build goes ahead) or "failures" (a release input failed: no
+    build, and the run stays due).
+
     `out_today`: started by the poll, which saw today's release before the run time; today's
     release days count as released.
     """
+    from traceconomics import release  # imports this module; loaded only when needed
+
     tz = ZoneInfo(config.timezone)
     now = now or datetime.now(tz)
     root = config.archive_dir
@@ -334,10 +349,13 @@ def run(
         archive.clean_tmp()
         floor = state.get("last_good_run")
         _run_sources(ctx, state)
-        confirm_releases(state, ctx, released_through, now, floor, early=early and out_today)
+        blocked = release.blocking(ctx.failed)
+        confirm_releases(state, ctx, released_through, now, floor, early=early and out_today, blocked=bool(blocked))
         visits = export_analytics(config, archive, state, now)
         downloads = export_analytics(config, archive, state, now, analytics.DOWNLOADS)
-        good = not ctx.failures
+        # Only a failure that leaves a release input stale makes a run not good: one that feeds
+        # nothing is reported, but it mustn't hold back a release or keep every later run due.
+        good = not blocked
         run_days = set(state.get("run_days", []))
         run_days.add(now.date().isoformat())
         state["run_days"] = sorted(run_days)[-400:]
@@ -348,14 +366,14 @@ def run(
     stored = [r for r in ctx.results if r.status == "stored"]
     unchanged = [r for r in ctx.results if r.status == "unchanged"]
     to_back_up = archive.stored_since(state.get("backup_mark"))
-    report = render_report(config, now, due, force, stored, unchanged, ctx, to_back_up)
+    report = render_report(config, now, due, force, stored, unchanged, ctx, to_back_up, blocked)
     flag = "ALERT: " if (ctx.failures or ctx.alerts) else ""
     subject = f"{flag}archive run {now.date().isoformat()}: {len(stored)} new, {len(ctx.failures)} failed"
     sent_to = notify(config, subject, report)
     record = {
         "started": iso(started),
         "finished": iso(utc_now()),
-        "result": "ok" if good else "failures",
+        "result": "failures" if not good else "ok-with-failures" if ctx.failures else "ok",
         "reason": "forced" if force and not due.due else due.reason,
         "release_days": [d.isoformat() for d in due.release_days],
         "missed": [d.isoformat() for d in due.missed],
@@ -372,17 +390,18 @@ def run(
     record["heartbeat"] = heartbeat.send(record)
     build = None
     if config.release.enabled and good:
-        from traceconomics import release  # imports this module; loaded only when needed
-
         if new_inputs := release.feeds_store(archive, stored):
             # The build's id is its start time: named in the run's record before the build starts,
             # so the log matches a run to its build even if the build never finishes.
             build_at = utc_now()
             record["release"] = stamp(build_at)
-            build = (release, "new data: " + ", ".join(sorted(set(new_inputs))), build_at)
+            reason = "new data: " + ", ".join(sorted(set(new_inputs)))
+            if ctx.failed:
+                reason += "; not refreshed: " + ", ".join(sorted({f"{s}/{d}" for s, d in ctx.failed}))
+            build = (reason, build_at)
     archive.append_run(record)
     if build:
-        release, reason, build_at = build
+        reason, build_at = build
         released = released_at(due, now.tzinfo)
         built = release.build(config, reason=reason, now=build_at, released=released)
         # None: another build was running, so this one is queued and starts when that one ends.
@@ -502,9 +521,9 @@ def export_analytics(
 def _run_sources(ctx: RunContext, state: dict) -> None:
     """ELSTAT first (nobody else keeps its files), then Eurostat and DG EMPL, then the terms pages.
 
-    AADE is not fetched here: its CDN refuses requests from cloud servers (HTTP 403), and one
-    failed source would stop every release build. It publishes once a year, so its workbooks
-    are downloaded by hand and added with `import --source aade`.
+    AADE is not fetched here: its CDN refuses requests from cloud servers (HTTP 403), and its
+    workbooks feed the store, so every failed fetch would stop the release build. It publishes
+    once a year, so its workbooks are downloaded by hand and added with `import --source aade`.
     """
     dates = state.setdefault("release_dates", {})
     found = elstat.run(ctx, state)
@@ -528,8 +547,12 @@ def _run_sources(ctx: RunContext, state: dict) -> None:
     terms.run(ctx)
 
 
-def render_report(config, now, due, force, stored, unchanged, ctx, to_back_up) -> str:
-    """The text of a run's report: why it ran, alerts, failures, notes, files stored and files to back up."""
+def render_report(config, now, due, force, stored, unchanged, ctx, to_back_up, blocked=()) -> str:
+    """The text of a run's report: why it ran, alerts, failures, notes, files stored and files to back up.
+
+    `blocked`: the failed datasets (`source/dataset`) that stop the release build. The failures
+    are split into those and the rest, which don't stop it.
+    """
     lines = [
         f"Archive run at {now:%Y-%m-%d %H:%M} ({config.timezone}).",
         f"Why: {'forced by hand' if force and not due.due else due.reason}.",
@@ -538,7 +561,19 @@ def render_report(config, now, due, force, stored, unchanged, ctx, to_back_up) -
         lines.append("Release days covered: " + ", ".join(d.isoformat() for d in due.release_days))
     if due.missed:
         lines.append("MISSED (no run on the day): " + ", ".join(d.isoformat() for d in due.missed))
-    for title, items in (("ALERTS", ctx.alerts), ("FAILURES", ctx.failures), ("NOTES", ctx.notes)):
+    keys = [f"{s}/{d}" for s, d in ctx.failed]
+    stops = [msg for msg, key in zip(ctx.failures, keys, strict=True) if key in blocked]
+    rest = [msg for msg, key in zip(ctx.failures, keys, strict=True) if key not in blocked]
+    if rest:
+        then = "they alone don't stop a release build" if stops else "a release build goes ahead"
+        rest = [f"These feed no release input: {then}, and each is tried again on the next due run.", *rest]
+    sections = (
+        ("ALERTS", ctx.alerts),
+        ("FAILURES, blocking the release", stops),
+        ("FAILURES, not blocking", rest),
+        ("NOTES", ctx.notes),
+    )
+    for title, items in sections:
         if items:
             lines += ["", f"{title}:"] + [f"- {x}" for x in items]
     lines += ["", f"New files stored: {len(stored)}. Checked and unchanged: {len(unchanged)}."]
