@@ -386,7 +386,7 @@ selenium = ["SEL-NAV-018"]
 [TC-NAV-015]
 title = "on a phone, each row of the topic bar is centred on its current item once the fonts arrive"
 playwright = ["PW-NAV-017"]
-why = "needs the font files held back by request routing; the Selenium twin is the maintainer's follow-up"
+selenium = ["SEL-NAV-019"]
 
 [TC-TERM-001]
 title = "pointing at a term opens its explanation; moving away closes it"
