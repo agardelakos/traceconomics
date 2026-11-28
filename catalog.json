@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "8b0b281c4658cd12a7ec01a7391719739468aaba",
- "generated": "2026-11-26T20:24:03Z",
+ "commit": "53edc2b2f53ffb804b3f48a14269309d4105bd5d",
+ "generated": "2026-11-28T16:24:28Z",
  "missing": [],
  "cases": [
   {
@@ -23482,7 +23482,7 @@
    "suite": "pytest",
    "title": "the wiki has its home page and sidebar",
    "file": "tests/test_wiki_pages.py",
-   "line": 54,
+   "line": 196,
    "node": "tests/test_wiki_pages.py::test_there_are_pages",
    "given": [
     "the hand-written wiki pages in wiki/"
@@ -23504,9 +23504,9 @@
   {
    "id": "PY-WIKI-002",
    "suite": "pytest",
-   "title": "every path a wiki page names exists in the repository",
+   "title": "every path a wiki page names is a file or folder git tracks, and only one",
    "file": "tests/test_wiki_pages.py",
-   "line": 64,
+   "line": 206,
    "node": "tests/test_wiki_pages.py::test_named_paths_exist",
    "given": [
     "a hand-written wiki page"
@@ -23515,7 +23515,8 @@
     "the backticked file and folder names in it are collected (with a slash or a known extension, no placeholders)"
    ],
    "then": [
-    "each one exists: a bare file name anywhere in the repository outside skipped folders, a path under the root, the package, its sources or the site"
+    "each one is tracked, under the root, the package, its sources or the site",
+    "a bare file name found nowhere there names exactly one tracked file"
    ],
    "notes": "",
    "examples": [
@@ -23546,57 +23547,16 @@
    "suite": "pytest",
    "title": "every link to another wiki page has a page behind it",
    "file": "tests/test_wiki_pages.py",
-   "line": 76,
+   "line": 219,
    "node": "tests/test_wiki_pages.py::test_wiki_links_have_a_page",
    "given": [
     "a hand-written wiki page"
    ],
    "when": [
-    "its links to other wiki pages are collected (not URLs, absolute paths, relative files or anchors)"
+    "its links to other wiki pages are collected (not URLs, absolute paths or relative files)"
    ],
    "then": [
-    "each one has a page in wiki/, or is one of the generated Tests or Code pages"
-   ],
-   "notes": "",
-   "examples": [
-    "Adding-a-source-or-country.md",
-    "Architecture.md",
-    "Consistency-checks-methods.md",
-    "Design-principles.md",
-    "Harness-engineering.md",
-    "Home.md",
-    "Household-group-methods.md",
-    "How-a-release-goes-live.md",
-    "Price-index-methods.md",
-    "Ratchets-and-docs-as-code.md",
-    "Site-patterns.md",
-    "Test-management-as-code.md",
-    "Test-strategy.md",
-    "Testing-showcase.md",
-    "_Sidebar.md"
-   ],
-   "defects": [],
-   "tags": [],
-   "problems": [],
-   "named": false,
-   "layer": "repository"
-  },
-  {
-   "id": "PY-WIKI-004",
-   "suite": "pytest",
-   "title": "every block a wiki page quotes from the code still matches that module's docstring",
-   "file": "tests/test_wiki_pages.py",
-   "line": 103,
-   "node": "tests/test_wiki_pages.py::test_quoted_blocks_match_their_docstring",
-   "given": [
-    "a hand-written wiki page with blocks marked `<!-- from: <module> -->`"
-   ],
-   "when": [
-    "each block is compared with the named module's docstring, whitespace ignored"
-   ],
-   "then": [
-    "the module exists",
-    "its docstring contains the block word for word"
+    "each one has a page in wiki/, or names a page the generators write: a fixed one, a suite's, or one per package of the code"
    ],
    "notes": "",
    "examples": [
@@ -23625,9 +23585,9 @@
   {
    "id": "PY-WIKI-005",
    "suite": "pytest",
-   "title": "every code block on a method page is marked with the module it quotes",
+   "title": "every code block on a method page is generated from the module it shows",
    "file": "tests/test_wiki_pages.py",
-   "line": 122,
+   "line": 233,
    "node": "tests/test_wiki_pages.py::test_every_block_on_a_method_page_names_its_source",
    "given": [
     "the price index and household group method pages"
@@ -23637,7 +23597,7 @@
    ],
    "then": [
     "the page has at least one",
-    "each one carries a `<!-- from: <module> -->` marker, so PY-WIKI-004 checks it against the code"
+    "each one sits inside a `<!-- gen: docstring <module> code <n> -->` block, so it is written from the code"
    ],
    "notes": "",
    "examples": [
@@ -23655,7 +23615,7 @@
    "suite": "pytest",
    "title": "every test case ID a hand-written page names exists, a range of them included",
    "file": "tests/test_wiki_pages.py",
-   "line": 150,
+   "line": 250,
    "node": "tests/test_wiki_pages.py::test_every_test_id_a_page_names_exists",
    "given": [
     "a hand-written wiki page"
@@ -23685,6 +23645,447 @@
     "Testing-showcase.md",
     "_Sidebar.md"
    ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-007",
+   "suite": "pytest",
+   "title": "every block a page takes from the code says what the code says today",
+   "file": "tests/test_wiki_pages.py",
+   "line": 269,
+   "node": "tests/test_wiki_pages.py::test_generated_blocks_match_the_code",
+   "given": [
+    "a hand-written wiki page with `<!-- gen: … -->` blocks"
+   ],
+   "when": [
+    "each block is written again from the repository (tests/catalog/wiki_blocks.py)"
+   ],
+   "then": [
+    "every block can be written: a known block, its arguments right, its source in the shape it reads",
+    "the page is unchanged, so a change to the code fails until the page follows (`--write`)"
+   ],
+   "notes": "",
+   "examples": [
+    "Adding-a-source-or-country.md",
+    "Architecture.md",
+    "Consistency-checks-methods.md",
+    "Design-principles.md",
+    "Harness-engineering.md",
+    "Home.md",
+    "Household-group-methods.md",
+    "How-a-release-goes-live.md",
+    "Price-index-methods.md",
+    "Ratchets-and-docs-as-code.md",
+    "Site-patterns.md",
+    "Test-management-as-code.md",
+    "Test-strategy.md",
+    "Testing-showcase.md",
+    "_Sidebar.md"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-008",
+   "suite": "pytest",
+   "title": "a range from an area's first case is a generated block, never typed",
+   "file": "tests/test_wiki_pages.py",
+   "line": 284,
+   "node": "tests/test_wiki_pages.py::test_a_whole_area_comes_from_a_block",
+   "given": [
+    "a hand-written wiki page"
+   ],
+   "when": [
+    "the case ranges it types outside generated blocks are read"
+   ],
+   "then": [
+    "none starts at an area's first case (-001): that claims the whole area, and is written by `<!-- gen: cases <AREA> -->`"
+   ],
+   "notes": "",
+   "examples": [
+    "Adding-a-source-or-country.md",
+    "Architecture.md",
+    "Consistency-checks-methods.md",
+    "Design-principles.md",
+    "Harness-engineering.md",
+    "Home.md",
+    "Household-group-methods.md",
+    "How-a-release-goes-live.md",
+    "Price-index-methods.md",
+    "Ratchets-and-docs-as-code.md",
+    "Site-patterns.md",
+    "Test-management-as-code.md",
+    "Test-strategy.md",
+    "Testing-showcase.md",
+    "_Sidebar.md"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-009",
+   "suite": "pytest",
+   "title": "every link to a part of a page points at a heading that is there",
+   "file": "tests/test_wiki_pages.py",
+   "line": 299,
+   "node": "tests/test_wiki_pages.py::test_anchors_match_a_heading",
+   "given": [
+    "a hand-written wiki page"
+   ],
+   "when": [
+    "its links with an anchor (`Page#part`, `#part`) are read"
+   ],
+   "then": [
+    "a hand-written page has a heading with that anchor",
+    "a generated page has it when rendered here (Checks, Rules: guides and sensors, a suite's areas and cases); an anchor into any other generated page is refused"
+   ],
+   "notes": "",
+   "examples": [
+    "Adding-a-source-or-country.md",
+    "Architecture.md",
+    "Consistency-checks-methods.md",
+    "Design-principles.md",
+    "Harness-engineering.md",
+    "Home.md",
+    "Household-group-methods.md",
+    "How-a-release-goes-live.md",
+    "Price-index-methods.md",
+    "Ratchets-and-docs-as-code.md",
+    "Site-patterns.md",
+    "Test-management-as-code.md",
+    "Test-strategy.md",
+    "Testing-showcase.md",
+    "_Sidebar.md"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-010",
+   "suite": "pytest",
+   "title": "every hand-written page ends by saying it is kept in the repository",
+   "file": "tests/test_wiki_pages.py",
+   "line": 314,
+   "node": "tests/test_wiki_pages.py::test_every_page_says_where_it_is_kept",
+   "given": [
+    "a hand-written wiki page other than the sidebar"
+   ],
+   "when": [
+    "its last line is read"
+   ],
+   "then": [
+    "it is the note naming the page's own file in wiki/, so a reader knows an edit on the wiki is replaced"
+   ],
+   "notes": "",
+   "examples": [
+    "Adding-a-source-or-country.md",
+    "Architecture.md",
+    "Consistency-checks-methods.md",
+    "Design-principles.md",
+    "Harness-engineering.md",
+    "Home.md",
+    "Household-group-methods.md",
+    "How-a-release-goes-live.md",
+    "Price-index-methods.md",
+    "Ratchets-and-docs-as-code.md",
+    "Site-patterns.md",
+    "Test-management-as-code.md",
+    "Test-strategy.md",
+    "Testing-showcase.md"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-011",
+   "suite": "pytest",
+   "title": "every number typed into a hand-written page is listed with its reason, and only those",
+   "file": "tests/test_wiki_pages.py",
+   "line": 327,
+   "node": "tests/test_wiki_pages.py::test_typed_numbers_are_listed",
+   "given": [
+    "the hand-written wiki pages, the method pages and the sidebar left out"
+   ],
+   "when": [
+    "the numbers typed outside generated blocks, code, links, dates and test IDs are read"
+   ],
+   "then": [
+    "each one is listed for its page in tests/wiki_figures.toml, with a reason",
+    "every listed number is still on its page, so the list can only shrink unless a person adds to it"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-012",
+   "suite": "pytest",
+   "title": "a block that no longer says what the code says is found, and one run writes it",
+   "file": "tests/test_wiki_pages.py",
+   "line": 340,
+   "node": "tests/test_wiki_pages.py::test_a_stale_block_is_found_and_written",
+   "given": [
+    "a page whose inline block and whole-line block hold old text"
+   ],
+   "when": [
+    "the blocks are written again"
+   ],
+   "then": [
+    "both differ from the old page, the inline one inside its sentence, the whole-line one as its own paragraph",
+    "writing the result again changes nothing"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-013",
+   "suite": "pytest",
+   "title": "a block that can't be written is refused with a message, never left as it was",
+   "file": "tests/test_wiki_pages.py",
+   "line": 361,
+   "node": "tests/test_wiki_pages.py::test_a_block_that_cant_be_written_is_refused",
+   "given": [
+    "a page with a block that can't be written: unknown, wrong arguments, a source without the value, unclosed, starting its line, or several lines inline"
+   ],
+   "when": [
+    "the blocks are written"
+   ],
+   "then": [
+    "a problem names the line and what is wrong"
+   ],
+   "notes": "",
+   "examples": [
+    "A <!-- gen: nothing-like-it --><!-- /gen --> b-unknown block",
+    "A <!-- gen: cases PY-ZZZNONE --><!-- /gen --> b-no test declares",
+    "A <!-- gen: value tests/coverage/overview.py --><!-- /gen --> b-wrong arguments",
+    "A <!-- gen: value tests/coverage/overview.py NO_SUCH --><!-- /gen --> b-no constant",
+    "A <!-- gen: tokens space --> b-has no",
+    "<!-- gen: token --control-h --><!-- /gen --> starts the line-can't start its line",
+    "A <!-- gen: data-states --><!-- /gen --> b-several lines"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-014",
+   "suite": "pytest",
+   "title": "a range from an area's first case typed by hand is found, one inside a block is not",
+   "file": "tests/test_wiki_pages.py",
+   "line": 384,
+   "node": "tests/test_wiki_pages.py::test_a_typed_whole_area_is_refused",
+   "given": [
+    "a page typing \"PY-ENG-001 to PY-ENG-010\", a partial range, and a whole area inside a block"
+   ],
+   "when": [
+    "the typed ranges are read"
+   ],
+   "then": [
+    "only the typed whole area is found"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-015",
+   "suite": "pytest",
+   "title": "an area's cases are written as full ranges, a removed case leaving a gap, linked to the area",
+   "file": "tests/test_wiki_pages.py",
+   "line": 398,
+   "node": "tests/test_wiki_pages.py::test_cases_are_written_as_full_ranges_with_gaps",
+   "given": [
+    "an area whose declared cases are 001 to 003, 005 and 007 to 008"
+   ],
+   "when": [
+    "its block is written"
+   ],
+   "then": [
+    "it reads as three full ranges and one ID, linked to the area's part of its suite's page"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-016",
+   "suite": "pytest",
+   "title": "a link to a missing heading, a missing page, or an anchor no one can check is refused",
+   "file": "tests/test_wiki_pages.py",
+   "line": 411,
+   "node": "tests/test_wiki_pages.py::test_anchors_and_pages_that_arent_there_are_refused",
+   "given": [
+    "a page \"A\" with the heading \"Run it, first\", and a generated page \"G\" with the anchor \"known\""
+   ],
+   "when": [
+    "links to A's heading, a misspelt heading, an unknown page, G's known and unknown anchors and an unchecked generated page are checked"
+   ],
+   "then": [
+    "only the good heading and G's known anchor pass"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-017",
+   "suite": "pytest",
+   "title": "every fixed page name the links are checked against is still written by its generator",
+   "file": "tests/test_wiki_pages.py",
+   "line": 431,
+   "node": "tests/test_wiki_pages.py::test_the_generated_page_names_are_the_generators",
+   "given": [
+    "the fixed generated pages and the generator named for each"
+   ],
+   "when": [
+    "each generator's source is read"
+   ],
+   "then": [
+    "it writes a page of that name"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-018",
+   "suite": "pytest",
+   "title": "the wiki's workflow writes the generated blocks on its copy of the pages",
+   "file": "tests/test_wiki_pages.py",
+   "line": 446,
+   "node": "tests/test_wiki_pages.py::test_the_wiki_workflow_writes_the_blocks",
+   "given": [
+    "the workflow that publishes the wiki"
+   ],
+   "when": [
+    "its steps are read"
+   ],
+   "then": [
+    "it runs wiki_blocks.py with --write on the copied pages, after copying them and before pushing"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-019",
+   "suite": "pytest",
+   "title": "the typed-numbers ratchet sees numbers in prose, and nothing that can't drift",
+   "file": "tests/test_wiki_pages.py",
+   "line": 460,
+   "node": "tests/test_wiki_pages.py::test_typed_numbers_are_found",
+   "given": [
+    "a page's text"
+   ],
+   "when": [
+    "the typed numbers are read"
+   ],
+   "then": [
+    "numbers in prose are found with their unit, a time whole",
+    "code, links, dates, test IDs, addresses, list markers, blocks and numbers inside words are not"
+   ],
+   "notes": "",
+   "examples": [
+    "Runs every 5 minutes, 90% of 1,200 runs at 13:00 in 2026.-found0",
+    "Not `42`, not [x](Page-7), not 2026-11-28, not PY-ENG-012, not https://a.b/9.-found1",
+    "1. a numbered item\\n<!-- gen: x -->12<!-- /gen --> and V1, x86, ISO 3166-1, 44px.-found2",
+    "```text\\n9 in code\\n```\\n-found3"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-020",
+   "suite": "pytest",
+   "title": "the list of typed numbers fails on a new number, on one gone, and on a missing reason",
+   "file": "tests/test_wiki_pages.py",
+   "line": 480,
+   "node": "tests/test_wiki_pages.py::test_the_figure_list_fails_both_ways",
+   "given": [
+    "a page typing \"12 runs\" and \"5%\", and a list with 5% (no reason), 7 (gone) and a page that doesn't exist"
+   ],
+   "when": [
+    "they are compared"
+   ],
+   "then": [
+    "the new number, the gone one, the missing reason and the unknown page are each reported"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-WIKI-021",
+   "suite": "pytest",
+   "title": "a named path is refused when git doesn't track it or a bare name is ambiguous",
+   "file": "tests/test_wiki_pages.py",
+   "line": 496,
+   "node": "tests/test_wiki_pages.py::test_a_path_must_be_tracked_and_unique",
+   "given": [
+    "tracked files `src/traceconomics/job.py`, `tests/catalog/history.py` and `src/traceconomics/sources/elstat/history.py`"
+   ],
+   "when": [
+    "`job.py`, `sources/`, `history.py`, `tests/catalog/history.py`, `gone.py` and `mutants/x.py` are resolved"
+   ],
+   "then": [
+    "the first two and the full path hold, the ambiguous bare name and the untracked ones are refused with a reason"
+   ],
+   "notes": "",
+   "examples": [],
    "defects": [],
    "tags": [],
    "problems": [],

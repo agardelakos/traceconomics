@@ -1,1 +1,9 @@
-{}
+{
+ "PY-WIKI-004": {
+  "suite": "pytest",
+  "title": "every block a wiki page quotes from the code still matches that module's docstring",
+  "file": "tests/test_wiki_pages.py",
+  "last_commit": "8b0b281c4658cd12a7ec01a7391719739468aaba",
+  "removed_in": "53edc2b2f53ffb804b3f48a14269309d4105bd5d"
+ }
+}
