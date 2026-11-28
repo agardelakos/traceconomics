@@ -320,6 +320,61 @@ def test_topic_bar_rows_open_scrolled_to_their_current_item(phone):
     assert wide > 0
 
 
+# How far each row wider than the screen is from having its current item in the middle, clamped to
+# how far the row can scroll (an item near either end can't be centred).
+_OFF_CENTRE = """
+return [...document.querySelectorAll('.topic-bar nav ul')]
+  .filter((ul) => ul.scrollWidth > ul.clientWidth)
+  .map((ul) => {
+    const item = ul.querySelector('[aria-current]').closest('li').getBoundingClientRect();
+    const row = ul.getBoundingClientRect();
+    const wanted = Math.max(0, Math.min(ul.scrollWidth - ul.clientWidth,
+      item.left - row.left + ul.scrollLeft - (ul.clientWidth - item.width) / 2));
+    return Math.abs(ul.scrollLeft - wanted);
+  });
+"""
+
+
+@pytest.mark.phone
+def test_topic_bar_rows_centred_once_fonts_arrive(phone):
+    """SEL-NAV-019: on a phone, each row of the topic bar is centred on its current item once the fonts arrive
+
+    Given a phone-sized screen
+    And the site's font files arriving a second after the page, so the bar is first laid out in the fallback font
+    And three pages whose bars have rows wider than the screen: the Greek overview of inflation by household and the consistency topic's checks page (the fallback font would misplace the current item), and a method option's page (its row of options gets narrower when the fonts arrive, and the browser moves it by itself)
+    When each is opened and the fonts have arrived
+    Then in every row wider than the screen, the current item sits in the row's middle (to a pixel, or as near as the row can scroll), measured in the site's own font
+    """
+    d = phone.driver
+    # Selenium can't hold a request back itself (that needs CDP events), so Chrome adds a second's
+    # latency to the font files. The command is experimental in CDP: if a Chrome update drops it,
+    # this call fails loudly rather than the test passing without slow fonts. The cache is off so
+    # a host that caches the fonts (--base-url) can't serve them at once. The reset undoes both.
+    d.execute_cdp_cmd(
+        "Network.emulateNetworkConditionsByRule",
+        {
+            "offline": False,
+            "matchedNetworkConditions": [
+                {"urlPattern": "*://*:*/*.woff2", "latency": 1000, "downloadThroughput": -1, "uploadThroughput": -1}
+            ],
+        },
+    )
+    d.execute_cdp_cmd("Network.setCacheDisabled", {"cacheDisabled": True})
+    # The suite's phone is 412px wide (Pixel 7), the Playwright twin's 390px: each page still has
+    # rows wider than the screen, which the test asserts.
+    for path in (
+        "/el/gr/inflation-by-group/",
+        "/en/gr/official-figures-consistency/checks/",
+        "/en/gr/inflation-by-group/method/weights-timing/",
+    ):
+        phone.open(path)
+        d.execute_async_script("document.fonts.ready.then(() => arguments[arguments.length - 1]())")
+        offsets = phone.js(_OFF_CENTRE)
+        assert offsets, f"{path}: no row wider than the screen"
+        for off in offsets:
+            assert off <= 1, f"{path}: {off:.1f} pixels off-centre"
+
+
 def test_method_option_strip_lists_every_option(site):
     """SEL-NAV-017: on a method option's page, the bar's third row lists every option and marks the one being read
 

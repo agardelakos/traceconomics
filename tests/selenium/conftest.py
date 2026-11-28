@@ -153,6 +153,10 @@ def _reset(driver, base_url, *, recording=False):
     # The analytics beacon is only in release builds; if one ever sneaks into a test build it must
     # not reach Cloudflare. (Set on every reset: a test may block more, to see a page fail.)
     driver.execute_cdp_cmd("Network.setBlockedURLs", {"urls": BLOCKED})
+    # A test may slow some requests down (the font files, to see the page laid out before they
+    # arrive) or turn the cache off; the next test on this Chrome must get the plain network back.
+    driver.execute_cdp_cmd("Network.emulateNetworkConditionsByRule", {"offline": False, "matchedNetworkConditions": []})
+    driver.execute_cdp_cmd("Network.setCacheDisabled", {"cacheDisabled": False})
     driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": ""}]})
     for kind in ("browser", "performance"):
         driver.get_log(kind)
