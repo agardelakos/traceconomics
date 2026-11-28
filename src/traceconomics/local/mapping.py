@@ -41,6 +41,7 @@ import numpy as np
 import pandas as pd
 
 from traceconomics.checks import require
+from traceconomics.local.fixed_sums import weighted_sums
 from traceconomics.local.puf import Survey
 from traceconomics.mapping_tables import FIELDS, OLD_TO_V1, V1_TO_2018, read
 
@@ -68,7 +69,9 @@ def _apply(frame: pd.DataFrame, table: pd.DataFrame, what: str) -> pd.DataFrame:
     require(not missing, f"{what}: codes with no mapping: {missing[:10]}")
     links = table[table.from_code.isin(keep)]
     matrix = links.pivot_table(index="from_code", columns="to_code", values="share", aggfunc="sum", fill_value=0.0)
-    out = frame[list(matrix.index)].to_numpy(float) @ matrix.to_numpy()
+    # Each target code adds its source codes in sorted order (the pivot's rows), on every machine
+    # the same (`fixed_sums`); a matrix product would add them in an order that depends on the CPU.
+    out = weighted_sums(matrix.to_numpy(float), frame[list(matrix.index)].to_numpy(float).T).T
     return pd.DataFrame(out, columns=list(matrix.columns), index=frame.index)
 
 

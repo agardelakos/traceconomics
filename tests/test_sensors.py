@@ -280,3 +280,34 @@ def test_a_pin_changed_without_its_lock_files_is_found(tmp_path):
         encoding="utf-8",
     )
     assert lock_problems(tmp_path) == ["requirements-dev.txt: no hash for duckdb==" + pin[2]]
+
+
+def test_a_matrix_product_in_a_file_is_found(tmp_path):
+    """PY-SENSOR-011: Each kind of matrix product planted in a file is found, and elementwise arithmetic is not
+
+    Given a file with `a @ b`, `a @= b`, np.dot, a.dot, np.matmul, np.einsum and np.linalg.multi_dot
+    And a file with elementwise products and sums only
+    When both are scanned for matrix products
+    Then each of the seven is reported with its line, and the second file passes
+    """
+    planted = [
+        "a @ b",
+        "a @= b",
+        "np.dot(a, b)",
+        "a.dot(b)",
+        "np.matmul(a, b)",
+        "np.einsum('ij,jk', a, b)",
+        "np.linalg.multi_dot([a, b])",
+    ]
+    (tmp_path / "planted.py").write_text("\n".join(planted) + "\n", encoding="utf-8")
+    (tmp_path / "clean.py").write_text("c = (a * b).sum(axis=0)\nd = a * 2 + b\n", encoding="utf-8")
+    assert sensors.matrix_products(tmp_path, ["planted.py"]) == [
+        "planted.py:1: @",
+        "planted.py:2: @",
+        "planted.py:3: dot()",
+        "planted.py:4: dot()",
+        "planted.py:5: matmul()",
+        "planted.py:6: einsum()",
+        "planted.py:7: multi_dot()",
+    ]
+    assert sensors.matrix_products(tmp_path, ["clean.py"]) == []

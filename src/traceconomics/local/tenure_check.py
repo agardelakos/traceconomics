@@ -21,12 +21,12 @@ import numpy as np
 
 from traceconomics.archive.store import Archive
 from traceconomics.checks import require
+from traceconomics.group_inflation import index
+from traceconomics.group_inflation.weights_used import load_baskets
 from traceconomics.local import mapping
 from traceconomics.local.calibration import TENURES, member
 from traceconomics.local.sensitivity import baskets_from
 from traceconomics.local.weights import Prepared, prepare
-from traceconomics.module1 import index
-from traceconomics.module1.weights_used import load_baskets
 
 RENT = "041"  # actual rentals for housing, COICOP 2018
 SAME_BASKET = 1e-12  # a tenure group's basket after scaling all its members alike: equal up to rounding

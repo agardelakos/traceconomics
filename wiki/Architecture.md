@@ -54,9 +54,13 @@ flowchart LR
    checks: [Price index methods](Price-index-methods).
 5. **Topic code**, one package per topic:
 
-   <!-- gen: modules src/traceconomics module* -->
-   - `module1/`: Module 1: inflation by household group, built from the store and the local weights.
-   - `module5/`: Consistency of official figures: checks whether the official figures add up.
+   <!-- gen: modules src/traceconomics group_inflation -->
+   - `group_inflation/`: Inflation by household group, built from the store and the local weights.
+
+   <!-- /gen -->
+
+   <!-- gen: modules src/traceconomics consistency -->
+   - `consistency/`: Consistency of official figures: checks whether the official figures add up.
 
    <!-- /gen -->
 
@@ -97,13 +101,16 @@ fact rather than published at the time, is flagged as such.
 
 ## Reproducibility
 
-The same archive gives byte-identical outputs and site files on any machine, x86 or Arm. Three
+The same archive gives byte-identical outputs and site files on any machine, x86 or Arm. Four
 rules keep it so:
 
 - every query whose rows feed an output or a sum has an `ORDER BY` (row order changes the last
   digits of a floating-point sum);
+- sums of products go through `local/fixed_sums.py`, which adds the terms one by one in a stated
+  order, never through a matrix product: the BLAS library behind one picks its order of additions
+  for the processor and the thread count (survey households are added in household-id order);
 - text is written with `\n` line endings;
-- Parquet is written through `module1.output.parquet_connection()`, which uses one thread: DuckDB's
+- Parquet is written through `group_inflation.output.parquet_connection()`, which uses one thread: DuckDB's
   row groups otherwise follow its per-thread chunks, so machines with different core counts would
   write different files.
 

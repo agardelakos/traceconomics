@@ -12,10 +12,10 @@ np = pytest.importorskip("numpy")
 
 from traceconomics.archive.store import Archive  # noqa: E402
 from traceconomics.checks import FormatError  # noqa: E402
+from traceconomics.group_inflation import index  # noqa: E402
+from traceconomics.group_inflation.weights_used import Basket  # noqa: E402
 from traceconomics.local import hospital_check as hc, mapping, mapping_check as mc, puf, v2  # noqa: E402
 from traceconomics.local.puf import Survey, classification  # noqa: E402
-from traceconomics.module1 import index  # noqa: E402
-from traceconomics.module1.weights_used import Basket  # noqa: E402
 from traceconomics.sources.elstat import hbs_tables  # noqa: E402
 from traceconomics.sources.elstat.hbs_tables import ALL, Table103  # noqa: E402
 
@@ -566,6 +566,74 @@ def test_the_weights_run_archives_six_tables_once(survey_2023):
     assert first["spending_differs"] == sum(",differs," in line for line in spent.splitlines())
 
 
+def test_the_weights_run_writes_the_same_bytes_whatever_the_row_order(tmp_path, monkeypatch):
+    """PY-OETLOCAL-017: the weights run gives the same numbers, to the last bit, whatever order the survey file lists its households in
+
+    Given a made-up 2023 survey of 50 households with irregular weights and spending, so the order of additions shows in the last bits
+    And the same survey with its households, their spending and their persons in a shuffled order
+    When the tables are built and the weights run is made for 2023 on each, in separate archives
+    Then the six tables' unrounded numbers are exactly equal, and the archived files byte for byte the same
+    And the households' sums in file order and in shuffled order do differ in a last bit, so the test could fail
+
+    The tables add households one by one in household-id order, so the bits never depend on how a file lists them.
+    """
+    from traceconomics.local import weights
+    from traceconomics.local.fixed_sums import weighted_sums
+
+    rng = np.random.default_rng(7)
+    base = survey(2023, n=50)
+    base.households["weight"] = rng.uniform(50, 1500, 50)
+    noise = rng.uniform(0.5, 1.5, base.spending.shape)
+    base = replace(base, spending=base.spending * noise, purchases=base.purchases * noise)
+    order = rng.permutation(50)
+
+    def shuffled(frame):
+        return frame.iloc[order].reset_index(drop=True)
+
+    mixed = replace(
+        base,
+        households=shuffled(base.households),
+        spending=shuffled(base.spending),
+        purchases=shuffled(base.purchases),
+        persons=shuffled(base.persons),
+    )
+    x, w = base.purchases.to_numpy(float), base.households.weight.to_numpy(float)[:, None]
+    assert not np.array_equal(weighted_sums(x, w), weighted_sums(x[order], w[order]))
+
+    written, built = [], []
+    for name, s in (("as-listed", base), ("shuffled", mixed)):
+        archive = Archive(tmp_path / name)
+        when = datetime(2026, 1, 1, tzinfo=UTC)
+        archive.store_bytes(
+            "elstat", puf.dataset(2023), b"survey", url=None, retrieved_at=when, ext=".zip", kind="manual"
+        )
+        archive.store_bytes(
+            "elstat",
+            "doc-1",
+            b"table",
+            url=None,
+            retrieved_at=when,
+            ext=".xls",
+            extra={"original_name": "SFA05_TB_AN_00_2023_103_F_EN.xls"},
+        )
+        store_silc(archive, 2023, 25.0, 25.0, 0.0)
+        monkeypatch.setattr(puf, "read", lambda archive, year, s=s: s)
+        monkeypatch.setattr(hbs_tables, "parse", lambda path, year: table(year))
+        monkeypatch.setattr(v2, "missing_items", lambda: {})
+        built.append(weights.build(archive, 2023, replicates=20)[:6])
+        weights.run(archive, [2023], replicates=20)
+        written.append(
+            {
+                d: (archive.root / archive.latest(src, d)["path"]).read_bytes()
+                for src, d in archive.datasets()
+                if src == "oet-local" and d.startswith("hbs-")
+            }
+        )
+    for ours, theirs in zip(*built, strict=True):
+        pd.testing.assert_frame_equal(ours, theirs, check_exact=True)
+    assert len(written[0]) == 6 and written[0] == written[1]
+
+
 def _table(archive, dataset):
     path = archive.root / archive.latest("oet-local", dataset)["path"]
     return pd.read_csv(path, comment="#", dtype={"group": str, "coicop18": str}), path.read_text(encoding="utf-8")
@@ -620,8 +688,8 @@ def test_the_2010_survey_gets_no_income_groups_and_no_income_limits(tmp_path, mo
     But they hold the groups ranked by spending (C), tenure and all households
     And the limits file is written with no rows, its header saying why, so the store drops any earlier limits
     """
+    from traceconomics.group_inflation.schedule import INCOME_RANKED
     from traceconomics.local import weights
-    from traceconomics.module1.schedule import INCOME_RANKED
     from traceconomics.sources import oet_local
 
     archive = Archive(tmp_path)
@@ -693,10 +761,10 @@ def _bands_inputs(monkeypatch, surveys):
     """Series for quintiles 1 and 5 of grouping B, built by the real series code from the surveys'
     own baskets and made-up prices (food rising faster than the rest), 2017-2019. The tenure target
     is the surveys' own split, so calibration leaves their weights as they are."""
+    from traceconomics.group_inflation import combinations
     from traceconomics.local import calibration
     from traceconomics.local.groups import assign
     from traceconomics.local.shares import shares
-    from traceconomics.module1 import combinations
 
     monkeypatch.setattr(puf, "read", lambda archive, year: surveys[year])
     monkeypatch.setattr(
@@ -828,7 +896,7 @@ def test_the_mapping_tables_are_rebuilt_from_their_sources(tmp_path, monkeypatch
     And the old rent codes are split over their class's v1 subclasses by 2015 spending
     And the report counts the rows written
     """
-    from traceconomics.module1 import output
+    from traceconomics.group_inflation import output
 
     package = mapping.load(mapping.V1_TO_2018)
     archive = Archive(tmp_path / "archive")

@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from traceconomics.module1.schedule import FINAL, FIRST, releases, rule_n
+from traceconomics.group_inflation.schedule import FINAL, FIRST, releases, rule_n
 
 pytestmark = pytest.mark.unit
 
@@ -64,7 +64,7 @@ def test_rule_f_fixed_lag_starts_at_the_first_held_survey_and_never_revises():
     And it ends with 2024, 2025 and 2026 on surveys 2021, 2022 and 2023
     And every entry is final
     """
-    from traceconomics.module1.schedule import rule_f
+    from traceconomics.group_inflation.schedule import rule_f
 
     s = rule_f(range(2009, 2027), set(range(2008, 2025)))
     assert s[0].year == 2011 and s[0].survey == 2008  # 2009-2010 would need 2006-2007
@@ -80,7 +80,7 @@ def test_rule_f_2026_equals_rule_n_first_estimate_with_the_package_dates():
     Then rule N's 2026 is a first estimate
     And both use survey 2023 for 2026
     """
-    from traceconomics.module1.schedule import rule_f
+    from traceconomics.group_inflation.schedule import rule_f
 
     surveys = set(range(2008, 2025))
     n = {e.year: e for e in rule_n(range(2009, 2027), surveys)}
@@ -96,7 +96,7 @@ def test_rule_u_same_year_and_stops_at_the_newest_survey():
     Then it runs from 2009 on survey 2009 to 2024
     And every year uses its own year's survey
     """
-    from traceconomics.module1.schedule import rule_u
+    from traceconomics.group_inflation.schedule import rule_u
 
     s = rule_u(range(2009, 2027), set(range(2008, 2025)))
     assert (s[0].year, s[0].survey, s[-1].year) == (2009, 2009, 2024)
@@ -110,7 +110,7 @@ def test_a_missing_survey_ends_rule_f_rather_than_skipping_a_year():
     When rule F is applied to index years 2011 to 2019
     Then only 2011 and 2012 are scheduled, since 2013 needs the missing 2010
     """
-    from traceconomics.module1.schedule import rule_f
+    from traceconomics.group_inflation.schedule import rule_f
 
     s = rule_f(range(2011, 2020), {2008, 2009, 2011, 2012})
     assert [e.year for e in s] == [2011, 2012]  # 2013 needs 2010
@@ -125,7 +125,7 @@ def test_the_2009_survey_stands_in_for_2010s_income_groups(rule, year):
     Then the index year each rule weighs with survey 2010 (2011, 2013, 2010) uses survey 2009 for the fifths, its basis saying why
     And the tenure groups still use survey 2010 there, and no other year changes
     """
-    from traceconomics.module1.schedule import RULES, held_for_rule, with_stand_ins
+    from traceconomics.group_inflation.schedule import RULES, held_for_rule, with_stand_ins
 
     held = set(range(2008, 2025))
     income = with_stand_ins("B", RULES[rule](range(2009, 2026), held_for_rule("B", held - {2010})))
@@ -146,7 +146,7 @@ def test_elstats_own_rule_uses_the_survey_two_years_before():
     Then 2020 uses the 2018 survey and 2021 the 2019 survey, each final, linked from January
     And the schedule ends at 2022, whose 2020 survey is missing, though 2023's survey is there
     """
-    from traceconomics.module1.schedule import elstat_rule
+    from traceconomics.group_inflation.schedule import elstat_rule
 
     got = elstat_rule(range(2020, 2025), {2018, 2019, 2021})
     assert [(e.year, e.survey, e.status, e.valid_from) for e in got] == [

@@ -8,20 +8,20 @@ each check.
 
 ## What is checked
 
-The code is `src/traceconomics/module5/`, run in every release build as the step `consistency`:
+The code is `src/traceconomics/consistency/`, run in every release build as the step `consistency`:
 
-- **A published rate against its own index** (`module5/cpi.py`): the Greek CPI's rates, checked
+- **A published rate against its own index** (`consistency/cpi.py`): the Greek CPI's rates, checked
   against the index they come from, and against our rebuild.
-- **Official indices rebuilt from their own parts** (`module5/rebuilds.py`): the CPI from ELSTAT's
+- **Official indices rebuilt from their own parts** (`consistency/rebuilds.py`): the CPI from ELSTAT's
   item indices and weights, the HICP from Eurostat's.
-- **The household budget survey against the office's own tables** (`module5/hbs.py`): our household
+- **The household budget survey against the office's own tables** (`consistency/hbs.py`): our household
   types and the spending by item, against ELSTAT's own variables and tables, and against other
   surveys.
-- **"Same question, different sources"** (`module5/questions.py`): renters, rent paid, household
+- **"Same question, different sources"** (`consistency/questions.py`): renters, rent paid, household
   income and unemployment, as each source answers them.
 
-Each check's result (`module5/record.py`) holds every period compared, how often the two sides
-agree, and why they differ. `module5/run.py` runs every check and writes the results the site and
+Each check's result (`consistency/record.py`) holds every period compared, how often the two sides
+agree, and why they differ. `consistency/run.py` runs every check and writes the results the site and
 the downloads read; a check whose inputs aren't in the store yet is left out, and the run says so.
 
 ## A difference is explained, never called an error
@@ -35,7 +35,7 @@ the difference reads "not known yet".
 - **The checks:** <!-- gen: cases PY-M5 -->[PY-M5-001 to PY-M5-019](Tests-pytest#m5)<!-- /gen -->, in `tests/test_module5.py`.
 - **AADE's workbooks**, read for the "same question" entries: <!-- gen: cases PY-AADE -->[PY-AADE-001 to PY-AADE-004](Tests-pytest#aade)<!-- /gen -->, in
   `tests/test_aade.py`.
-- **Around them:** the command `traceconomics module5 run` (`tests/test_cli.py`), the HICP rebuild's
+- **Around them:** the command `traceconomics consistency run` (`tests/test_cli.py`), the HICP rebuild's
   label (`tests/test_v1.py`) and the export of the results to the site (`tests/test_export_site.py`).
 
 ---

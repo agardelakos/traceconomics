@@ -1,6 +1,6 @@
 """The newest year's weights follow rule N: checked in every release build, from the outputs.
 
-Module 1's default timing rule (rule N, `schedule.py`) decides which survey's spending pattern
+The default timing rule (rule N, `schedule.py`) decides which survey's spending pattern
 each index year uses. Its unit tests check the rule; this check, a step of every release build,
 checks that the outputs really used it for the year that changes: the newest. That year's weights
 switch when a new year starts (January's release) and when a new survey year arrives, and no
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import duckdb
 
-from traceconomics.module1.schedule import FINAL, FIRST, releases as puf_releases
+from traceconomics.group_inflation.schedule import FINAL, FIRST, releases as puf_releases
 
 # One series under rule N: its options apart from the timing rule.
 SERIES = ("grouping", '"group"', "spending", "imputed_rent", "price_source", "tutoring")
@@ -44,7 +44,7 @@ def held_surveys(con: duckdb.DuckDBPyConnection) -> set[int]:
 
 
 def check(folder: Path, held: set[int], releases: dict[int, dict] | None = None) -> list[str]:
-    """Problems with the newest year's weights in the module 1 outputs `folder` (gr/m1); none: ok."""
+    """Problems with the newest year's weights in the group-inflation outputs `folder` (gr/m1); none: ok."""
     releases = puf_releases() if releases is None else releases
     con = duckdb.connect()
     keys = ", ".join(SERIES)

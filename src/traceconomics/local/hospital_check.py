@@ -15,11 +15,11 @@ from __future__ import annotations
 import pandas as pd
 
 from traceconomics.archive.store import Archive
+from traceconomics.group_inflation import index
+from traceconomics.group_inflation.weights_used import load_baskets
 from traceconomics.local import v2
 from traceconomics.local.sensitivity import baskets_from
 from traceconomics.local.weights import prepare
-from traceconomics.module1 import index
-from traceconomics.module1.weights_used import load_baskets
 from traceconomics.sources.elstat import hbs_tables
 
 HOSPITAL_OLD = "06311"  # in the 2008-2014 tables

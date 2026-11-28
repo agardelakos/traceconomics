@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from traceconomics.module5.record import Check, Comparison, Explanation, explain
+from traceconomics.consistency.record import Check, Comparison, Explanation, explain
 
 TYPES = "gr-hbs-household-types"
 LIMITS = "gr-income-limits"

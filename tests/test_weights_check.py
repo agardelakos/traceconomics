@@ -6,7 +6,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from traceconomics.module1 import weights_check
+from traceconomics.group_inflation import weights_check
 
 pytestmark = pytest.mark.unit
 

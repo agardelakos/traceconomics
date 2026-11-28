@@ -54,6 +54,7 @@ WEIGHTS_CODE = (
     ("traceconomics.local", "puf.py"),
     ("traceconomics.local", "groups.py"),
     ("traceconomics.local", "shares.py"),
+    ("traceconomics.local", "fixed_sums.py"),
     ("traceconomics.local", "bootstrap.py"),
     ("traceconomics.local", "calibration.py"),
     ("traceconomics.local", "mapping.py"),
@@ -62,9 +63,9 @@ WEIGHTS_CODE = (
     ("traceconomics.local", "csv_table.py"),
     ("traceconomics.local", "survey_tables.py"),
     # Which survey years can rank households by income, and so get income groups.
-    ("traceconomics.module1", "schedule.py"),
+    ("traceconomics.group_inflation", "schedule.py"),
     # The household types the tables are built for (HOUSEHOLD_TYPES).
-    ("traceconomics.module1", "index.py"),
+    ("traceconomics.group_inflation", "index.py"),
     ("traceconomics.sources.elstat", "hbs_tables.py"),
     # Reads the EU-SILC tables the weights are calibrated to.
     ("traceconomics.sources", "oet_local.py"),

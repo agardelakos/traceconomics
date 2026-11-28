@@ -7,7 +7,7 @@ series and writes the files the site reads. Installing it and the commands are i
 ## How data flows
 
 ```
-publishers' files ─► archive ─► store ─► module 1 ─► outputs ─► export ─► site/public/data
+publishers' files ─► archive ─► store ─► group_inflation ─► outputs ─► export ─► site/public/data
  (ELSTAT, Eurostat)  (raw, kept   (every    (indices,    (Parquet,   (small JSON
                       for good)   parsed     rates,       CSV)        and CSV files)
                                   value)     contributions)
@@ -38,7 +38,7 @@ publishers' files ─► archive ─► store ─► module 1 ─► outputs ─
 | `checks.py`                 | `FormatError`: parsers refuse a file that doesn't look as expected                                                                                                                             |
 | `engine/`                   | The arithmetic, with no method choices: the COICOP tree, chain-linking at December, rates                                                                                                      |
 | `validate/`                 | The engine checked against official figures (V1: the HICP from Eurostat's parts; V1-CPI: the Greek CPI from ELSTAT's)                                                                          |
-| `module1/`                  | Inflation by household group: weights timing, prices, indices, rates, contributions, every option combination, and their checks                                                                |
+| `group_inflation/`          | Inflation by household group: weights timing, prices, indices, rates, contributions, every option combination, and their checks                                                                |
 | `local/`                    | Reads the survey microdata: household groups, spending shares, standard errors, error bands, the mapping of old codes to COICOP 2018. Needs the `local` extra (pandas)                         |
 | `export/`                   | The published files: the site's data, the calculator's inputs, category names, the bibliography                                                                                                |
 | `references/`               | The bibliography (`references.bib`) every published number cites                                                                                                                               |
@@ -52,7 +52,7 @@ publishers' files ─► archive ─► store ─► module 1 ─► outputs ─
 
 - **Nothing is guessed.** A file in an unexpected format stops the run with `FormatError`.
 - **Reproducible to the byte.** Queries whose rows feed an output are sorted (`ORDER BY`), text is
-  written with `\n` line endings, Parquet through `module1.output.parquet_connection()`.
+  written with `\n` line endings, Parquet through `group_inflation.output.parquet_connection()`.
 - **Standard library first.** Outside `local/`, no pandas or numpy: CI runs without them.
 - **Microdata stay put.** Any step that publishes or copies archive files calls
   `archive.local_only.check()` first.

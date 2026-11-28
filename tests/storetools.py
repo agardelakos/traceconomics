@@ -1,5 +1,5 @@
 """An in-memory observation store for unit tests: the `observations` table the store's views
-expose, with the columns the module 1 queries read."""
+expose, with the columns the group-inflation queries read."""
 
 from datetime import datetime
 

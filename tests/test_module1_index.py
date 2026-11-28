@@ -3,8 +3,8 @@
 import pytest
 
 from traceconomics.checks import FormatError
-from traceconomics.module1 import index, output
-from traceconomics.module1.weights_used import Basket
+from traceconomics.group_inflation import index, output
+from traceconomics.group_inflation.weights_used import Basket
 
 pytestmark = pytest.mark.unit
 
@@ -119,7 +119,7 @@ def test_the_default_prices_take_the_original_tables_before_2011(monkeypatch):
     Then 2008 and 2009 come from the original tables, 2011 and 2012 from the re-issue
     And 2010, in both, comes from the original tables
     """
-    from traceconomics.module1 import originals
+    from traceconomics.group_inflation import originals
 
     monkeypatch.setattr(index, "cpi_blocks", lambda con, when: {y: f"reissued {y}" for y in (2010, 2011, 2012)})
     monkeypatch.setattr(originals, "blocks", lambda archive: ({y: f"original {y}" for y in (2008, 2009, 2010)}, None))
@@ -165,7 +165,7 @@ def test_the_stored_baskets_are_the_newest_rows_of_the_wanted_setting():
     """
     import duckdb
 
-    from traceconomics.module1.weights_used import load_baskets
+    from traceconomics.group_inflation.weights_used import load_baskets
 
     con = duckdb.connect()
     con.execute(

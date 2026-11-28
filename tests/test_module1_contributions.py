@@ -3,9 +3,9 @@
 import pytest
 
 from traceconomics.engine.rates import annual_rate
-from traceconomics.module1 import index
-from traceconomics.module1.contributions import ribe
-from traceconomics.module1.weights_used import Basket
+from traceconomics.group_inflation import index
+from traceconomics.group_inflation.contributions import ribe
+from traceconomics.group_inflation.weights_used import Basket
 
 pytestmark = pytest.mark.unit
 

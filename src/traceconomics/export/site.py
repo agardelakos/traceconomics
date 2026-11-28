@@ -1,4 +1,4 @@
-"""The website's data files, from module 1's outputs: small, per option setting, ready to fetch.
+"""The website's data files, from the group-inflation outputs: small, per option setting, ready to fetch.
 
     <out>/v1/gr/m1/latest/
         series/<setting>.json        every group's index, rates, error bands and the Q1-Q5 gaps
@@ -44,8 +44,8 @@ import duckdb
 
 from traceconomics.checks import require
 from traceconomics.engine import rates
-from traceconomics.module1 import combinations, prices
-from traceconomics.module1.output import FLAGS, REST, TABLES
+from traceconomics.group_inflation import combinations, prices
+from traceconomics.group_inflation.output import FLAGS, REST, TABLES
 from traceconomics.sources.elstat.parse import TOTAL
 
 FORMAT = "v1"
@@ -489,7 +489,7 @@ def used_codes(con) -> set[str]:
 def export(
     store_con, archive, outputs: Path, out: Path, *, with_downloads: bool = True, log=print, blocks=None, baskets=None
 ) -> list[Path]:
-    """Write the site's data from module 1's outputs folder (`traceconomics module1 run`) and the store.
+    """Write the site's data from the group-inflation outputs (`traceconomics group-inflation run`) and the store.
     `blocks` and `baskets`: the calculator's inputs, as `combinations.iterate` takes them (default:
     loaded from the store and archive)."""
     import gzip
@@ -573,7 +573,7 @@ def export(
 
 
 def export_m5(outputs: Path, out: Path, log=print) -> list[Path]:
-    """Copy the consistency checks (`traceconomics module5 run`) to the site's data, as written.
+    """Copy the consistency checks (`traceconomics consistency run`) to the site's data, as written.
 
     `checks.json` for the pages, each check's and question's CSV under `downloads/`. Left out,
     with a line in the log, when the outputs folder has no `m5` (the topic has no pages then).
@@ -588,7 +588,7 @@ def export_m5(outputs: Path, out: Path, log=print) -> list[Path]:
         doc = json.loads((folder / "checks.json").read_text(encoding="utf-8"))
         require(
             doc.get("format") == "m5-v1" and doc.get("country") == country,
-            f"{folder / 'checks.json'}: not module5's results for {country}",
+            f"{folder / 'checks.json'}: not the consistency checks' results for {country}",
         )
         shutil.copyfile(folder / "checks.json", root / "checks.json")
         written.append(root / "checks.json")
@@ -600,5 +600,5 @@ def export_m5(outputs: Path, out: Path, log=print) -> list[Path]:
         written.append(checksums(root))
         log(f"{country}/m5: {len(doc['checks'])} checks, {len(doc.get('questions', []))} questions")
     if not written:
-        log("no module5 results in the outputs folder: the consistency topic's files are left out")
+        log("no consistency results in the outputs folder: the consistency topic's files are left out")
     return written

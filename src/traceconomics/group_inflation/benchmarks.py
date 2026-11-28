@@ -182,7 +182,7 @@ def kepe_published() -> dict:
 
 def kepe_rule(years, surveys, release_dates=None):
     """KEPE's timing: the same year's survey for 2016-2022, ELSTAT's rule (survey y-2) after."""
-    from traceconomics.module1.schedule import FINAL, Entry
+    from traceconomics.group_inflation.schedule import FINAL, Entry
 
     out = []
     for y in years:
@@ -195,7 +195,7 @@ def kepe_rule(years, surveys, release_dates=None):
 
 def divisions_only(baskets: dict) -> dict:
     """The same baskets cut to the 2-digit divisions (KEPE prices the 12 divisions)."""
-    from traceconomics.module1.weights_used import Basket
+    from traceconomics.group_inflation.weights_used import Basket
 
     return {
         k: Basket(
@@ -211,8 +211,8 @@ def v4_kepe(con) -> dict:
     Those two are people or households, and purchases or all spending. Returns, per variant, our
     P20/R20/R10 annual averages for 2021-2024 and the gaps to KEPE's chart (tier B on one-decimal
     published figures)."""
-    from traceconomics.module1 import index
-    from traceconomics.module1.weights_used import load_baskets
+    from traceconomics.group_inflation import index
+    from traceconomics.group_inflation.weights_used import load_baskets
 
     pub = kepe_published()["chart1"]
     blocks = index.cpi_blocks(con)

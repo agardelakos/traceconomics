@@ -8,14 +8,14 @@ import pytest
 import sitedata
 
 from traceconomics.export import site
-from traceconomics.module1 import combinations
+from traceconomics.group_inflation import combinations
 
 pytestmark = pytest.mark.integration
 
 
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory):
-    """(the site data folder, the work folder with the store and module 1's outputs)."""
+    """(the site data folder, the work folder with the store and the group-inflation outputs)."""
     out, work = tmp_path_factory.mktemp("data"), tmp_path_factory.mktemp("work")
     sitedata.generate(out, work, log=lambda *a: None)
     return out, work
@@ -155,11 +155,11 @@ def test_generate_goes_back_to_the_default_state_even_on_failure(tmp_path, monke
 def test_the_made_up_outputs_pass_the_weights_check(generated):
     """PY-SITEDATA-007: the made-up outputs pass the build's weights check
 
-    Given the made-up module 1 outputs and store (surveys 2008-2024, data to 2026-09)
+    Given the made-up group-inflation outputs and store (surveys 2008-2024, data to 2026-09)
     When the build's weights check runs on them
     Then it finds no problem: 2026 uses survey 2023 as a first estimate (survey 2024's public file came out in 2026), as rule N gives
     """
-    from traceconomics.module1 import weights_check
+    from traceconomics.group_inflation import weights_check
     from traceconomics.store.query import open_views
 
     _, work = generated

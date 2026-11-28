@@ -1,11 +1,11 @@
-# Why two published figures differ, where it is known. Read by `module5`.
+# Why two published figures differ, where it is known. Read by `consistency`.
 #
 # The code finds every difference and labels rounding by itself; everything else is written here
 # by hand, one entry per cause, only once the evidence is saved and cited (a key in
 # references.bib). A difference with no entry reads "not known yet" on the site: an explanation
 # is never guessed. Categories: revision, rebasing, splice, definition.
 #
-#   check     the check's id (module5)
+#   check     the check's id (consistency)
 #   periods   the periods it explains, "YYYY-MM" or "YYYY"
 #   category  one of the categories above
 #   evidence  the references.bib key that shows it

@@ -18,7 +18,7 @@ A figure's data check is a small JSON object:
     {"figure": "2.5 points", "m1": {"setting": "default", "grouping": "B", "group": "Q1-Q5",
      "unit": "RCH_A_GAP", "period": "2022-04"}, "peak": true}
 
-`m1`: a module 1 rate series (`downloads/<setting>/m1_rates.parquet`; "default" is the default
+`m1`: a group-inflation rate series (`downloads/<setting>/m1_rates.parquet`; "default" is the default
 setting's slug); `m5`: a consistency download (`downloads/<name>.csv`) with `source`. Then
 `period` picks one value; `minus` (fields that differ) subtracts another series of the same
 kind; `change_from` turns the value into a percent change from that period; `most` takes the

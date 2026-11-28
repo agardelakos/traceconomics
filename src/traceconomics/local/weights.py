@@ -16,21 +16,21 @@ Per year, six CSV files, each opened by `#` lines with their provenance:
   household's income alone (two households that report the same income share it);
 - `hbs-hhtypes-gr-YYYY`: our household types next to ELSTAT's own (`HB074`): each type's household
   count and weighted share by both, and how many households the two place alike. Kept as a
-  record for comparing our figures with the official ones; the consistency topic (module5)
-  publishes it, module1 doesn't read it. If fewer
+  record for comparing our figures with the official ones; the consistency topic
+  publishes it, the group-inflation topic doesn't read it. If fewer
   than 90% of households agree, the run stops for a look (our bug or theirs), unless the year is
   a known case (`ELSTAT_TYPE_UNUSABLE`).
 - `hbs-rent-gr-YYYY`: rent paid, by tenure (renters, owners, housed free, and all households):
   households counted and weighted, people weighted, and the rent households pay for their main
   home in euros a year (the weighted sum of code 0411, all modes, as the survey records it). For
   the consistency topic, which lines the survey's rent up against the census, EU-SILC and the
-  national accounts; module1 doesn't read it.
+  national accounts; the group-inflation topic doesn't read it.
 - `hbs-spending-gr-YYYY`: our reading of the survey file against ELSTAT's published spending
   table (table 1.03, average monthly purchases by item), the V2 check: per column (all
   households, and each band where the year's bands can be rebuilt) and item, ELSTAT's figure,
   ours, and whether they match to the cent, differ, or are excused (an item the public file lacks
   or cuts, `data/hbs_puf_missing_items.toml`); one row per column gives both household totals.
-  For the consistency topic, which publishes it; module1 doesn't read it.
+  For the consistency topic, which publishes it; the group-inflation topic doesn't read it.
 
 Only aggregates are written, and the files are meant to be published, so a count under 20 is
 written as "<20" (as Eurostat does), never as a number. Cells under 20 keep their share: it is
@@ -53,6 +53,8 @@ import pandas as pd
 from traceconomics import __version__
 from traceconomics.archive.store import Archive
 from traceconomics.checks import require
+from traceconomics.group_inflation.index import HOUSEHOLD_TYPES
+from traceconomics.group_inflation.schedule import UNUSABLE_INCOMES, unusable
 from traceconomics.local import bootstrap, calibration, mapping, puf, v2
 from traceconomics.local.csv_table import to_csv
 from traceconomics.local.groups import ELSTAT_TYPES, RANKED, assign, cut_points, ranking
@@ -68,8 +70,6 @@ from traceconomics.local.survey_tables import (
     mapping_hashes,
     weights_fingerprint,
 )
-from traceconomics.module1.index import HOUSEHOLD_TYPES
-from traceconomics.module1.schedule import UNUSABLE_INCOMES, unusable
 from traceconomics.sources.elstat import hbs_tables
 
 GEO = "GR"
@@ -175,7 +175,7 @@ class Prepared:
 
 def prepare(archive: Archive, year: int) -> Prepared:
     """One survey year read and calibrated to its tenure target, with its groups and its COICOP 2018 mapping."""
-    survey = puf.read(archive, year)
+    survey = puf.in_household_order(puf.read(archive, year))
     as_read = assign(survey)
     target = calibration.target(archive, year)
     calibrated, factors = calibration.calibrated(survey, as_read["tenure"], target)

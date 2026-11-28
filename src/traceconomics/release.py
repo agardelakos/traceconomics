@@ -107,7 +107,7 @@ def steps(cfg: Config, folder: Path, build_id: str, ui: Path | None = None) -> l
         # stale tables is wrong, not just unreviewed, so it stops here (refuse, don't guess).
         Step("inputs", _py("check", "inputs")),
         Step("store", _py("store", "update")),
-        Step("series", _py("module1", "run", "--out", str(outputs), "--combinations", "all")),
+        Step("series", _py("group-inflation", "run", "--out", str(outputs), "--combinations", "all")),
         Step("bands", _py("bands", "run", "--combinations", "all", "--replicates", str(r.replicates))),
         Step("store-bands", _py("store", "update")),
         Step("check-v1", _py("check", "v1")),
@@ -118,7 +118,7 @@ def steps(cfg: Config, folder: Path, build_id: str, ui: Path | None = None) -> l
         Step("check-weights", _py("check", "weights", "--outputs", str(outputs))),
         # Each official figure against its own inputs. Differences never fail it (they are what the
         # topic publishes); only an input it can't read does.
-        Step("consistency", _py("module5", "run", "--out", str(outputs))),
+        Step("consistency", _py("consistency", "run", "--out", str(outputs))),
         Step("export", _py("export", "site", "--out", str(site / "public" / "data"), "--outputs", str(outputs))),
         # Past figures typed into the text, against the data just exported: a revision that
         # changes one stops the build, since nobody may read the text before it goes live.

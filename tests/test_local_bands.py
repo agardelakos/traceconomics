@@ -6,9 +6,9 @@ pytest.importorskip("pandas")
 np = pytest.importorskip("numpy")
 
 from traceconomics.engine.rates import annual_rate  # noqa: E402
+from traceconomics.group_inflation import index  # noqa: E402
+from traceconomics.group_inflation.weights_used import Basket  # noqa: E402
 from traceconomics.local.bands import bands  # noqa: E402
-from traceconomics.module1 import index  # noqa: E402
-from traceconomics.module1.weights_used import Basket  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -128,8 +128,8 @@ def test_each_survey_is_prepared_once_for_every_spending_and_rent_option(monkeyp
 
     import pandas as pd
 
+    from traceconomics.group_inflation import combinations
     from traceconomics.local import bands as b
-    from traceconomics.module1 import combinations
 
     prepared, seen = [], []
 

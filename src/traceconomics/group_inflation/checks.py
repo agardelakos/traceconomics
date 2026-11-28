@@ -1,4 +1,4 @@
-"""Checks of module 1 against the official CPI (V3).
+"""Checks of the group-inflation series against the official CPI (V3).
 
 V3 is a ladder that changes one thing at a time, so each difference has one cause:
 
@@ -17,10 +17,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from traceconomics.engine.rates import annual_average_rate
-from traceconomics.module1 import index
-from traceconomics.module1.prices import cpi_blocks
-from traceconomics.module1.schedule import elstat_rule, rule_n
-from traceconomics.module1.weights_used import load_baskets
+from traceconomics.group_inflation import index
+from traceconomics.group_inflation.prices import cpi_blocks
+from traceconomics.group_inflation.schedule import elstat_rule, rule_n
+from traceconomics.group_inflation.weights_used import load_baskets
 
 REPORT_PP = 0.2
 FIRST_L1 = 2012
@@ -114,9 +114,9 @@ def v6(con, archive, first_year: int = 2016, last_year: int = 2025) -> V6Result:
 
     from traceconomics.checks import require
     from traceconomics.engine import chain
-    from traceconomics.module1.contributions import ribe
-    from traceconomics.module1.schedule import FINAL, Entry
-    from traceconomics.module1.weights_used import Used
+    from traceconomics.group_inflation.contributions import ribe
+    from traceconomics.group_inflation.schedule import FINAL, Entry
+    from traceconomics.group_inflation.weights_used import Used
     from traceconomics.store.query import as_of
 
     prices: dict[str, dict[str, float]] = {}

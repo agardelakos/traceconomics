@@ -1,4 +1,4 @@
-"""The checks on every combination (`traceconomics check combos`), on module 1 outputs written by the
+"""The checks on every combination (`traceconomics check combos`), on group-inflation outputs written by the
 real writer from the made-up prices and baskets of the site's browser tests (tests/sitedata.py).
 
 The outputs hold the default setting and the one-change settings the reports compare it with, each
@@ -12,7 +12,7 @@ import pytest
 import sitedata
 
 from traceconomics.checks import FormatError
-from traceconomics.module1 import availability, combinations, combos_check as cc, output
+from traceconomics.group_inflation import availability, combinations, combos_check as cc, output
 
 pytestmark = pytest.mark.integration
 
@@ -34,7 +34,7 @@ GROUPS = [("all", "all")] + [("B", f"Q{k}") for k in range(1, 6)] + [("tenure", 
 
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
-    """Module 1's outputs folder (gr/m1) for SETTINGS and GROUPS."""
+    """The group-inflation outputs folder (gr/m1) for SETTINGS and GROUPS."""
     folder = tmp_path_factory.mktemp("outputs") / "gr" / "m1"
     writer, summaries = output.Writer(folder), []
     for _, series, used in combinations.iterate(
@@ -76,7 +76,7 @@ def verdicts(results):
 def test_the_identities_hold_on_outputs_written_by_the_real_code(built):
     """PY-COMBO-010: every identity holds on outputs written by the real writer
 
-    Given module 1 outputs for the default and its one-change settings, each with both tutoring options
+    Given group-inflation outputs for the default and its one-change settings, each with both tutoring options
     When the identities are checked against the same outputs as the earlier build
     Then the tutoring options agree before 2026
     And the contributions add up to the annual rates
@@ -97,7 +97,7 @@ def test_the_identities_hold_on_outputs_written_by_the_real_code(built):
 def test_a_tutoring_difference_before_2026_breaks_its_identity(outputs):
     """PY-COMBO-011: a difference between the tutoring options before 2026 breaks their identity
 
-    Given module 1 outputs where one 2020 annual-average rate differs between the tutoring options
+    Given group-inflation outputs where one 2020 annual-average rate differs between the tutoring options
     When the identities are checked
     Then the tutoring identity fails and names the rates file
     And the contributions and availability identities still hold
@@ -121,7 +121,7 @@ def test_a_tutoring_difference_before_2026_breaks_its_identity(outputs):
 def test_contributions_that_dont_add_up_break_their_identity(outputs):
     """PY-COMBO-012: contributions that don't add up to the annual rate break their identity
 
-    Given module 1 outputs where one 2026 contribution of the default's all-households series is 1 pp too high
+    Given group-inflation outputs where one 2026 contribution of the default's all-households series is 1 pp too high
     When the identities are checked
     Then the contributions identity fails, its largest difference about 1 pp
     And the tutoring identity still holds (the change is after 2025)
@@ -142,7 +142,7 @@ def test_contributions_that_dont_add_up_break_their_identity(outputs):
 def test_a_series_missing_from_the_availability_table_breaks_its_identity(outputs):
     """PY-COMBO-013: a written series missing from the availability table breaks its identity
 
-    Given module 1 outputs whose availability table leaves out one series
+    Given group-inflation outputs whose availability table leaves out one series
     When the identities are checked
     Then the availability identity fails and names the series written but not listed
     """
@@ -207,7 +207,7 @@ def _avg(folder, where, unit="RCH_A_AVG"):
 def test_the_price_source_and_timing_reports(built):
     """PY-COMBO-015: the price-source and timing reports read each setting's own annual averages
 
-    Given module 1 outputs with CPI and HICP prices and the three timing rules
+    Given group-inflation outputs with CPI and HICP prices and the three timing rules
     When the price-source and timing reports are made
     Then the price-source report gives, per year, the all-households average under each price source and the B gap under each
     And the timing report gives the B gap under rules N, F and U, with None where a rule has no figure that year
@@ -229,7 +229,7 @@ def test_the_price_source_and_timing_reports(built):
 def test_the_imputed_rent_report(built):
     """PY-COMBO-016: the imputed-rent report gives each group's rent weight and what keeping it changes
 
-    Given module 1 outputs with imputed rent excluded and included
+    Given group-inflation outputs with imputed rent excluded and included
     When the imputed-rent report is made
     Then every group of the B, all-households and tenure groupings is in it
     And each has a positive 2025 imputed-rent weight, except renters, who have none
@@ -259,7 +259,7 @@ def copy_rows(folder, table, condition, changes):
 def test_the_imputed_rent_report_takes_each_groups_weight_from_its_own_grouping(outputs):
     """PY-COMBO-020: the imputed-rent report gives the income fifths grouping B's weight, not another grouping's
 
-    Given module 1 outputs where grouping A also has a fifth named Q1, with three times B's imputed-rent weight
+    Given group-inflation outputs where grouping A also has a fifth named Q1, with three times B's imputed-rent weight
     When the imputed-rent report is made
     And B's Q1 loses its imputed-rent rows
     And the report is made again
@@ -286,7 +286,7 @@ def test_the_imputed_rent_report_takes_each_groups_weight_from_its_own_grouping(
 def test_the_imputed_rent_report_refuses_a_group_name_in_two_of_its_groupings(outputs):
     """PY-COMBO-021: the imputed-rent report refuses when one group name is in two of the groupings it shows
 
-    Given module 1 outputs where the tenure grouping also has a group named Q1
+    Given group-inflation outputs where the tenure grouping also has a group named Q1
     When the imputed-rent report is made
     Then it stops with an error naming Q1
     """
@@ -298,7 +298,7 @@ def test_the_imputed_rent_report_refuses_a_group_name_in_two_of_its_groupings(ou
 def test_the_tutoring_report(built):
     """PY-COMBO-017: the tutoring report gives the newest month's rate and the education weight under both options
 
-    Given module 1 outputs with tutoring priced and excluded
+    Given group-inflation outputs with tutoring priced and excluded
     When the tutoring report is made
     And it is made for 2026-03
     Then it is for the newest month with an annual rate, in 2026

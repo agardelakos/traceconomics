@@ -21,10 +21,10 @@ from __future__ import annotations
 from traceconomics.checks import require
 from traceconomics.engine import chain
 from traceconomics.engine.rates import annual_average_rate
-from traceconomics.module1 import benchmarks, index
-from traceconomics.module1.prices import hicp_blocks
-from traceconomics.module1.schedule import FINAL, Entry, rule_n
-from traceconomics.module1.weights_used import Basket, load_baskets
+from traceconomics.group_inflation import benchmarks, index
+from traceconomics.group_inflation.prices import hicp_blocks
+from traceconomics.group_inflation.schedule import FINAL, Entry, rule_n
+from traceconomics.group_inflation.weights_used import Basket, load_baskets
 from traceconomics.store.query import as_of
 
 YEARS = range(2020, 2024)  # whole years Bruegel covers with final data (2019 needs 2018)

@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import pandas as pd
 
+from traceconomics.group_inflation.schedule import unusable
+from traceconomics.group_inflation.weights_used import Basket
 from traceconomics.local.puf import Survey
 from traceconomics.local.shares import shares
-from traceconomics.module1.schedule import unusable
-from traceconomics.module1.weights_used import Basket
 
 SPENDING = "purchases"
 IMPUTED_RENT_EXCLUDED = 1  # `shares`' option 1: imputed rent dropped and the rest rescaled

@@ -17,7 +17,7 @@ years before used a fixed basket, a different method); the HICP at its finest de
 
 from __future__ import annotations
 
-from traceconomics.module5.record import Check, Comparison, Explanation, explain
+from traceconomics.consistency.record import Check, Comparison, Explanation, explain
 from traceconomics.validate.compare import MAX_RATE_GAP, Comparison as Validation
 
 _EPS = 1e-9

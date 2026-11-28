@@ -31,7 +31,7 @@ which is what makes the official indices rebuildable from their parts.
 - **Each year keeps its own copy of December.** ELSTAT publishes one file a year; the file for year
   y holds December of y-1 as its link month, and the same December also appears in the previous
   year's file, not always with the same digits. So prices are passed per year, and each year links
-  with the December printed in its own file (`module1/prices.py`). Ratios across several years are
+  with the December printed in its own file (`group_inflation/prices.py`). Ratios across several years are
   chained through each year's block, never taken between two blocks' levels.
 - **Rates are computed as offices publish them** (`engine/rates.py`): from the published, rounded
   index, then rounded to one decimal (HICP manual, section 11.4.6). The engine returns them
@@ -51,10 +51,10 @@ such as energy) are not part of the tree.
 - **Parent fallback.** An item without its own index is priced with its nearest ancestor that has
   one, up to its division: the all-items index is never used, and an item with no index anywhere
   is left out and reported. Every fallback is recorded and reported (for example `07312 -> 0731: 36` months in V1-CPI's
-  output), with the share of the weight priced in each month. Module 1 fails a run whose coverage
+  output), with the share of the weight priced in each month. The household-group topic fails a run whose coverage
   falls below 100%, rather than quietly rescaling.
 - **The topic decides, the engine searches.** The caller can map an item to the code whose index
-  prices it (the search then climbs from there), or drop it from a year's basket. Module 1 uses
+  prices it (the search then climbs from there), or drop it from a year's basket. The household-group topic uses
   this for tutoring (priced with secondary education, where its prices are collected) and imputed
   rent (priced with actual rents, the rental-equivalence approach); details in
   [Household group methods](Household-group-methods).
