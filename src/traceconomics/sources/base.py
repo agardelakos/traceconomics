@@ -2,7 +2,10 @@
 
 Polite fetching means: one request at a time, a pause between requests, a
 User-Agent that names the project, retries with growing waits, and respect
-for each host's robots.txt.
+for each host's robots.txt, wherever a redirect leads.
+
+Limits, so a broken or hostile server can't fill the disk or hold the run: a download stops at a
+size limit and a total deadline, and a redirect may not go from https to http.
 """
 
 from __future__ import annotations
@@ -23,6 +26,15 @@ from traceconomics.archive.store import Archive, StoreResult, sha256_text, utc_n
 # Headers worth keeping in a manifest; the rest is noise.
 KEPT_HEADERS = ("content-type", "content-length", "content-disposition", "last-modified", "etag", "date")
 
+# The largest download allowed. Basis (2026-11-29): the largest file ever archived is 63.5 MB
+# (Eurostat's full HICP file), so this leaves room to grow sixteenfold while a runaway response
+# stops long before the disk fills.
+MAX_DOWNLOAD = 1 << 30
+# The longest one download may take, however steadily the bytes arrive (the socket timeout only
+# catches a server that goes silent). An assumption: the largest file seen still arrives at
+# 35 KB/s in this time, slower than any source has been.
+DEADLINE_SECONDS = 1800.0
+
 
 class FetchError(Exception):
     """A download that failed after its retries, or that the host's robots.txt doesn't allow."""
@@ -30,14 +42,22 @@ class FetchError(Exception):
     pass
 
 
+class _Refused(Exception):
+    """A download that must not be retried: over a limit, or redirected where it may not go."""
+
+
 @dataclass(frozen=True)
 class Response:
-    """One completed download: the URL asked for, the status, the headers worth keeping and when it ended."""
+    """One completed download: the URL asked for, the status, the headers worth keeping and when it ended.
+
+    `final_url` is where a redirect led, if anywhere: the address the bytes really came from.
+    """
 
     url: str
     status: int
     headers: dict[str, str]
     retrieved_at: datetime
+    final_url: str | None = None
 
     @property
     def filename(self) -> str | None:
@@ -51,18 +71,50 @@ class Response:
         return os.path.basename(name) if name else None
 
     def manifest(self) -> dict:
-        """The status and headers, as kept in a snapshot's manifest."""
-        return {"status": self.status, "headers": self.headers}
+        """The status and headers, as kept in a snapshot's manifest, and where a redirect led, if it did."""
+        out = {"status": self.status, "headers": self.headers}
+        if self.final_url:
+            out["final_url"] = self.final_url
+        return out
+
+
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to where the client may go: never https to http, and robots.txt asked first."""
+
+    def __init__(self, client: HttpClient):
+        self.client = client
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """The request for the redirect's target (urllib has already made `newurl` absolute), or `_Refused`."""
+        old, new = urlsplit(req.full_url), urlsplit(newurl)
+        if old.scheme == "https" and new.scheme != "https":
+            raise _Refused(f"redirected from https to {new.scheme}: {newurl}")
+        try:
+            self.client._check_robots(newurl)
+        except FetchError as exc:
+            raise _Refused(f"redirected to {newurl}: {exc}") from exc
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class HttpClient:
     """A polite HTTP client: one request at a time, a pause between them, retries, robots.txt respected."""
 
-    def __init__(self, user_agent: str, pause_seconds: float = 2.0, retries: int = 3, timeout: float = 120.0):
+    def __init__(
+        self,
+        user_agent: str,
+        pause_seconds: float = 2.0,
+        retries: int = 3,
+        timeout: float = 120.0,
+        max_bytes: int = MAX_DOWNLOAD,
+        deadline: float = DEADLINE_SECONDS,
+    ):
         self.user_agent = user_agent
         self.pause_seconds = pause_seconds
         self.retries = retries
         self.timeout = timeout
+        self.max_bytes = max_bytes
+        self.deadline = deadline
+        self._opener = urllib.request.build_opener(_Redirects(self))
         self._last_request = 0.0
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
 
@@ -82,6 +134,9 @@ class HttpClient:
                 last_error = exc
                 if exc.code < 500 and exc.code != 429:
                     break  # a client error won't fix itself
+            except _Refused as exc:
+                last_error = exc
+                break  # a limit or a refused redirect won't change on a retry
             except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
                 last_error = exc
         dest.unlink(missing_ok=True)
@@ -103,14 +158,31 @@ class HttpClient:
         if wait > 0:
             time.sleep(wait)
         req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
+        started = time.monotonic()
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r, dest.open("wb") as f:
+            with self._opener.open(req, timeout=self.timeout) as r, dest.open("wb") as f:
+                stated = r.headers.get("Content-Length", "")
+                if stated.isdigit() and int(stated) > self.max_bytes:
+                    raise _Refused(f"{int(stated):,} bytes stated, over the limit of {self.max_bytes:,} bytes")
+                size = 0
                 while chunk := r.read(1 << 20):
+                    size += len(chunk)
+                    if size > self.max_bytes:
+                        raise _Refused(f"more than the limit of {self.max_bytes:,} bytes")
+                    if time.monotonic() - started > self.deadline:
+                        raise _Refused(f"still arriving after {self.deadline:.0f} s")
                     f.write(chunk)
                 f.flush()
                 os.fsync(f.fileno())
                 headers = {k.lower(): v for k, v in r.headers.items() if k.lower() in KEPT_HEADERS}
-                return Response(url=url, status=r.status, headers=headers, retrieved_at=utc_now())
+                final = r.geturl()
+                return Response(
+                    url=url,
+                    status=r.status,
+                    headers=headers,
+                    retrieved_at=utc_now(),
+                    final_url=final if final != url else None,
+                )
         finally:
             self._last_request = time.monotonic()
 
@@ -122,7 +194,8 @@ class HttpClient:
             req = urllib.request.Request(host + "/robots.txt", headers={"User-Agent": self.user_agent})
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
-                    rp.parse(r.read().decode("utf-8", "replace").splitlines())
+                    # A robots.txt is a few KB; one this size is not a robots.txt.
+                    rp.parse(r.read(1 << 20).decode("utf-8", "replace").splitlines())
             except urllib.error.HTTPError as exc:
                 # No robots.txt (4xx) means no restrictions; a server error means we can't tell.
                 if exc.code >= 500:

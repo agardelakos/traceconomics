@@ -313,6 +313,11 @@ title = "security.txt is served as plain text, as in the repository"
 playwright = ["PW-HOST-005"]
 selenium = ["SEL-HOST-005"]
 
+[TC-HOST-006]
+title = "every kind of data file is served with its content type"
+playwright = ["PW-HOST-006"]
+selenium = ["SEL-HOST-006"]
+
 [TC-NAV-001]
 title = "a header quick list opens, ticks the current entry and closes with Escape"
 playwright = ["PW-NAV-001"]

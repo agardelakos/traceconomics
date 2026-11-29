@@ -17,6 +17,8 @@ from traceconomics.sources.base import FetchError, HttpClient, Response, RunCont
 pytestmark = pytest.mark.integration
 
 ALLOW_ALL = (200, {}, b"User-agent: *\nDisallow:\n")
+# A script header that makes the server send no Content-Length.
+NO_LENGTH = "x-no-length"
 
 
 @pytest.fixture
@@ -32,8 +34,11 @@ def server():
             status, headers, body = answers.pop(0) if len(answers) > 1 else answers[0]
             self.send_response(status)
             for k, v in headers.items():
-                self.send_header(k, v)
-            self.send_header("Content-Length", str(len(body)))
+                if k != NO_LENGTH:
+                    self.send_header(k, v)
+            # Without a length, the body ends when the connection closes (HTTP/1.0).
+            if NO_LENGTH not in headers:
+                self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
 
@@ -282,3 +287,87 @@ def test_the_run_context_stores_what_it_fetches_and_logs_what_fails(server, wait
     dry = RunContext(archive=archive, http=HttpClient("t"), today=date(2026, 11, 7), dry_run=True)
     assert dry.fetch_and_store("src", "x", "https://example.invalid/x") == (None, None)
     assert dry.planned == ["src/x: https://example.invalid/x"]
+
+
+@pytest.mark.parametrize("length", ["stated", "unstated"])
+def test_a_download_over_the_size_limit_is_refused(server, waits, tmp_path, length):
+    """PY-HTTP-012: a download over the size limit is refused, not retried, and leaves no file
+
+    Given a client whose size limit is 10 bytes
+    And a file of 11 bytes, served with its length stated, or with no length so it ends when the connection closes
+    When the client downloads it
+    Then it raises a FetchError naming the limit
+    And it asked only once
+    And no file is left at the destination
+    """
+    url, script, log = server
+    script["/big"] = [(200, {NO_LENGTH: "1"} if length == "unstated" else {}, b"x" * 11)]
+    with pytest.raises(FetchError, match="limit of 10 bytes"):
+        HttpClient("t", pause_seconds=0, max_bytes=10).download(url + "/big", tmp_path / "f")
+    assert [p for p, _ in log].count("/big") == 1
+    assert not (tmp_path / "f").exists()
+
+
+def test_a_download_past_its_deadline_is_refused(server, waits, tmp_path):
+    """PY-HTTP-013: a download still arriving after its deadline is refused, not retried
+
+    Given a client whose deadline has passed before the first bytes arrive
+    When the client downloads a file
+    Then it raises a FetchError saying the file was still arriving
+    And it asked only once
+    And no file is left at the destination
+    """
+    url, script, log = server
+    script["/slow"] = [(200, {}, b"payload")]
+    with pytest.raises(FetchError, match="still arriving"):
+        HttpClient("t", pause_seconds=0, deadline=-1).download(url + "/slow", tmp_path / "f")
+    assert [p for p, _ in log].count("/slow") == 1
+    assert not (tmp_path / "f").exists()
+
+
+def test_a_redirect_is_followed_and_recorded_where_robots_txt_allows(server, waits, tmp_path):
+    """PY-HTTP-014: a redirect to another host is followed only where its robots.txt allows, and recorded
+
+    Given a file at 127.0.0.1 that redirects to /moved on the same server named localhost (another host)
+    And a second file that redirects to /private/data there, which robots.txt disallows
+    When the client downloads both
+    Then the first is fetched from /moved, and the response and its manifest record the address it came from
+    And the redirected host's robots.txt was asked before /moved
+    And the second raises a FetchError saying robots.txt disallows it, without asking for /private/data
+    """
+    url, script, log = server
+    other = url.replace("127.0.0.1", "localhost")
+    script["/robots.txt"] = [(200, {}, b"User-agent: *\nDisallow: /private/\n")]
+    script["/old"] = [(302, {"Location": other + "/moved"}, b"")]
+    script["/moved"] = [(200, {}, b"payload")]
+    script["/away"] = [(302, {"Location": other + "/private/data"}, b"")]
+    client = HttpClient("t", pause_seconds=0)
+    resp = client.download(url + "/old", tmp_path / "f")
+    assert (tmp_path / "f").read_bytes() == b"payload"
+    assert resp.url == url + "/old" and resp.final_url == other + "/moved"
+    assert resp.manifest()["final_url"] == other + "/moved"
+    paths = [p for p, _ in log]
+    assert paths == ["/robots.txt", "/old", "/robots.txt", "/moved"]
+    with pytest.raises(FetchError, match="disallowed by robots.txt"):
+        client.download(url + "/away", tmp_path / "g")
+    assert "/private/data" not in [p for p, _ in log]
+    assert not (tmp_path / "g").exists()
+
+
+def test_a_redirect_from_https_to_http_is_refused():
+    """PY-HTTP-015: a redirect from https to http is refused before anything is asked of the new address
+
+    Given a request for an https address
+    When its server redirects it to an http address
+    Then the redirect is refused, naming the downgrade
+    And robots.txt is not asked of the new address
+    """
+    import urllib.request
+
+    client = HttpClient("t", pause_seconds=0)
+    asked = []
+    client._check_robots = asked.append
+    req = urllib.request.Request("https://example.invalid/a")
+    with pytest.raises(base._Refused, match="from https to http"):
+        base._Redirects(client).redirect_request(req, None, 302, "Found", {}, "http://example.invalid/b")
+    assert asked == []

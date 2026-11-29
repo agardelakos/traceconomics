@@ -17,13 +17,13 @@ month, used the flash estimate).
 
 from __future__ import annotations
 
-import gzip
 import io
 import zipfile
 from dataclasses import dataclass, field
 
 import openpyxl
 
+from traceconomics import unpack
 from traceconomics.checks import require
 from traceconomics.engine.rates import annual_rate
 from traceconomics.store.query import as_of
@@ -39,7 +39,7 @@ def hbs_structure(archive, wave: str = "2020", geo: str = "EL") -> dict[str, dic
     """{quintile: {3-digit code: per mille}} from the archived hbs_str_t223."""
     rec = archive.latest("eurostat", "hbs_str_t223")
     require(rec is not None, "no archived hbs_str_t223")
-    lines = gzip.decompress((archive.root / rec["path"]).read_bytes()).decode("utf-8").splitlines()
+    lines = unpack.gunzip((archive.root / rec["path"]).read_bytes(), "hbs_str_t223").decode("utf-8").splitlines()
     head = [h.strip() for h in lines[0].split("\t")[1:]]
     col = head.index(wave)
     out: dict[str, dict[str, float]] = {}
@@ -59,7 +59,7 @@ def bruegel_published(archive, geo: str = "EL") -> dict[str, dict[str, float]]:
     rec = archive.latest("bruegel", "inflation-inequality")
     require(rec is not None, "no archived Bruegel dataset")
     with zipfile.ZipFile(archive.root / rec["path"]) as z:
-        data = z.read("data_figure1.xls")  # an xlsx file under an .xls name
+        data = unpack.zip_member(z, z.getinfo("data_figure1.xls"))  # an xlsx file under an .xls name
     ws = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)[geo]
     out: dict[str, dict[str, float]] = {"QU1": {}, "QU5": {}, "TOTAL": {}, "HICP": {}}
     for row in ws.iter_rows(min_row=2, values_only=True):

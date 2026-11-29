@@ -110,8 +110,7 @@ def v6(con, archive, first_year: int = 2016, last_year: int = 2025) -> V6Result:
     The contributions are those of the 12 ECOICOP v1 divisions to the euro area's annual HICP rate
     (dataset prc_hicp_ctrb), rebuilt from Eurostat's euro-area division indices (prc_hicp_midx) and
     item weights (prc_hicp_inw)."""
-    import gzip
-
+    from traceconomics import unpack
     from traceconomics.checks import require
     from traceconomics.engine import chain
     from traceconomics.group_inflation.contributions import ribe
@@ -148,7 +147,7 @@ def v6(con, archive, first_year: int = 2016, last_year: int = 2025) -> V6Result:
 
     rec = archive.latest("eurostat", "prc_hicp_ctrb")
     require(rec is not None, "no archived prc_hicp_ctrb; import it first")
-    lines = gzip.decompress((archive.root / rec["path"]).read_bytes()).decode("utf-8").splitlines()
+    lines = unpack.gunzip((archive.root / rec["path"]).read_bytes(), "prc_hicp_ctrb").decode("utf-8").splitlines()
     head = [h.strip() for h in lines[0].split("\t")[1:]]
     official: dict[tuple[str, str], float] = {}
     for line in lines[1:]:

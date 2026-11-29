@@ -133,9 +133,10 @@ def test_eslint_ignores_served_and_generated_files():
     Given the site's eslint.config.mjs
     When its ignores are read
     Then they include public/, dist/ and coverage/
+    And they include .wrangler/, where `wrangler dev` writes its bundles for the local host tests
     """
     text = (SITE / "eslint.config.mjs").read_text(encoding="utf-8")
     found = re.search(r"ignores:\s*\[([^\]]*)\]", text)
     assert found, "no ignores list in eslint.config.mjs"
     ignores = set(re.findall(r'"([^"]+)"', found.group(1)))
-    assert {"public/", "dist/", "coverage/"} <= ignores, ignores
+    assert {"public/", "dist/", "coverage/", ".wrangler/"} <= ignores, ignores
