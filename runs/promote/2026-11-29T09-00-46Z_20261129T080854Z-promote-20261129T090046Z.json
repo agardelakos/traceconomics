@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "run_id": "20261129T080854Z-promote-20261129T090046Z",
+ "trigger": "promote",
+ "commit": "0316e8f2cda2cff4e9874e9c543f2044d369a294",
+ "build": "20261129T080854Z",
+ "started": "2026-11-29T09:00:46Z",
+ "environment": {
+  "data": "real",
+  "platform": "linux-aarch64",
+  "runner": "release build"
+ },
+ "suites": {
+  "promote-check": {
+   "passed": 1,
+   "failed": 0,
+   "flaky": 0,
+   "skipped": 0,
+   "duration": 0.0
+  }
+ },
+ "no_case": {},
+ "cases": {},
+ "report": null
+}
