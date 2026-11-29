@@ -175,6 +175,15 @@ def main(argv: list[str] | None = None) -> int:
     wt.add_argument("--years", type=_years, help="e.g. 2008-2024 (default: every archived survey)")
     wt.add_argument("--replicates", type=int, default=1000, help="bootstrap replicates (default 1000)")
 
+    sv = sub.add_parser(
+        "surveys",
+        help="silc run, weights run, check inputs and a release build as one command, one message at the end",
+    )
+    sv.add_argument("action", choices=["run"], help="run: rebuild the survey tables, check them, build if asked")
+    sv.add_argument("--silc", action="store_true", help="silc run first (every archived EU-SILC year)")
+    sv.add_argument("--years", type=_years, help="weights run's years, e.g. 2024 (default: every archived survey)")
+    sv.add_argument("--build", action="store_true", help="then a release build, whose store step loads the tables")
+
     bd = sub.add_parser("bands", help="error bands for the group series (needs the local extra and the microdata)")
     bd.add_argument("action", choices=["run"], help="run: compute the bands and archive them as oet-local")
     bd.add_argument("--replicates", type=int, default=1000, help="bootstrap replicates (default 1000)")
@@ -742,12 +751,20 @@ def _dispatch(args, cfg) -> int:
             if refused:
                 return 1
             from traceconomics.local import weights
+            from traceconomics.surveys import survey_years
 
             archive = Archive(cfg.archive_dir)
-            years = args.years or [y for y in range(2008, 2100) if archive.latest("elstat", f"puf-hbs-{y}")]
+            years = args.years or survey_years(archive)
             for line in weights.run(archive, years, args.replicates):
                 print(json.dumps(line, ensure_ascii=False))
         return 0
+
+    # The survey run reports every ending itself (an alert names the failed step), so a failure
+    # never reaches the crash report below as well.
+    if args.command == "surveys":
+        from traceconomics import surveys
+
+        return surveys.run(cfg, args.config, silc_first=args.silc, years=args.years, build=args.build)
 
     # `bands run` takes no lock: it is a release step, so under the job's lock it would fail whenever
     # a poll held it. Builds already run one at a time (the release builds' lock), and the survey
