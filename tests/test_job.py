@@ -1111,6 +1111,32 @@ def test_a_due_run_waits_for_a_weights_run_then_runs(tmp_path, fake_http, monkey
     assert not path.exists()
 
 
+def test_a_due_run_waits_for_a_surveys_run_then_runs(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-060: a due run that finds a surveys run holding the lock waits for it, then runs
+
+    Given a surveys run holding the job's lock (its silc run, weights run and check inputs), which ends while the due run waits
+    When the scheduled job runs
+    Then it waits for the lock instead of skipping
+    And once the lock is free it runs and stores the new files
+    """
+    from traceconomics import surveys
+
+    c = cfg(tmp_path)
+    path = hold_lock(c.archive_dir, surveys.HOLDER)
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if len(waits) == 2:
+            path.unlink()  # the surveys run reaches its build and lets go of the job's lock
+
+    monkeypatch.setattr(job, "_sleep", sleep)
+    r = job.run(c, now=at(2026, 10, 18, 14))
+    assert waits == [job.LOCK_RETRY.total_seconds()] * 2
+    assert r["result"] == "ok" and r["stored"] > 10
+    assert not path.exists()
+
+
 def test_a_due_run_gives_up_on_a_survey_run_that_never_ends_and_alerts(tmp_path, fake_http, monkeypatch):
     """PY-JOB-046: a due run gives up after waiting the whole wait for a survey run, alerts and stores nothing
 

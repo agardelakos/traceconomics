@@ -36,7 +36,10 @@ turned on.
    terms page) is reported, and the build goes ahead, naming what wasn't refreshed. A build that
    finds another one running is queued, not dropped. The survey tables (`weights run`, `silc run`) are
    never rebuilt beside a run or a build: they refuse to start, and a daily run that finds one going
-   waits for it to finish, and alerts if it doesn't.
+   waits for it to finish, and alerts if it doesn't. `surveys run` rebuilds them on the server as one
+   command (both runs, the check that the tables match their inputs, then a build if asked) and
+   always ends with one message: the build's report, a summary, or an alert naming the step that
+   failed.
 
 ## What a build checks
 

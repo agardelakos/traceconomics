@@ -50,7 +50,8 @@ LOCK_FILE = "state/run.lock"
 STALE_LOCK = timedelta(hours=6)
 # The commands that rebuild the survey tables (weights, groups, limits, SILC tenure) take the job's
 # lock too: they write into the archive, and the daily run and a release build read what they wrote.
-SURVEY_RUNS = ("weights run", "silc run")
+# `surveys run` holds it across its silc run, weights run and check inputs.
+SURVEY_RUNS = ("weights run", "silc run", "surveys run")
 # How long a due run waits for a survey run before it gives up and alerts. `weights run` took about
 # 8 minutes for 2008-2024 and `silc run` 1.5 minutes (2026-11); an hour leaves room for more survey
 # years and stays well under STALE_LOCK. It waits rather than skips: on a release day the poll stops
