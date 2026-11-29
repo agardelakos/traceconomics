@@ -47,6 +47,7 @@ from pathlib import Path
 import pandas as pd
 import py7zr
 
+from traceconomics import unpack
 from traceconomics.archive.store import Archive
 from traceconomics.checks import FormatError, require
 
@@ -134,7 +135,7 @@ def _members(path: Path) -> dict[str, bytes]:
             for info in z.infolist():
                 base = info.filename.replace("\\", "/").rsplit("/", 1)[-1]
                 if HOUSEHOLD_FILE.match(base) or PERSON_FILE.match(base):
-                    wanted[base] = z.read(info)
+                    wanted[base] = unpack.zip_member(z, info)
     elif path.suffix.lower() == ".7z":
         with py7zr.SevenZipFile(path) as z:
             names = [i.filename for i in z.list() if not i.is_directory]
@@ -143,12 +144,8 @@ def _members(path: Path) -> dict[str, bytes]:
                 for n in names
                 if HOUSEHOLD_FILE.match(n.rsplit("/", 1)[-1]) or PERSON_FILE.match(n.rsplit("/", 1)[-1])
             ]
-            factory = py7zr.io.BytesIOFactory(limit=500_000_000)
-            z.extract(targets=keep, factory=factory)
-            for n in keep:
-                buf = factory.products[n]
-                buf.seek(0)
-                wanted[n.rsplit("/", 1)[-1]] = buf.read()
+            for n, data in unpack.sevenzip_members(z, keep).items():
+                wanted[n.rsplit("/", 1)[-1]] = data
     else:
         raise FormatError(f"{path.name}: not a .zip or .7z archive")
     return wanted

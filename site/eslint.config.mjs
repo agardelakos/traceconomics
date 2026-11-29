@@ -7,8 +7,17 @@ import tseslint from "typescript-eslint";
 
 export default [
   {
-    // Generated or served as written; never linted.
-    ignores: ["dist/", "coverage/", "public/", ".astro/", "test-results/", "playwright-report/"],
+    // Generated or served as written; never linted. `.wrangler/` holds what `wrangler dev` bundles
+    // for the local host tests.
+    ignores: [
+      "dist/",
+      "coverage/",
+      "public/",
+      ".astro/",
+      ".wrangler/",
+      "test-results/",
+      "playwright-report/",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -82,6 +82,31 @@ def test_security_txt_is_served_as_plain_text(host_url):
 
 @pytest.mark.host
 @pytest.mark.smoke
+def test_every_kind_of_data_file_has_its_content_type(host_url):
+    """SEL-HOST-006: every kind of data file is served with its content type
+
+    Given m1's published checksum list, served by the host
+    When the checksum list, metadata.json, and the first CSV and Parquet files it lists are fetched
+    Then each is served
+    And the checksum list is plain text, metadata.json is JSON and the CSV file is CSV
+    And the Parquet file has Parquet's registered type, application/vnd.apache.parquet
+    """
+    base = f"{host_url}/data/v1/gr/m1/latest/"
+    with urllib.request.urlopen(base + "SHA256SUMS", timeout=30) as r:
+        files = [line.split()[1] for line in r.read().decode("utf-8").splitlines() if line.strip()]
+    first = {ext: next(f for f in files if f.endswith(ext)) for ext in (".csv", ".parquet")}
+    for path, type_ in [
+        ("SHA256SUMS", r"text/plain"),
+        ("metadata.json", r"application/json"),
+        (first[".csv"], r"text/csv"),
+        (first[".parquet"], r"application/vnd\.apache\.parquet$"),
+    ]:
+        got = _headers(base + path).get("content-type", "")
+        assert re.match(type_, got), f"{path}: content type {got!r}"
+
+
+@pytest.mark.host
+@pytest.mark.smoke
 @pytest.mark.parametrize("path", sitemap_paths())
 def test_no_policy_violation(host_url, site, path):
     """SEL-HOST-003: no page breaks the Content Security Policy

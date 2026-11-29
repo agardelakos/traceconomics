@@ -78,6 +78,46 @@ test(
 );
 
 test(
+  "every kind of data file is served with its content type",
+  {
+    ...smoke,
+    ...gwt({
+      id: "PW-HOST-006",
+      given: ["a deployed copy of the site", "the published checksum list of m1's files"],
+      when: "the checksum list, metadata.json, and the first CSV and Parquet files it lists are requested",
+      then: [
+        "each is served",
+        "the checksum list is plain text",
+        "metadata.json is JSON",
+        "the CSV file is CSV",
+        "the Parquet file has Parquet's registered type, application/vnd.apache.parquet",
+      ],
+    }),
+  },
+  async ({ request }) => {
+    const base = "/data/v1/gr/m1/latest/";
+    const sums = await request.get(`${base}SHA256SUMS`);
+    expect(sums.status()).toBe(200);
+    const files = (await sums.text())
+      .split("\n")
+      .map((line) => line.split(/\s+/)[1])
+      .filter(Boolean);
+    const first = (ext: string) => files.find((f) => f.endsWith(ext));
+    for (const [path, type] of [
+      ["SHA256SUMS", /^text\/plain/],
+      ["metadata.json", /^application\/json/],
+      [first(".csv"), /^text\/csv/],
+      [first(".parquet"), /^application\/vnd\.apache\.parquet$/],
+    ] as const) {
+      expect(path, "the checksum list names a file of this kind").toBeTruthy();
+      const response = await request.get(`${base}${path}`);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"], path).toMatch(type);
+    }
+  },
+);
+
+test(
   "no page breaks the Content Security Policy",
   {
     ...smoke,

@@ -19,3 +19,11 @@
 # files over the web), with no account and no key.
 /data/*
   Access-Control-Allow-Origin: *
+
+# Content types the upload doesn't know from the file name, so it sends none: with nosniff above, a
+# tool reading the response can't tell what it is. Parquet's type is the one registered with IANA.
+/data/*.parquet
+  Content-Type: application/vnd.apache.parquet
+
+/data/*/SHA256SUMS
+  Content-Type: text/plain; charset=utf-8

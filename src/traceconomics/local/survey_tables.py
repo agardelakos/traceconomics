@@ -70,11 +70,14 @@ WEIGHTS_CODE = (
     # Reads the EU-SILC tables the weights are calibrated to.
     ("traceconomics.sources", "oet_local.py"),
     ("traceconomics", "mapping_tables.py"),
+    # Unpacks the microdata archives in memory (a member it refused or cut would change the tables).
+    ("traceconomics", "unpack.py"),
 )
 WEIGHTS_DATA = (V1_TO_2018, OLD_TO_V1, "hbs_puf_missing_items.toml", "hbs_published_cvs.toml", "hbs_puf_releases.toml")
 
 SILC_CODE = (
     ("traceconomics.local", "silc.py"),
+    ("traceconomics", "unpack.py"),
     ("traceconomics.local", "csv_table.py"),
     ("traceconomics.local", "survey_tables.py"),
 )

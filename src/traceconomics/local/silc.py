@@ -39,6 +39,7 @@ import numpy as np
 import pandas as pd
 import py7zr
 
+from traceconomics import unpack
 from traceconomics.archive.store import Archive
 from traceconomics.checks import require
 from traceconomics.local.csv_table import to_csv
@@ -90,12 +91,9 @@ def read(archive: Archive, year: int) -> dict[str, pd.DataFrame]:
     with py7zr.SevenZipFile(path) as z:
         names = [n for n in z.getnames() if WORKBOOK.search(n)]
         require(len(names) == 1, f"{year}: expected one '... Public Use Files.xlsx' or '.xlsb', found {names}")
-        factory = py7zr.io.BytesIOFactory(limit=500_000_000)
-        z.extract(targets=names, factory=factory)
-    buf = factory.products[names[0]]
-    buf.seek(0)
+        data = unpack.sevenzip_members(z, names)[names[0]]
     engine = "pyxlsb" if names[0].lower().endswith(".xlsb") else None
-    book = pd.ExcelFile(io.BytesIO(buf.read()), engine=engine)
+    book = pd.ExcelFile(io.BytesIO(data), engine=engine)
     sheets = {}
     for sheet, cols in NEEDED.items():
         # Written D_FILE from 2020, D-FILE before: the same sheet.
