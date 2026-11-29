@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "c95ddf22863b169d6059c07be9babee55ae8c1d3",
- "generated": "2026-11-29T09:29:30Z",
+ "commit": "363c5b784dcf3c945cf6ee9caa7d472e67ffb53e",
+ "generated": "2026-11-29T10:29:53Z",
  "missing": [],
  "cases": [
   {
@@ -2277,11 +2277,42 @@
    "layer": null
   },
   {
+   "id": "PW-HOST-006",
+   "suite": "playwright",
+   "title": "every kind of data file is served with its content type",
+   "file": "site/tests/ui/host.ui.ts",
+   "line": 80,
+   "node": "site/tests/ui/host.ui.ts › every kind of data file is served with its content type",
+   "given": [
+    "a deployed copy of the site",
+    "the published checksum list of m1's files"
+   ],
+   "when": [
+    "the checksum list, metadata.json, and the first CSV and Parquet files it lists are requested"
+   ],
+   "then": [
+    "each is served",
+    "the checksum list is plain text",
+    "metadata.json is JSON",
+    "the CSV file is CSV",
+    "the Parquet file has Parquet's registered type, application/vnd.apache.parquet"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [
+    "smoke"
+   ],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
    "id": "PW-HOST-003",
    "suite": "playwright",
    "title": "no page breaks the Content Security Policy",
    "file": "site/tests/ui/host.ui.ts",
-   "line": 80,
+   "line": 120,
    "node": "site/tests/ui/host.ui.ts › no page breaks the Content Security Policy",
    "given": [
     "a deployed copy of the site",
@@ -2308,7 +2339,7 @@
    "suite": "playwright",
    "title": "security.txt is served as plain text",
    "file": "site/tests/ui/host.ui.ts",
-   "line": 111,
+   "line": 151,
    "node": "site/tests/ui/host.ui.ts › security.txt is served as plain text",
    "given": [
     "a deployed copy of the site"
@@ -2335,7 +2366,7 @@
    "suite": "playwright",
    "title": "Explore redraws for other options within the policy",
    "file": "site/tests/ui/host.ui.ts",
-   "line": 143,
+   "line": 183,
    "node": "site/tests/ui/host.ui.ts › Explore with its default view draws within the policy",
    "given": [
     "a deployed copy of the site"
@@ -11561,7 +11592,7 @@
    "suite": "pytest",
    "title": "a download is streamed to a file, keeping only the headers worth keeping",
    "file": "tests/test_http_client.py",
-   "line": 58,
+   "line": 63,
    "node": "tests/test_http_client.py::test_a_download_is_streamed_to_a_file_with_the_headers_worth_keeping",
    "given": [
     "a server whose robots.txt allows everything",
@@ -11591,7 +11622,7 @@
    "suite": "pytest",
    "title": "a path robots.txt disallows is never requested",
    "file": "tests/test_http_client.py",
-   "line": 95,
+   "line": 100,
    "node": "tests/test_http_client.py::test_robots_txt_is_respected",
    "given": [
     "a server whose robots.txt disallows /private/ for every agent"
@@ -11616,7 +11647,7 @@
    "suite": "pytest",
    "title": "no robots.txt means no restrictions, but a server error on it stops the fetch",
    "file": "tests/test_http_client.py",
-   "line": 110,
+   "line": 115,
    "node": "tests/test_http_client.py::test_a_missing_robots_txt_allows_everything_but_a_broken_one_stops",
    "given": [
     "a server whose robots.txt answers 404 or 500"
@@ -11644,7 +11675,7 @@
    "suite": "pytest",
    "title": "a host that can't be reached is a FetchError, not a crash",
    "file": "tests/test_http_client.py",
-   "line": 132,
+   "line": 137,
    "node": "tests/test_http_client.py::test_an_unreachable_host_is_a_fetch_error",
    "given": [
     "a local port nothing listens on"
@@ -11668,7 +11699,7 @@
    "suite": "pytest",
    "title": "a server error or a rate limit is retried, waiting longer each time",
    "file": "tests/test_http_client.py",
-   "line": 148,
+   "line": 153,
    "node": "tests/test_http_client.py::test_a_server_error_or_rate_limit_is_retried_with_growing_waits",
    "given": [
     "a file that answers 503 (or 429) twice, then 200",
@@ -11697,7 +11728,7 @@
    "suite": "pytest",
    "title": "a client error is not retried, and no partial file is left",
    "file": "tests/test_http_client.py",
-   "line": 166,
+   "line": 171,
    "node": "tests/test_http_client.py::test_a_client_error_is_not_retried_and_leaves_no_file",
    "given": [
     "a file that answers 404"
@@ -11723,7 +11754,7 @@
    "suite": "pytest",
    "title": "a server error on every try gives up after the last one",
    "file": "tests/test_http_client.py",
-   "line": 183,
+   "line": 188,
    "node": "tests/test_http_client.py::test_a_server_error_on_every_try_gives_up",
    "given": [
     "a file that always answers 500"
@@ -11747,7 +11778,7 @@
    "suite": "pytest",
    "title": "get_bytes returns the body and removes its temporary file",
    "file": "tests/test_http_client.py",
-   "line": 197,
+   "line": 202,
    "node": "tests/test_http_client.py::test_get_bytes_returns_the_body_and_cleans_up",
    "given": [
     "a small file on the server"
@@ -11772,7 +11803,7 @@
    "suite": "pytest",
    "title": "a download's extension comes from its file name, else from its content type",
    "file": "tests/test_http_client.py",
-   "line": 216,
+   "line": 221,
    "node": "tests/test_http_client.py::test_the_extension_comes_from_the_file_name_else_the_content_type",
    "given": [
     "a response with or without a file name and a content type"
@@ -11805,7 +11836,7 @@
    "suite": "pytest",
    "title": "a response without a content disposition has no file name",
    "file": "tests/test_http_client.py",
-   "line": 239,
+   "line": 244,
    "node": "tests/test_http_client.py::test_a_response_without_a_disposition_has_no_file_name",
    "given": [
     "a response with no Content-Disposition, and one whose disposition names no file"
@@ -11830,7 +11861,7 @@
    "suite": "pytest",
    "title": "the run context stores each download once, judged by its content, and logs failures",
    "file": "tests/test_http_client.py",
-   "line": 254,
+   "line": 259,
    "node": "tests/test_http_client.py::test_the_run_context_stores_what_it_fetches_and_logs_what_fails",
    "given": [
     "a page served with a file name, then served again with only an invisible change",
@@ -11846,6 +11877,114 @@
     "the second fetch finds it unchanged",
     "the failed fetch is in the context's failures and the archive's log, and stores nothing",
     "the dry run only lists the fetch it would make"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-012",
+   "suite": "pytest",
+   "title": "a download over the size limit is refused, not retried, and leaves no file",
+   "file": "tests/test_http_client.py",
+   "line": 292,
+   "node": "tests/test_http_client.py::test_a_download_over_the_size_limit_is_refused",
+   "given": [
+    "a client whose size limit is 10 bytes",
+    "a file of 11 bytes, served with its length stated, or with no length so it ends when the connection closes"
+   ],
+   "when": [
+    "the client downloads it"
+   ],
+   "then": [
+    "it raises a FetchError naming the limit",
+    "it asked only once",
+    "no file is left at the destination"
+   ],
+   "notes": "",
+   "examples": [
+    "stated",
+    "unstated"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-013",
+   "suite": "pytest",
+   "title": "a download still arriving after its deadline is refused, not retried",
+   "file": "tests/test_http_client.py",
+   "line": 311,
+   "node": "tests/test_http_client.py::test_a_download_past_its_deadline_is_refused",
+   "given": [
+    "a client whose deadline has passed before the first bytes arrive"
+   ],
+   "when": [
+    "the client downloads a file"
+   ],
+   "then": [
+    "it raises a FetchError saying the file was still arriving",
+    "it asked only once",
+    "no file is left at the destination"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-014",
+   "suite": "pytest",
+   "title": "a redirect to another host is followed only where its robots.txt allows, and recorded",
+   "file": "tests/test_http_client.py",
+   "line": 328,
+   "node": "tests/test_http_client.py::test_a_redirect_is_followed_and_recorded_where_robots_txt_allows",
+   "given": [
+    "a file at 127.0.0.1 that redirects to /moved on the same server named localhost (another host)",
+    "a second file that redirects to /private/data there, which robots.txt disallows"
+   ],
+   "when": [
+    "the client downloads both"
+   ],
+   "then": [
+    "the first is fetched from /moved, and the response and its manifest record the address it came from",
+    "the redirected host's robots.txt was asked before /moved",
+    "the second raises a FetchError saying robots.txt disallows it, without asking for /private/data"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-015",
+   "suite": "pytest",
+   "title": "a redirect from https to http is refused before anything is asked of the new address",
+   "file": "tests/test_http_client.py",
+   "line": 357,
+   "node": "tests/test_http_client.py::test_a_redirect_from_https_to_http_is_refused",
+   "given": [
+    "a request for an https address"
+   ],
+   "when": [
+    "its server redirects it to an http address"
+   ],
+   "then": [
+    "the redirect is refused, naming the downgrade",
+    "robots.txt is not asked of the new address"
    ],
    "notes": "",
    "examples": [],
@@ -13920,7 +14059,8 @@
     "its ignores are read"
    ],
    "then": [
-    "they include public/, dist/ and coverage/"
+    "they include public/, dist/ and coverage/",
+    "they include .wrangler/, where `wrangler dev` writes its bundles for the local host tests"
    ],
    "notes": "",
    "examples": [],
@@ -24261,6 +24401,162 @@
    "layer": "unit"
   },
   {
+   "id": "PY-UNPACK-001",
+   "suite": "pytest",
+   "title": "a zip member over the limit is refused before it is read",
+   "file": "tests/test_unpack.py",
+   "line": 25,
+   "node": "tests/test_unpack.py::test_a_zip_member_over_the_limit_is_refused_before_reading",
+   "given": [
+    "a zip file whose one member unpacks to 1,000 bytes of zeros"
+   ],
+   "when": [
+    "the member is read with a limit of 1,000 bytes, and with a limit of 999"
+   ],
+   "then": [
+    "the first read returns the 1,000 bytes",
+    "the second raises a FormatError naming the member, its size and the limit"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-UNPACK-002",
+   "suite": "pytest",
+   "title": "gunzip unpacks a gzip file of one member, or of several one after another",
+   "file": "tests/test_unpack.py",
+   "line": 40,
+   "node": "tests/test_unpack.py::test_gunzip_unpacks_one_or_several_members_within_the_limit",
+   "given": [
+    "a gzip file of \"abc\", and one made of the members \"abc\" and \"def\" one after the other"
+   ],
+   "when": [
+    "each is unpacked with a limit of 6 bytes"
+   ],
+   "then": [
+    "they give \"abc\" and \"abcdef\", as gzip.decompress does"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-UNPACK-003",
+   "suite": "pytest",
+   "title": "gunzip refuses what passes the limit, a file cut short, and a file that isn't gzip",
+   "file": "tests/test_unpack.py",
+   "line": 53,
+   "node": "tests/test_unpack.py::test_gunzip_refuses_a_bomb_a_truncated_file_and_a_non_gzip_file",
+   "given": [
+    "a limit of 1,000 bytes",
+    "a 1 MB run of zeros compressed to about 1 KB, two members of 600 bytes each, a file cut short, and bytes that aren't gzip"
+   ],
+   "when": [
+    "each is unpacked"
+   ],
+   "then": [
+    "each raises a FormatError naming the file and why: over the limit, ending early, or not gzip",
+    "the bomb stops at the limit instead of unpacking in full"
+   ],
+   "notes": "",
+   "examples": [
+    "one-big-member",
+    "members-adding-up",
+    "cut-short",
+    "not-gzip"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-UNPACK-004",
+   "suite": "pytest",
+   "title": "7z members are returned whole when they are within the limit",
+   "file": "tests/test_unpack.py",
+   "line": 86,
+   "node": "tests/test_unpack.py::test_sevenzip_members_are_read_whole_within_the_limit",
+   "given": [
+    "a 7z archive holding a.csv (100 bytes) and b.csv (50 bytes)"
+   ],
+   "when": [
+    "both are read with a limit of 100 bytes"
+   ],
+   "then": [
+    "each comes back whole, byte for byte"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-UNPACK-005",
+   "suite": "pytest",
+   "title": "a 7z member stated over the limit, or not in the archive, is refused before extracting",
+   "file": "tests/test_unpack.py",
+   "line": 98,
+   "node": "tests/test_unpack.py::test_a_sevenzip_member_over_the_limit_or_missing_is_refused",
+   "given": [
+    "a 7z archive holding a.csv (100 bytes)"
+   ],
+   "when": [
+    "a.csv is read with a limit of 99 bytes",
+    "a name the archive doesn't hold is asked for"
+   ],
+   "then": [
+    "the first raises a FormatError naming a.csv, its size and the limit",
+    "the second raises a FormatError naming the missing member"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-UNPACK-006",
+   "suite": "pytest",
+   "title": "a 7z member that unpacks to more than its header states is refused, not cut to fit",
+   "file": "tests/test_unpack.py",
+   "line": 128,
+   "node": "tests/test_unpack.py::test_a_sevenzip_member_larger_than_stated_is_refused_not_cut_short",
+   "given": [
+    "a 7z archive holding a.csv (100 bytes) whose listing states 90 bytes",
+    "a limit of 95 bytes, above the stated size but below the real one"
+   ],
+   "when": [
+    "a.csv is read"
+   ],
+   "then": [
+    "it raises a FormatError giving the bytes received and the size stated",
+    "no shortened copy of the member is returned"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-VONE-001",
    "suite": "pytest",
    "title": "V1 at the finest detail rebuilds Greece's official HICP",
@@ -27455,11 +27751,40 @@
    "layer": null
   },
   {
+   "id": "SEL-HOST-006",
+   "suite": "selenium",
+   "title": "every kind of data file is served with its content type",
+   "file": "tests/selenium/test_host.py",
+   "line": 83,
+   "node": "tests/selenium/test_host.py::test_every_kind_of_data_file_has_its_content_type",
+   "given": [
+    "m1's published checksum list, served by the host"
+   ],
+   "when": [
+    "the checksum list, metadata.json, and the first CSV and Parquet files it lists are fetched"
+   ],
+   "then": [
+    "each is served",
+    "the checksum list is plain text, metadata.json is JSON and the CSV file is CSV",
+    "the Parquet file has Parquet's registered type, application/vnd.apache.parquet"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [
+    "host",
+    "smoke"
+   ],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
    "id": "SEL-HOST-003",
    "suite": "selenium",
    "title": "no page breaks the Content Security Policy",
    "file": "tests/selenium/test_host.py",
-   "line": 83,
+   "line": 108,
    "node": "tests/selenium/test_host.py::test_no_policy_violation",
    "given": [
     "a page the sitemap lists, served by the host"
@@ -27635,7 +27960,7 @@
    "suite": "selenium",
    "title": "Explore breaks no policy after changes",
    "file": "tests/selenium/test_host.py",
-   "line": 97,
+   "line": 122,
    "node": "tests/selenium/test_host.py::test_no_policy_violation_on_explore_after_changes",
    "given": [
     "Explore, served by the host"
