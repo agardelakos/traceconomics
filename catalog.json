@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "0316e8f2cda2cff4e9874e9c543f2044d369a294",
- "generated": "2026-11-28T22:24:43Z",
+ "commit": "c95ddf22863b169d6059c07be9babee55ae8c1d3",
+ "generated": "2026-11-29T09:29:30Z",
  "missing": [],
  "cases": [
   {
@@ -13497,11 +13497,36 @@
    "layer": "integration"
   },
   {
+   "id": "PY-JOB-060",
+   "suite": "pytest",
+   "title": "a due run that finds a surveys run holding the lock waits for it, then runs",
+   "file": "tests/test_job.py",
+   "line": 1114,
+   "node": "tests/test_job.py::test_a_due_run_waits_for_a_surveys_run_then_runs",
+   "given": [
+    "a surveys run holding the job's lock (its silc run, weights run and check inputs), which ends while the due run waits"
+   ],
+   "when": [
+    "the scheduled job runs"
+   ],
+   "then": [
+    "it waits for the lock instead of skipping",
+    "once the lock is free it runs and stores the new files"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
    "id": "PY-JOB-046",
    "suite": "pytest",
    "title": "a due run gives up after waiting the whole wait for a survey run, alerts and stores nothing",
    "file": "tests/test_job.py",
-   "line": 1114,
+   "line": 1140,
    "node": "tests/test_job.py::test_a_due_run_gives_up_on_a_survey_run_that_never_ends_and_alerts",
    "given": [
     "a silc run holding the job's lock that never ends"
@@ -13527,7 +13552,7 @@
    "suite": "pytest",
    "title": "a due run that finds another archive run holding the lock skips at once, without waiting or alerting",
    "file": "tests/test_job.py",
-   "line": 1138,
+   "line": 1164,
    "node": "tests/test_job.py::test_a_due_run_skips_at_once_beside_another_archive_run",
    "given": [
     "another archive run (a poll's run, say) holding the job's lock"
@@ -13552,7 +13577,7 @@
    "suite": "pytest",
    "title": "with the daily check off, a day with no run due sends no request to a publisher",
    "file": "tests/test_job.py",
-   "line": 1179,
+   "line": 1205,
    "node": "tests/test_job.py::test_without_the_daily_check_a_quiet_day_asks_no_publisher",
    "given": [
     "the daily check off (the default), and an archive filled by a first run"
@@ -13577,7 +13602,7 @@
    "suite": "pytest",
    "title": "a daily check that finds nothing changed reads every release input, sends no email and starts no build",
    "file": "tests/test_job.py",
-   "line": 1195,
+   "line": 1221,
    "node": "tests/test_job.py::test_a_quiet_daily_check_reads_the_release_inputs_and_sends_no_email",
    "given": [
     "the daily check and release builds on, and an archive filled by a first run"
@@ -13604,7 +13629,7 @@
    "suite": "pytest",
    "title": "a file corrected in place between release days is archived the next day, and its build starts",
    "file": "tests/test_job.py",
-   "line": 1221,
+   "line": 1247,
    "node": "tests/test_job.py::test_a_file_corrected_in_place_is_archived_and_built_but_is_no_release",
    "given": [
     "the daily check and release builds on, and an archive filled by a first run"
@@ -13631,7 +13656,7 @@
    "suite": "pytest",
    "title": "the daily check reads the survey's page once a week, the CPI's every day",
    "file": "tests/test_job.py",
-   "line": 1245,
+   "line": 1271,
    "node": "tests/test_job.py::test_the_survey_page_is_checked_once_a_week",
    "given": [
     "the daily check on, and an archive filled by a first run"
@@ -13656,7 +13681,7 @@
    "suite": "pytest",
    "title": "a new document the check archives the day before its release day counts as that release",
    "file": "tests/test_job.py",
-   "line": 1266,
+   "line": 1292,
    "node": "tests/test_job.py::test_a_release_archived_early_by_the_check_counts_on_its_day",
    "given": [
     "ELSTAT's CPI release day on 2026-11-10, the daily check on, and an archive kept up to date to 2026-11-09"
@@ -13682,7 +13707,7 @@
    "suite": "pytest",
    "title": "a file corrected in place the day before a release day doesn't count as that release",
    "file": "tests/test_job.py",
-   "line": 1289,
+   "line": 1315,
    "node": "tests/test_job.py::test_a_correction_in_place_never_makes_a_late_release_look_arrived",
    "given": [
     "ELSTAT's CPI release day on 2026-11-10, the daily check on, and an archive kept up to date to 2026-11-09"
@@ -13707,7 +13732,7 @@
    "suite": "pytest",
    "title": "a release input failing in the daily check sends an alert, starts no build and is tried again the next day",
    "file": "tests/test_job.py",
-   "line": 1306,
+   "line": 1332,
    "node": "tests/test_job.py::test_a_failed_daily_check_alerts_and_tries_the_page_again",
    "given": [
     "the daily check and release builds on, and an archive filled by a first run"
@@ -13733,7 +13758,7 @@
    "suite": "pytest",
    "title": "a build the daily check calls for while another build runs is queued, not lost",
    "file": "tests/test_job.py",
-   "line": 1331,
+   "line": 1357,
    "node": "tests/test_job.py::test_a_daily_check_build_beside_a_running_build_is_queued",
    "given": [
     "the daily check and release builds on, a first run's archive, and a build running (the release builds' lock held)"
@@ -13758,7 +13783,7 @@
    "suite": "pytest",
    "title": "a dry run on a day with no run due lists the daily check's requests and sends none",
    "file": "tests/test_job.py",
-   "line": 1357,
+   "line": 1383,
    "node": "tests/test_job.py::test_a_dry_run_on_a_quiet_day_plans_the_check",
    "given": [
     "the daily check on, and an archive filled by a first run"
@@ -23479,6 +23504,296 @@
    "then": [
     "it reads as the same code for the fingerprint",
     "a change to a value, or a docstring turned into a string the code uses, reads as different code"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-001",
+   "suite": "pytest",
+   "title": "with --silc and --build, the steps run in order and the build's own report is the only message",
+   "file": "tests/test_surveys.py",
+   "line": 94,
+   "node": "tests/test_surveys.py::test_the_whole_chain_runs_in_order_and_the_build_reports",
+   "given": [
+    "every step passing"
+   ],
+   "when": [
+    "surveys run is run with --silc and --build"
+   ],
+   "then": [
+    "silc run, weights run, check inputs and the release build run in that order",
+    "it prints each year's JSON line, as silc run and weights run do",
+    "the build's reason names the survey run and its years",
+    "it exits with code 0 and sends no message of its own (the build sends its report)"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-002",
+   "suite": "pytest",
+   "title": "without --build, a passing run sends one summary and starts no build",
+   "file": "tests/test_surveys.py",
+   "line": 112,
+   "node": "tests/test_surveys.py::test_without_a_build_it_sends_a_summary",
+   "given": [
+    "every step passing"
+   ],
+   "when": [
+    "surveys run is run without --silc or --build"
+   ],
+   "then": [
+    "weights run and check inputs run, and neither silc run nor a build",
+    "one message goes out: the tables rebuilt and checked, with the years and how many got new copies",
+    "it exits with code 0"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-003",
+   "suite": "pytest",
+   "title": "a step that raises stops the chain, sends one alert naming the step, and frees the job's lock",
+   "file": "tests/test_surveys.py",
+   "line": 129,
+   "node": "tests/test_surveys.py::test_a_step_that_raises_stops_the_chain_and_alerts",
+   "given": [
+    "silc run, weights run or check inputs raising an error"
+   ],
+   "when": [
+    "surveys run is run with --silc and --build"
+   ],
+   "then": [
+    "no later step runs, and no build starts",
+    "one alert goes out naming the step, with its error and what the steps before it archived",
+    "it exits with code 1, and the job's lock is gone"
+   ],
+   "notes": "",
+   "examples": [
+    "silc run",
+    "weights run",
+    "check inputs"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-004",
+   "suite": "pytest",
+   "title": "check inputs finding stale tables sends one alert listing them and starts no build",
+   "file": "tests/test_surveys.py",
+   "line": 148,
+   "node": "tests/test_surveys.py::test_stale_tables_stop_the_build_and_alert",
+   "given": [
+    "check inputs finding a stale table after the survey runs"
+   ],
+   "when": [
+    "surveys run is run with --build"
+   ],
+   "then": [
+    "no build starts",
+    "one alert goes out listing the stale table and what to run",
+    "it exits with code 1"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-005",
+   "suite": "pytest",
+   "title": "a build that raises before its own report sends one alert",
+   "file": "tests/test_surveys.py",
+   "line": 166,
+   "node": "tests/test_surveys.py::test_a_build_that_raises_alerts",
+   "given": [
+    "the survey steps passing and the release build raising an error"
+   ],
+   "when": [
+    "surveys run is run with --build"
+   ],
+   "then": [
+    "one alert goes out naming the release build, with its error",
+    "it exits with code 1"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-006",
+   "suite": "pytest",
+   "title": "a build that fails, or is queued behind another, sends its own report: the run adds none",
+   "file": "tests/test_surveys.py",
+   "line": 181,
+   "node": "tests/test_surveys.py::test_a_build_that_reports_itself_gets_no_second_message",
+   "given": [
+    "the survey steps passing and the build ending failed, or queued behind a running build"
+   ],
+   "when": [
+    "surveys run is run with --build"
+   ],
+   "then": [
+    "the run sends no message of its own",
+    "it exits with code 1 for the failed build, 0 for the queued one"
+   ],
+   "notes": "",
+   "examples": [
+    "failed-1",
+    "queued-0"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-007",
+   "suite": "pytest",
+   "title": "the job's lock is held, named \"surveys run\", from silc run to check inputs, and free for the build",
+   "file": "tests/test_surveys.py",
+   "line": 196,
+   "node": "tests/test_surveys.py::test_it_holds_the_jobs_lock_through_the_check_and_frees_it_for_the_build",
+   "given": [
+    "no other run and no build"
+   ],
+   "when": [
+    "surveys run is run with --silc and --build"
+   ],
+   "then": [
+    "silc run, weights run and check inputs each see the job's lock held by \"surveys run\"",
+    "the build sees it free (the build takes the release builds' lock itself)",
+    "the lock is gone afterwards"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-008",
+   "suite": "pytest",
+   "title": "beside another run holding the job's lock, it refuses, alerts and runs nothing",
+   "file": "tests/test_surveys.py",
+   "line": 215,
+   "node": "tests/test_surveys.py::test_it_refuses_beside_another_run_and_alerts",
+   "given": [
+    "the daily run holding the job's lock"
+   ],
+   "when": [
+    "surveys run is run with --build"
+   ],
+   "then": [
+    "no step runs",
+    "one alert goes out naming the holder and saying nothing was archived",
+    "it exits with code 1, and the daily run's lock is left in place"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-009",
+   "suite": "pytest",
+   "title": "while a release build runs, it refuses, alerts, runs nothing and takes no lock",
+   "file": "tests/test_surveys.py",
+   "line": 233,
+   "node": "tests/test_surveys.py::test_it_refuses_while_a_release_build_runs_and_alerts",
+   "given": [
+    "a release build holding the release builds' lock"
+   ],
+   "when": [
+    "surveys run is run"
+   ],
+   "then": [
+    "no step runs, and it took no lock in the archive",
+    "one alert goes out saying a release build is running"
+   ],
+   "notes": "A build's steps read the survey tables, so they must not change under it.",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-010",
+   "suite": "pytest",
+   "title": "--build where the config sets up no release is refused with an alert, before anything runs",
+   "file": "tests/test_surveys.py",
+   "line": 250,
+   "node": "tests/test_surveys.py::test_a_build_asked_for_where_no_release_is_set_up_is_refused",
+   "given": [
+    "a config with no release site folder"
+   ],
+   "when": [
+    "surveys run is run with --build"
+   ],
+   "then": [
+    "no step runs and one alert says no release is set up here",
+    "it exits with code 1"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SURVEYS-011",
+   "suite": "pytest",
+   "title": "`surveys run --silc --years 2023-2024 --build` passes its options to the run and returns its code",
+   "file": "tests/test_surveys.py",
+   "line": 265,
+   "node": "tests/test_surveys.py::test_the_command_line_passes_its_options_through",
+   "given": [
+    "a stand-in for the run that records its options and returns 1"
+   ],
+   "when": [
+    "the command line runs surveys run with --silc, --years 2023-2024 and --build",
+    "again with no options"
+   ],
+   "then": [
+    "the first call has silc first, the years 2023 and 2024 and a build, and the command exits with code 1",
+    "the second has none of them"
    ],
    "notes": "",
    "examples": [],
