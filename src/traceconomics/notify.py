@@ -14,9 +14,10 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from pathlib import Path
+from typing import cast
 
 from traceconomics.archive.store import stamp, utc_now
-from traceconomics.config import Config
+from traceconomics.config import Config, EmailConfig
 
 KEYRING_SERVICE = "traceconomics-smtp"
 PASSWORD_ENV = "TRACECONOMICS_SMTP_PASSWORD"
@@ -50,7 +51,7 @@ def notify(config: Config, subject: str, body: str) -> str:
 
 
 def _send_email(config: Config, subject: str, body: str) -> None:
-    e = config.email
+    e = cast(EmailConfig, config.email)  # called only when the config has an email section
     password = smtp_password(e.username)
     if not password:
         raise RuntimeError(

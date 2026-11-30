@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import cast
 
 from traceconomics.consistency.record import Check, Comparison, Explanation, explain
 
@@ -92,7 +93,9 @@ def household_types(
         unusable = status[str(year)].startswith("unusable")
         for group in sorted(types):
             m = types[group]
-            theirs, ours = m["elstat_share_households"][1] * 100, m["share_households"][1] * 100
+            # Share measures: the code expects a number in both (a missing one fails here, as before).
+            theirs = cast(float, m["elstat_share_households"][1]) * 100
+            ours = cast(float, m["share_households"][1]) * 100
             period = f"{year}/{group}"
             if not unusable and abs(ours - theirs) <= TYPE_SHARE_GAP:
                 check.comparisons.append(Comparison(period, theirs, ours, True))
@@ -137,7 +140,8 @@ def spending(years: dict[int, dict[str, dict[str, dict[str, tuple[str | None, fl
                 if m["result"][0] == "excused":
                     excused[str(year)] += 1
                     continue
-                theirs = m["published"][1]
+                # A row that isn't excused: the code expects the published number (as before).
+                theirs = cast(float, m["published"][1])
                 ours = m.get("ours", (None, None))[1]
                 ours = 0.0 if ours is None else ours
                 period = f"{year}/{key}/{code}"

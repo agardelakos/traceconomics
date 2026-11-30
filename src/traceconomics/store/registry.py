@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 from traceconomics.archive.store import Archive
 from traceconomics.catalog import DatasetSpec
@@ -54,7 +55,8 @@ def label_files(archive: Archive, spec: DatasetSpec) -> list[Path]:
     for source, dataset in archive.datasets():
         if not spec.covers(source, dataset):
             continue
-        rec = archive.latest(source, dataset)
+        # Not None: the dataset comes from the archive's own list.
+        rec = cast(dict, archive.latest(source, dataset))
         name = archive.manifest(rec).get("original_name") or ""
         if spec.label_files.search(name):
             found.append((rec["retrieved_at"], archive.root / rec["path"]))

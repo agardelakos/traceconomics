@@ -161,7 +161,7 @@ def _update_dataset(archive: Archive, store: Store, con, spec: DatasetSpec, full
     elif any(r["parser_version"] != version for r in done):
         reason = f"parser version changed to {version}"
     else:
-        newest = {}
+        newest: dict[str, str] = {}
         for r in done:
             newest[r["archive_dataset"]] = max(newest.get(r["archive_dataset"], ""), r["retrieved_at"])
         seen = {(r["archive_dataset"], r["sha256"]) for r in done}

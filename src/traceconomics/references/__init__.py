@@ -7,6 +7,7 @@ every cited key exists here; reading the keys needs no BibTeX library.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import cache
 from importlib import resources
@@ -47,7 +48,7 @@ def entries() -> dict[str, Entry]:
     return out
 
 
-def missing(cited) -> list[str]:
+def missing(cited: Iterable[str]) -> list[str]:
     """The cited keys that aren't in the bibliography, sorted."""
     known = entries()
     return sorted({k for k in cited if k not in known})

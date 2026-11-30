@@ -43,6 +43,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Any, cast
 
 from traceconomics import catalog, quoted_figures, release_decision as rd, testresults
 from traceconomics.archive.store import Archive, iso, sha256_file, stamp, utc_now
@@ -101,7 +102,8 @@ def _py(*args: str) -> tuple[str, ...]:
 def steps(cfg: Config, folder: Path, build_id: str, ui: Path | None = None) -> list[Step]:
     """`ui`: where the browser tests keep their reports and traces (default `<build>/ui`)."""
     r = cfg.release
-    site, outputs, ui = r.site_dir, folder / "outputs", ui or folder / "ui"
+    # site_dir is set: the config requires it when releases are on, and the callers check it.
+    site, outputs, ui = cast(Path, r.site_dir), folder / "outputs", ui or folder / "ui"
     return [
         # Our survey tables must match the code and the files they were built from: a build on
         # stale tables is wrong, not just unreviewed, so it stops here (refuse, don't guess).
@@ -338,15 +340,16 @@ def _build(
     logs = folder / "logs"
     logs.mkdir(parents=True, exist_ok=False)
     previous = baseline(r.releases_dir)
-    record = {
+    site = cast(Path, r.site_dir)  # not None: build() checked it
+    record: dict[str, Any] = {
         "id": build_id,
         "started": iso(now),
         "reason": reason,
         "steps": [],
         "baseline": previous["id"] if previous else None,
-        "ui_fingerprint": ui_fingerprint(r.site_dir),
+        "ui_fingerprint": ui_fingerprint(site),
         # Kept with the build: a retest or a promote after a later deploy still reports this one.
-        "commit": testresults.source_commit(r.site_dir.parent),
+        "commit": testresults.source_commit(site.parent),
     }
     if released is not None:
         record["released"] = iso(released)
@@ -357,7 +360,7 @@ def _build(
         logs,
         runner,
         record["steps"],
-        after={"site-check": lambda: shutil.copytree(r.site_dir / "dist", folder / "dist")},
+        after={"site-check": lambda: shutil.copytree(site / "dist", folder / "dist")},
         on_browser=_send_results(record),
     )
     if failed:
@@ -460,7 +463,8 @@ def decide_build(cfg: Config, folder: Path, record: dict, *, fetch=None) -> rd.D
     rates = Path("gr") / "m1" / "m1_rates.parquet"
     old_rates, new_rates = prod / "outputs" / rates, folder / "outputs" / rates
     both = old_rates.is_file() and new_rates.is_file()
-    allow = r.site_dir / "src" / "i18n" / "figures-allow.json"
+    # site_dir is set: the config requires it when releases are on.
+    allow = cast(Path, r.site_dir) / "src" / "i18n" / "figures-allow.json"
     quoted = quoted_figures.sources(quoted_figures.load(allow)) if allow.is_file() else {}
     return rd.decide(
         production=on["id"],
@@ -536,6 +540,7 @@ def _send_results(record: dict) -> Callable:
 
 def _step_env(step: Step, env: dict, logs: Path) -> dict | None:
     out = dict(env)
+    value: str | None  # a step's value, or the preview's address, which may not be known yet
     for key, value in step.env:
         if value == PREVIEW:
             value = _preview_url(logs)
@@ -599,7 +604,7 @@ def retest(
     tag = f"retest-{stamp(now)}"
     logs = folder / "logs"
     (logs / tag).mkdir(parents=True)
-    attempt = {"started": iso(now), "steps": []}
+    attempt: dict[str, Any] = {"started": iso(now), "steps": []}
     with RunLock(r.releases_dir):
         # The local test serves the site folder's dist/: put this build's own files there.
         dist = r.site_dir / "dist"
@@ -641,7 +646,7 @@ def _preview_url(logs: Path) -> str | None:
 
 def _write_sums(folder: Path, parts: list[str]) -> None:
     """SHA256SUMS of everything the build produced, in the format `sha256sum -c` reads."""
-    lines = []
+    lines: list[str] = []
     for part in parts:
         lines.extend(
             f"{sha256_file(p)}  {p.relative_to(folder).as_posix()}"
@@ -666,18 +671,25 @@ def changes(old: Path | None, new: Path) -> dict:
     default = rd.DEFAULT_SETTING
     keys = 'grouping, "group", coicop18, ref_period'
     n = f"SELECT {keys}, value_text FROM '{new_rates.as_posix()}' WHERE {default}"
-    last = con.execute(f"SELECT max(ref_period) FROM ({n})").fetchone()[0]
+    # Aggregate queries: each returns exactly one row.
+    last = cast(tuple, con.execute(f"SELECT max(ref_period) FROM ({n})").fetchone())[0]
     if old is None or not (old / "gr" / "m1" / "m1_rates.parquet").is_file():
         return {"first_release": True, "latest_period": last}
     o = f"SELECT {keys}, value_text FROM '{(old / 'gr' / 'm1' / 'm1_rates.parquet').as_posix()}' WHERE {default}"
-    added = con.execute(
-        f"SELECT count(*), list(DISTINCT a.ref_period ORDER BY a.ref_period) "
-        f'FROM ({n}) a ANTI JOIN ({o}) b USING (grouping, "group", coicop18, ref_period)'
-    ).fetchone()
-    revised = con.execute(f"""
+    added = cast(
+        tuple,
+        con.execute(
+            f"SELECT count(*), list(DISTINCT a.ref_period ORDER BY a.ref_period) "
+            f'FROM ({n}) a ANTI JOIN ({o}) b USING (grouping, "group", coicop18, ref_period)'
+        ).fetchone(),
+    )
+    revised = cast(
+        tuple,
+        con.execute(f"""
         SELECT count(*), max(abs(TRY_CAST(a.value_text AS DOUBLE) - TRY_CAST(b.value_text AS DOUBLE)))
         FROM ({n}) a JOIN ({o}) b USING (grouping, "group", coicop18, ref_period)
-        WHERE a.value_text IS DISTINCT FROM b.value_text""").fetchone()
+        WHERE a.value_text IS DISTINCT FROM b.value_text""").fetchone(),
+    )
     return {
         "latest_period": last,
         "new_values": added[0],
@@ -831,7 +843,7 @@ def promote(cfg: Config, build_id: str, to: str, *, runner: Runner = run_step, f
     if code != 0:
         raise SystemExit(f"upload failed; see {log}")
     url = r.production_url if to == PRODUCTION else _url_in(log)
-    done = {"id": build_id, "to": to, "promoted": iso(utc_now()), "url": url}
+    done: dict[str, Any] = {"id": build_id, "to": to, "promoted": iso(utc_now()), "url": url}
     # The build this one replaces on the target: kept on disk (`prune`) so a revert has it.
     before = promoted(r.releases_dir).get(to)
     if before:

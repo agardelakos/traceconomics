@@ -20,6 +20,7 @@ import gzip
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 import duckdb
 
@@ -74,7 +75,7 @@ def parse(con: duckdb.DuckDBPyConnection, path: Path, spec: DatasetSpec, table: 
         tuple(dims) == spec.dimensions,
         f"{path.name}: key dimensions are {raw_dims}, expected {list(spec.dimensions)} for {spec.id}",
     )
-    pattern = PERIOD[spec.freq]
+    pattern = PERIOD[cast(str, spec.freq)]  # every Eurostat dataset in datasets.toml names its frequency
     bad = [p for p in periods if not pattern.match(p)]
     require(not bad, f"{path.name}: unexpected period columns {examples(bad)}")
 
@@ -119,9 +120,11 @@ def parse(con: duckdb.DuckDBPyConnection, path: Path, spec: DatasetSpec, table: 
     con.execute("DROP TABLE _cells")
 
     _check(con, table, spec, path)
-    rows, values, series = con.execute(
-        f"SELECT count(*), count(value), count(DISTINCT ({', '.join(dims)})) FROM {table}"
-    ).fetchone()
+    # An aggregate query always returns one row.
+    rows, values, series = cast(
+        tuple,
+        con.execute(f"SELECT count(*), count(value), count(DISTINCT ({', '.join(dims)})) FROM {table}").fetchone(),
+    )
     require(rows > 0, f"{path.name}: no values at all")
     return Parsed(table=table, rows=rows, values=values, periods=(periods[0], periods[-1]), series=series)
 
@@ -158,7 +161,12 @@ def _check(con: duckdb.DuckDBPyConnection, table: str, spec: DatasetSpec, path: 
     bad = [f for f in flags if not FLAG.match(f)]
     require(not bad, f"{path.name}: unknown observation flags {examples(bad)}")
 
-    empty = [d for d in spec.dimensions if con.execute(f"SELECT count(*) FROM {table} WHERE {d} = ''").fetchone()[0]]
+    # A count always returns one row.
+    empty = [
+        d
+        for d in spec.dimensions
+        if cast(tuple, con.execute(f"SELECT count(*) FROM {table} WHERE {d} = ''").fetchone())[0]
+    ]
     require(not empty, f"{path.name}: empty codes in {empty}")
 
     geos = [g for (g,) in con.execute(f"SELECT DISTINCT geo FROM {table}").fetchall()]

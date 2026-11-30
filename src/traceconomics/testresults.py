@@ -28,6 +28,7 @@ import urllib.request
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 URL_ENV = "TRACECONOMICS_TESTRESULTS_URL"
 STEPS = ("ui-test", "smoke", "promote")
@@ -94,7 +95,7 @@ def send(
     url: str | None = None,
     put: Callable[[str, bytes, float], None] = _put,
     timeout: float = 60.0,
-) -> dict:
+) -> dict[str, Any]:
     """Upload one step run's results.
 
     Returns {"result": "off" | "ok" | "failed", …}; never raises.

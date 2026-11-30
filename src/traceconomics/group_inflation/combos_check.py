@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import duckdb
 
@@ -233,8 +234,11 @@ def rent(folder: Path) -> dict:
 def tutoring(folder: Path, period: str | None = None) -> dict:
     """Per group (grouping B and all households): the annual rate in the newest month under both options."""
     con = _con(folder)
-    period = period or con.execute("SELECT max(ref_period) FROM m1_rates WHERE unit = 'RCH_A'").fetchone()[0]
-    out = {}
+    # An aggregate query always returns one row.
+    period = (
+        period or cast(tuple, con.execute("SELECT max(ref_period) FROM m1_rates WHERE unit = 'RCH_A'").fetchone())[0]
+    )
+    out: dict[str, dict[str, float | None]] = {}
     for t in ("priced", "excluded"):
         for g, v in con.execute(f"""
                 SELECT grouping || '/' || "group", CAST(value AS DOUBLE) FROM m1_rates

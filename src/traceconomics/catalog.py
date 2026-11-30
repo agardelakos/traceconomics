@@ -11,6 +11,7 @@ import tomllib
 from dataclasses import dataclass
 from functools import cache
 from importlib import resources
+from typing import Any
 
 
 class CatalogError(Exception):
@@ -32,8 +33,8 @@ class DatasetSpec:
     classification: str | None = None
     backcast_before: str | None = None
     release: str | None = None
-    file_name: re.Pattern | None = None
-    label_files: re.Pattern | None = None
+    file_name: re.Pattern[str] | None = None
+    label_files: re.Pattern[str] | None = None
     regions: bool = False  # the geo column also holds NUTS regions (the censuses)
 
     def covers(self, source: str, dataset: str) -> bool:
@@ -51,7 +52,7 @@ class DatasetSpec:
         return self.file_name is None or bool(original_name and self.file_name.search(original_name))
 
 
-def _load(name: str) -> dict:
+def _load(name: str) -> dict[str, Any]:
     return tomllib.loads(resources.files("traceconomics.data").joinpath(name).read_text(encoding="utf-8"))
 
 
@@ -102,7 +103,7 @@ class GeoMap:
 
     rename: dict[str, str]
     keep: frozenset[str]
-    aggregate_patterns: tuple[re.Pattern, ...]
+    aggregate_patterns: tuple[re.Pattern[str], ...]
 
     def is_aggregate(self, code: str) -> bool:
         """Whether the code is a group of countries (it matches an aggregate pattern)."""

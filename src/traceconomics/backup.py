@@ -17,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 from traceconomics.archive.local_only import check, is_local_only
 from traceconomics.archive.store import sha256_file
@@ -51,7 +52,7 @@ def plan(root: Path) -> list[tuple[str, str]]:
     return out
 
 
-def sync(root: Path, *, url: str | None = None, timeout: float = 120.0) -> dict:
+def sync(root: Path, *, url: str | None = None, timeout: float = 120.0) -> dict[str, Any]:
     """Send what `plan` lists.
 
     Returns counts; stops at the first failed upload.

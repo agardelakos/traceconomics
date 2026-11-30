@@ -39,6 +39,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from typing import cast
 
 import duckdb
 
@@ -248,6 +249,7 @@ def official_rate(blocks: dict, published: dict[str, float]) -> dict:
     latest = max(p for p in total if p.startswith(f"{year}-"))
     ours = rates.annual_rate(total, latest)
     require(ours is not None, f"no overall CPI index a year before {latest}")
+    ours = cast(float, ours)  # not None: required above
     require(bool(published), "no published rate from ELSTAT's table 05")
     theirs_period = max(published)
     theirs = published[theirs_period] * 100

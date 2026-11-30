@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from typing import Any, cast
 from urllib.parse import parse_qs, urlsplit
 
 from traceconomics.archive.store import Archive, StoreResult, sha256_file, utc_now
@@ -159,7 +160,7 @@ class Candidate:
     source: str
     dataset: str
     kind: str = "seeded"
-    http: dict | None = None
+    http: dict[str, Any] | None = None
     when: datetime | None = None
 
 
@@ -188,7 +189,9 @@ def _cell(s: str) -> str:
 
 def _md_tables(text: str) -> list[list[dict[str, str]]]:
     """Markdown tables as lists of {lower-case header: cell}."""
-    tables, rows, header = [], [], None
+    tables: list[list[dict[str, str]]] = []
+    rows: list[dict[str, str]] = []
+    header = None
     for line in [*text.splitlines(), ""]:
         if line.startswith("|"):
             cells = [_cell(c) for c in line.strip().strip("|").split("|")]
@@ -350,7 +353,7 @@ def seed(archive: Archive, research_root: Path, *, dry_run: bool = False) -> See
             when = datetime.combine(c.day, datetime.min.time(), UTC)
         else:
             extra["note"] = "copied from an earlier research download; URL rebuilt from the document ID"
-            when = c.when
+            when = cast(datetime, c.when)  # a file with recorded headers has its date too
         result = archive.store_file(
             c.source,
             c.dataset,

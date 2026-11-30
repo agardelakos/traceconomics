@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import duckdb
 
@@ -44,7 +45,7 @@ def as_of(
     if by not in ("published_at", "retrieved_at"):
         raise ValueError("by must be published_at or retrieved_at")
     cond = ["dataset = $dataset"]
-    params: dict = {"dataset": dataset}
+    params: dict[str, Any] = {"dataset": dataset}
     if when is not None:
         cond.append(f"{by} <= $when")
         params["when"] = when

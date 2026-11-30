@@ -19,6 +19,7 @@ import sys
 import tempfile
 from datetime import date
 from pathlib import Path
+from typing import Any
 from xml.sax.saxutils import escape
 
 from traceconomics.config import Config, default_config_path
@@ -167,11 +168,11 @@ def container_command(
     *,
     uid: int,
     gid: int,
-    home: Path,
-    repo: Path,
-    venv: Path,
-    node: Path,
-    env_file: Path,
+    home: Path | str,
+    repo: Path | str,
+    venv: Path | str,
+    node: Path | str,
+    env_file: Path | str,
     image: str = IMAGE,
     args: tuple[str, ...] = ("archive",),
 ) -> list[str]:
@@ -213,7 +214,7 @@ def systemd_units(
     """The service and timer files, by file name."""
     from traceconomics.job import RELEASE_TIME  # the job imports every source: loaded only here
 
-    where = {
+    where: dict[str, Any] = {
         "uid": uid,
         "gid": gid,
         "home": home,
@@ -265,7 +266,7 @@ def write_units(
     import os
 
     home = Path.home()
-    where = {
+    where: dict[str, Any] = {
         "uid": os.getuid(),
         "gid": os.getgid(),
         "home": home,

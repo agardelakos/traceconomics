@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 import openpyxl
 import xlrd
@@ -134,12 +135,13 @@ def parse(path: Path) -> Table07:
     title = " ".join(_text(v) for v in rows[0])
     m = YEAR_IN_TITLE.search(title)
     require(m is not None, f"{path.name}: no year in the title: {title[:100]!r}")
-    year = int(m.group(1))
+    year = int(cast(re.Match[str], m).group(1))  # not None: required above
     require("2020=100" in title, f"{path.name}: title doesn't say 2020=100 (base changed?): {title[:100]!r}")
     language = "el" if "έτους" in title else "en"
 
     head_at = next((i for i, r in enumerate(rows[:8]) if _text(r[0]).upper().startswith("COICOP18")), None)
     require(head_at is not None, f"{path.name}: no COICOP18 header row")
+    head_at = cast(int, head_at)  # not None: required above
     header = [_text(v).upper() for v in rows[head_at]]
     require("‰" in header[2], f"{path.name}: third column isn't the weights (‰): {header[2]!r}")
 

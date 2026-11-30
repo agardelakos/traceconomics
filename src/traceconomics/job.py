@@ -34,6 +34,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from traceconomics import analytics, backup, heartbeat
@@ -326,7 +327,7 @@ def run(
     started = utc_now()
 
     if not (due.due or force):
-        record = {"started": iso(started), "result": "not-due", "reason": due.reason}
+        record: dict[str, Any] = {"started": iso(started), "result": "not-due", "reason": due.reason}
         check = None
         if config.daily_check:
             check = RunContext(
@@ -545,7 +546,7 @@ def poll(config: Config, *, now: datetime | None = None) -> dict:
         return {"result": "no release awaited today"}
     archive = Archive(root)
     http = HttpClient(config.user_agent, config.request_pause_seconds)
-    out = {}
+    out: dict[str, list[str] | str] = {}
     with RunLock(root):  # a run in progress fetches the files anyway: the poll skips (Locked)
         state = load_state(root)
         for topic in waiting:

@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 import xlrd
 
@@ -43,7 +44,7 @@ class Original07:
     labels: dict[str, str] = field(default_factory=dict)
 
 
-def _code(value) -> str:
+def _code(value: object) -> str:
     if isinstance(value, float):
         value = str(int(value))
     return str(value).strip()
@@ -59,7 +60,7 @@ def parse(path: Path, year: int) -> Original07:
     m = BASE.search(title)
     require(m is not None, f"{Path(path).name}: no base year in the title")
     require(str(year) in title, f"{Path(path).name}: the title doesn't name {year}")
-    t = Original07(year, m.group(1))
+    t = Original07(year, cast(re.Match[str], m).group(1))  # not None: required above
     for r in range(sheet.nrows):
         values = [sheet.cell_value(r, c) for c in range(3, 16)]
         if not all(isinstance(v, float) for v in values):

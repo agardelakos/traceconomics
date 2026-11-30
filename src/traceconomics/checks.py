@@ -7,19 +7,21 @@ carry on with numbers that may be wrong.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 
 class FormatError(Exception):
     """A source file isn't in the expected format."""
 
 
-def require(ok: bool, message: str) -> None:
+def require(ok: object, message: str) -> None:
     """Raise `FormatError` with the message unless `ok` is true."""
     if not ok:
         raise FormatError(message)
 
 
-def examples(items, n: int = 5) -> str:
+def examples(items: Iterable[object], n: int = 5) -> str:
     """A short, readable list of offending values for an error message."""
-    items = list(items)
-    shown = ", ".join(repr(x) for x in items[:n])
-    return shown + (f" (and {len(items) - n} more)" if len(items) > n else "")
+    values = list(items)
+    shown = ", ".join(repr(x) for x in values[:n])
+    return shown + (f" (and {len(values) - n} more)" if len(values) > n else "")

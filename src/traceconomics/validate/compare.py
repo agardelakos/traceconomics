@@ -35,7 +35,7 @@ class Comparison:
     links: int = 0
     worst_link: tuple[str, float] | None = None  # period, gap
     failures: list[str] = field(default_factory=list)
-    fallbacks: dict = field(default_factory=dict)
+    fallbacks: dict[tuple[str, str | None], int] = field(default_factory=dict)
     min_covered: float = 1.0
     first: str | None = None
     last: str | None = None

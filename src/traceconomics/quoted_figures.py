@@ -35,6 +35,7 @@ import json
 import re
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+from typing import cast
 
 import duckdb
 
@@ -64,14 +65,14 @@ class Data:
 
     def __init__(self, root: Path):
         self.root = root / "v1" / "gr"
-        self._default = None
+        self._default: str | None = None
 
     def default(self) -> str:
         """The default setting's slug, read from the site's `settings.json` once."""
         if self._default is None:
             settings = json.loads((self.root / "m1" / "latest" / "settings.json").read_text(encoding="utf-8"))
             self._default = settings["default"]
-        return self._default
+        return cast(str, self._default)  # set just above when it was None
 
     def series(self, spec: dict) -> dict[str, float]:
         """{period: value} of the series a spec names (its `period` aside)."""
@@ -117,8 +118,8 @@ def value(data: Data, spec: dict) -> tuple[float, str | None]:
     v = series[period]
     if "change_from" in spec:
         v = (v / series[spec["change_from"]] - 1) * 100
-    if spec.get("peak") and period != max(series, key=series.get):
-        top = max(series, key=series.get)
+    if spec.get("peak") and period != max(series, key=series.__getitem__):
+        top = max(series, key=series.__getitem__)
         raise KeyError(f"the series peaks at {top} ({series[top]:.2f}), not at {period}")
     return v, period
 
