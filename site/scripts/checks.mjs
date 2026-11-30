@@ -71,9 +71,28 @@ const site = resolve(
   "..",
 );
 const dist = join(site, "dist");
+/** @type {string[]} */
 const failures = [];
+/** @param {string} msg */
 const fail = (msg) => failures.push(msg);
 
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
+
+/**
+ * Every file under a folder.
+ * @param {string} dir
+ * @returns {string[]}
+ */
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
@@ -81,14 +100,17 @@ function walk(dir) {
 }
 
 // 1. Text.
-const el = JSON.parse(readFileSync(join(site, "src/i18n/el.json"), "utf-8"));
-const en = JSON.parse(readFileSync(join(site, "src/i18n/en.json"), "utf-8"));
+/** @type {Record<string, string>} */
+const el = readJson(join(site, "src/i18n/el.json"));
+/** @type {Record<string, string>} */
+const en = readJson(join(site, "src/i18n/en.json"));
 for (const k of Object.keys(el)) if (!(k in en)) fail(`text key only in Greek: ${k}`);
 for (const k of Object.keys(en)) if (!(k in el)) fail(`text key only in English: ${k}`);
 for (const [k, v] of Object.entries(el)) if (!v.trim()) fail(`empty Greek text: ${k}`);
 for (const [k, v] of Object.entries(en)) if (!v.trim()) fail(`empty English text: ${k}`);
 const content = join(site, "src/content");
 for (const collection of readdirSync(content)) {
+  /** @param {string} lang */
   const names = (lang) =>
     new Set(readdirSync(join(content, collection, lang)).filter((f) => f.endsWith(".md")));
   const a = names("el");
@@ -98,12 +120,18 @@ for (const collection of readdirSync(content)) {
 }
 
 // The root page's redirect script offers the same languages as the site.
-const offered = JSON.parse(readFileSync(join(site, "src/i18n/languages.json"), "utf-8")).offered;
+/** @type {{ offered: string[] }} */
+const languages = readJson(join(site, "src/i18n/languages.json"));
+const offered = languages.offered;
 const langJs = readFileSync(join(site, "public/lang.js"), "utf-8").match(/var SITE = (\[[^\]]*\])/);
 if (!langJs || JSON.stringify(JSON.parse(langJs[1])) !== JSON.stringify(offered))
   fail(`public/lang.js: SITE isn't ${JSON.stringify(offered)}`);
 
 // A glossary term sits in the same category in both languages.
+/**
+ * @param {string} lang
+ * @param {string} f
+ */
 const category = (lang, f) =>
   readFileSync(join(content, "glossary", lang, f), "utf-8").match(/^category:\s*(\S+)/m)?.[1];
 for (const f of readdirSync(join(content, "glossary", "en")).filter((f) => f.endsWith(".md"))) {
@@ -115,14 +143,17 @@ for (const f of readdirSync(join(content, "glossary", "en")).filter((f) => f.end
 const refsFile = join(site, "public/data/v1/references.json");
 if (!existsSync(refsFile)) fail("no public/data/v1/references.json: run the export first");
 else {
-  const refs = JSON.parse(readFileSync(refsFile, "utf-8")).references;
+  /** @type {{ references: Record<string, unknown> }} */
+  const bibliography = readJson(refsFile);
+  const refs = bibliography.references;
   for (const file of walk(content).filter((f) => f.endsWith(".md"))) {
     // Read as YAML, as Astro reads it: a list of sources may span several lines.
     const front = readFileSync(file, "utf-8").match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    const sources = (front && yaml.load(front[1])?.sources) ?? [];
+    const sources =
+      (front && /** @type {{ sources?: unknown } | null} */ (yaml.load(front[1]))?.sources) ?? [];
     if (!Array.isArray(sources)) fail(`${relative(site, file)}: sources is not a list`);
     else
-      for (const key of sources)
+      for (const key of /** @type {string[]} */ (sources))
         if (!refs[key]) fail(`${relative(site, file)}: unknown source ${key}`);
   }
 }
@@ -133,8 +164,10 @@ const SITE = readFileSync(join(site, "astro.config.mjs"), "utf-8").match(
 )?.[1];
 if (!SITE) fail("astro.config.mjs: no site address");
 // A full address on this site, as a path into dist/ (null for another site's).
+/** @param {string} url */
 const own = (url) =>
   SITE && url.startsWith(`${SITE}/`) ? decodeURIComponent(new URL(url).pathname) : null;
+/** @param {string} p */
 const built = (p) => existsSync(p.endsWith("/") ? join(dist, p, "index.html") : join(dist, p));
 
 // 3–7 on the built site.
@@ -144,8 +177,14 @@ else {
   if (files.length > 20000) fail(`${files.length} files in the site, over 20,000`);
   for (const f of files)
     if (statSync(f).size > 20 * 1024 * 1024) fail(`${relative(dist, f)}: over 20 MiB`);
+  /** @param {string} f */
   const gz = (f) => gzipSync(readFileSync(f)).length;
+  /** @param {string} url */
   const local = (url) => url.startsWith("/") && !url.startsWith("//");
+  /**
+   * @param {string} file
+   * @param {Set<string>} seen
+   */
   const jsImports = (file, seen) => {
     if (seen.has(file) || !existsSync(file)) return;
     seen.add(file);
@@ -153,7 +192,9 @@ else {
     for (const m of text.matchAll(/(?:from|import)\s*["'](\.{1,2}\/[^"']+\.js)["']/g))
       jsImports(resolve(dirname(file), m[1]), seen);
   };
+  /** @type {[number, string][]} */
   const sizes = [];
+  /** @type {string[]} */
   const pages = [];
   for (const page of files.filter((f) => f.endsWith(".html"))) {
     const html = readFileSync(page, "utf-8");
@@ -162,6 +203,7 @@ else {
     // Read tags as browsers do (any case, anything after the end tag's name): an inline <SCRIPT> must not slip past.
     // A JSON-LD block is data, never run (the policy's script rule doesn't apply to it), so it may
     // be inline, if it is exactly that: the one type and valid JSON. Its text is checked below too.
+    /** @type {string[]} */
     const ldText = [];
     for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
       if (/\bsrc=/.test(m[1]) || !m[2].trim()) continue;
@@ -245,6 +287,7 @@ else {
     )
       fail(`${name}: a page outside /el/ and /en/`);
     // Budget: HTML, CSS and scripts (with their imports), compressed.
+    /** @type {Set<string>} */
     const seen = new Set();
     let bytes = gz(page);
     for (const m of html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g))
@@ -349,6 +392,7 @@ for (const p of loadPairs(join(site, "src"))) {
     siteFigures(src),
     loadFigures(join(src, "i18n", "figures-allow.json")),
   );
+  /** @param {{ en: string[]; el: string[] }} f */
   const shown = (f) => `English ${JSON.stringify(f.en)}, Greek ${JSON.stringify(f.el)}`;
   for (const f of fresh)
     fail(

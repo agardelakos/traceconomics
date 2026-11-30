@@ -49,6 +49,12 @@ if (!inputDir.length) {
   process.exit(1);
 }
 
+/**
+ * @param {string} name
+ * @param {string} outputDir
+ * @param {string[]} inputDir
+ * @param {string[]} reports
+ */
 const report = (name, outputDir, inputDir, reports) =>
   new CoverageReport({
     name,
@@ -63,8 +69,12 @@ const report = (name, outputDir, inputDir, reports) =>
 // Both from the same V8 → Istanbul conversion, so the HTML report and the lcov count lines alike.
 await report("Site code coverage", "coverage/report", inputDir, ["html", "lcovonly"]);
 
-/** Each file's lines with code and the covered ones, from an lcov file: "SF:<file>", then "DA:<line>,<hits>". */
+/**
+ * Each file's lines with code and the covered ones, from an lcov file: "SF:<file>", then "DA:<line>,<hits>".
+ * @param {string} path
+ */
 function lcov(path) {
+  /** @type {Record<string, { lines: Set<number>; covered: Set<number> }>} */
   const out = {};
   let current = null;
   for (const line of readFileSync(path, "utf-8").split("\n")) {
@@ -85,6 +95,7 @@ const files = Object.fromEntries(
 );
 
 // Each layer's covered lines, converted from that layer's input alone.
+/** @type {[string, ReturnType<typeof lcov>][]} */
 const byLayer = [];
 for (const [layer, dir] of LAYERS) {
   if (!existsSync(dir)) {
@@ -94,7 +105,9 @@ for (const [layer, dir] of LAYERS) {
   await report(`Site code coverage, ${layer}`, `coverage/layers/${layer}`, [dir], ["lcovonly"]);
   byLayer.push([layer, lcov(`coverage/layers/${layer}/lcov.info`)]);
 }
+/** @type {Record<string, Record<string, number>>} */
 const layerFiles = {};
+/** @type {string[]} */
 const problems = [];
 for (const [f, s] of Object.entries(merged)) {
   const counts = Object.fromEntries(LAYERS.map(([layer]) => [layer, 0]));
@@ -106,6 +119,10 @@ for (const [f, s] of Object.entries(merged)) {
   layerFiles[f] = { total: s.lines.size, ...counts };
 }
 
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
 function sources(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = join(dir, e.name);

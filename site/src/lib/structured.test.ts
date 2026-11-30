@@ -180,7 +180,7 @@ describe("the sitemap step of the build", () => {
       hooks["astro:build:done"]({ pages, dir });
       const { offered } = JSON.parse(
         fs.readFileSync(path.resolve("src/i18n/languages.json"), "utf-8"),
-      );
+      ) as { offered: string[] };
       const written = fs.readFileSync(new URL("sitemap.xml", dir), "utf-8");
       expect(written).toBe(
         sitemapXml(

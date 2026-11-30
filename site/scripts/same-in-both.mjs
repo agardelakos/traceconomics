@@ -13,9 +13,12 @@ if (!a || !b) {
 const src = path.resolve(import.meta.dirname, "..", "src");
 // Typed in the text: listed and kinded by site check 11 already.
 const typed = siteFigures(src).flatMap((f) => [...f.en, ...f.el]);
-const allowed = JSON.parse(
+/** @type {unknown} */
+const allowList = JSON.parse(
   fs.readFileSync(path.join(src, "i18n", "same-in-both-allow.json"), "utf-8"),
-).entries;
+);
+const allowed = /** @type {{ entries: { figure: string; reason: string }[] }} */ (allowList)
+  .entries;
 const { found, unmatched } = sameInBoth(a, b, new Set([...typed, ...allowed.map((e) => e.figure)]));
 for (const { page, figures } of found) {
   console.error(`${page}: reads the same with other data: ${figures.join(", ")}`);

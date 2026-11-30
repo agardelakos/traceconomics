@@ -20,9 +20,13 @@ const ARTICLES = new Set(["ο", "η", "το", "οι", "τα", "του", "της"
 const GREEK = /^[Ͱ-Ͽἀ-῿]/;
 
 // Accents and diaeresis off, lower case: «Έτος» starts with ε.
-const bare = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC").toLowerCase();
+const bare = (/** @type {string} */ s) =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC").toLowerCase();
 
-/** Whether a word keeps a ν before it. */
+/**
+ * Whether a word keeps a ν before it.
+ * @param {string} word
+ */
 export function keepsN(word) {
   return KEEPS.test(bare(word).slice(0, 2));
 }
@@ -30,8 +34,10 @@ export function keepsN(word) {
 /**
  * The places in a Greek text that break the rule: [{ at, found, want }], `found` being the
  * particle and the next word as written, `want` the particle as it should be.
+ * @param {string} text
  */
 export function finalN(text) {
+  /** @type {{ at: number, found: string, want: string }[]} */
   const out = [];
   const re = /(?<![\p{L}\p{N}])(?:(\p{L}+)\s+)?(δεν|δε|την|τη|στην|στη|μην|αυτήν)\s+(\p{L}+)/giu;
   for (const m of text.matchAll(re)) {

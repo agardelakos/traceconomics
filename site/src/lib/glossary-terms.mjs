@@ -13,6 +13,34 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 
+/**
+ * A glossary term of one language.
+ * @typedef {{ slug: string, term: string, short: string, forms: string[] }} Term
+ */
+/**
+ * A node of the HTML tree (HAST) the Markdown processor hands over, as far as this file reads it.
+ * @typedef {{
+ *   type: string,
+ *   tagName?: string,
+ *   value?: string,
+ *   properties?: { className?: string[], [name: string]: unknown },
+ *   children?: HastNode[],
+ * }} HastNode
+ */
+/** @typedef {{ re: RegExp, owner: Map<string, Term> }} Matcher */
+/**
+ * @typedef {{ lang: string, terms: Term[], more: string, self?: string | null, doc?: string | null }} PageOptions
+ * @typedef {Matcher & { lang: string, more: string, doc: string | null, used: Set<string>, marked: string[] }} PageState
+ */
+/**
+ * What the processor passes a plugin with each text node: the way up to its parents, and the call
+ * that swaps it for other nodes.
+ * @typedef {{
+ *   parent: (node: HastNode) => HastNode | null | undefined,
+ *   replaceNode: (node: HastNode, nodes: HastNode[]) => void,
+ * }} PluginContext
+ */
+
 const LANGS = ["el", "en"];
 const SKIP = new Set([
   "a",
@@ -30,10 +58,15 @@ const SKIP = new Set([
 ]);
 
 // Case and the Greek final sigma don't matter when comparing forms.
-export const norm = (s) => s.toLowerCase().replace(/ς/g, "σ");
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const norm = (/** @type {string} */ s) => s.toLowerCase().replace(/ς/g, "σ");
+const escape = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** The terms of one language: slug, name, short text and forms, read from the Markdown files. */
+/**
+ * The terms of one language: slug, name, short text and forms, read from the Markdown files.
+ * @param {string} dir
+ * @param {string} lang
+ * @returns {Term[]}
+ */
 export function loadTerms(dir, lang) {
   const terms = [];
   for (const name of fs.readdirSync(path.join(dir, lang)).sort()) {
@@ -41,7 +74,9 @@ export function loadTerms(dir, lang) {
     const text = fs.readFileSync(path.join(dir, lang, name), "utf-8");
     const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (!front) throw new Error(`glossary ${lang}/${name}: no frontmatter`);
-    const data = yaml.load(front[1]);
+    const data = /** @type {{ term: string, short: string, forms?: string[] }} */ (
+      yaml.load(front[1])
+    );
     terms.push({
       slug: name.slice(0, -3),
       term: data.term,
@@ -52,8 +87,13 @@ export function loadTerms(dir, lang) {
   return terms;
 }
 
-/** A matcher for one language: a regular expression over all forms and form -> term. */
+/**
+ * A matcher for one language: a regular expression over all forms and form -> term.
+ * @param {Term[]} terms
+ * @returns {Matcher}
+ */
 export function matcher(terms) {
+  /** @type {Map<string, Term>} */
   const owner = new Map();
   for (const t of terms) {
     for (const f of t.forms) {
@@ -75,6 +115,9 @@ export function matcher(terms) {
 /**
  * Same id scheme as TermPopover (term plus a short code of its label), marked as from Markdown.
  * `doc` names the file when several files share one page (a topic's steps), so their ids differ.
+ * @param {string} slug
+ * @param {string} label
+ * @param {string | null} doc
  */
 function popoverId(slug, label, doc) {
   let h = 0;
@@ -82,15 +125,29 @@ function popoverId(slug, label, doc) {
   return `term-${slug}-${h.toString(36)}-md${doc ? `-${doc}` : ""}`;
 }
 
+/**
+ * @param {Term} t
+ * @param {string} label
+ * @param {string} lang
+ * @param {string} more
+ * @param {string | null} doc
+ * @returns {HastNode}
+ */
 function popover(t, label, lang, more, doc) {
   const id = popoverId(t.slug, label, doc);
+  /**
+   * @param {string} tagName
+   * @param {Record<string, unknown>} properties
+   * @param {HastNode[]} children
+   * @returns {HastNode}
+   */
   const el = (tagName, properties, children) => ({
     type: "element",
     tagName,
     properties,
     children,
   });
-  const text = (value) => ({ type: "text", value });
+  const text = (/** @type {string} */ value) => ({ type: "text", value });
   return el("span", { className: ["term-wrap"] }, [
     el(
       "button",
@@ -118,13 +175,21 @@ function popover(t, label, lang, more, doc) {
 /**
  * The state for one page: which terms it can mark and which it already has. `self` is the slug
  * of the term whose page this is (never marked).
+ * @param {PageOptions} options
+ * @returns {PageState}
  */
 export function pageState({ lang, terms, more, self = null, doc = null }) {
   return { lang, more, doc, ...matcher(terms), used: new Set(self ? [self] : []), marked: [] };
 }
 
-/** One text node's value, split around the first mentions it holds; null when it holds none. */
+/**
+ * One text node's value, split around the first mentions it holds; null when it holds none.
+ * @param {string} value
+ * @param {PageState} state
+ * @returns {HastNode[] | null}
+ */
 export function markText(value, state) {
+  /** @type {HastNode[]} */
   const out = [];
   let last = 0;
   state.re.lastIndex = 0;
@@ -142,14 +207,18 @@ export function markText(value, state) {
   return out;
 }
 
-const skipped = (el) =>
+const skipped = (/** @type {HastNode} */ el) =>
   el.type === "element" &&
   (SKIP.has(el.tagName) || (el.properties?.className ?? []).includes("term-wrap"));
 
-/** Marks a whole HAST tree in document order (the same rules as the plugin). Returns the slugs marked. */
+/**
+ * Marks a whole HAST tree in document order (the same rules as the plugin). Returns the slugs marked.
+ * @param {HastNode} tree
+ * @param {PageOptions} opts
+ */
 export function markTerms(tree, opts) {
   const state = pageState(opts);
-  const walk = (node) => {
+  const walk = (/** @type {HastNode} */ node) => {
     if (!node.children) return;
     node.children = node.children.flatMap((child) => {
       if (child.type === "element") {
@@ -167,22 +236,30 @@ export function markTerms(tree, opts) {
 /**
  * The Sätteri hast plugin, as a factory: called once per document with its file address, so each
  * page starts with no term marked. Files under src/content/<collection>/<lang>/<slug>.md only.
+ * @param {{ contentDir?: string, i18nDir?: string }} [folders]
+ * @returns {(file: { fileURL?: string | URL }) => { name: string, text: (node: HastNode, ctx: PluginContext) => void } | null}
  */
 export function glossaryTerms({
   contentDir = path.resolve("src/content"),
   i18nDir = path.resolve("src/i18n"),
 } = {}) {
   const glossaryDir = path.join(contentDir, "glossary");
+  /** @type {Map<string, { terms: Term[], more: string }>} */
   const cache = new Map();
-  const forLang = (lang) => {
+  // JSON.parse typed for the interface strings' file. A JSDoc cast around the call would do the
+  // same, but ESLint's type-aware rules don't see JSDoc casts.
+  /** @type {(text: string) => Record<string, string>} */
+  const parseStrings = JSON.parse;
+  /** @returns {{ terms: Term[], more: string }} */
+  const forLang = (/** @type {string} */ lang) => {
     if (!cache.has(lang)) {
       // The link text, from the same strings as the GlossaryTerm component.
-      const more = JSON.parse(fs.readFileSync(path.join(i18nDir, `${lang}.json`), "utf-8"))[
+      const more = parseStrings(fs.readFileSync(path.join(i18nDir, `${lang}.json`), "utf-8"))[
         "glossary.more"
       ];
       cache.set(lang, { terms: loadTerms(glossaryDir, lang), more });
     }
-    return cache.get(lang);
+    return /** @type {{ terms: Term[], more: string }} */ (cache.get(lang));
   };
   return ({ fileURL }) => {
     if (!fileURL) return null;

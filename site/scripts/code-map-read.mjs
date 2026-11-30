@@ -2,7 +2,11 @@
 // sorting, a codecov hit count, an lcov file, a source map's mappings. Used by code-map-lines.mjs.
 import { readFileSync } from "node:fs";
 
-/** {file: [line, …]} with files and lines sorted, so the same run gives the same bytes. */
+/**
+ * {file: [line, …]} with files and lines sorted, so the same run gives the same bytes.
+ * @param {Record<string, Iterable<number>>} byFile
+ * @returns {Record<string, number[]>}
+ */
 export function sorted(byFile) {
   return Object.fromEntries(
     Object.keys(byFile)
@@ -11,11 +15,19 @@ export function sorted(byFile) {
   );
 }
 
-/** A codecov hit count that means "ran": a positive number, or branches "n/m" with n above 0. */
+/**
+ * A codecov hit count that means "ran": a positive number, or branches "n/m" with n above 0.
+ * @param {number | string} hits
+ */
 export const ran = (hits) => (typeof hits === "number" ? hits > 0 : !String(hits).startsWith("0/"));
 
-/** Each file's lines with code, or only those that ran, from an lcov file ("SF:<file>", then "DA:<line>,<hits>"). */
+/**
+ * Each file's lines with code, or only those that ran, from an lcov file ("SF:<file>", then "DA:<line>,<hits>").
+ * @param {string} path
+ * @param {{ ranOnly?: boolean }} [options]
+ */
 export function lcovLines(path, { ranOnly = false } = {}) {
+  /** @type {Record<string, number[]>} */
   const out = {};
   let current = null;
   for (const line of readFileSync(path, "utf-8").split("\n")) {
@@ -30,7 +42,11 @@ export function lcovLines(path, { ranOnly = false } = {}) {
 
 const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/** A source map's mappings as [source index, source line from 0], one per segment that names a source. */
+/**
+ * A source map's mappings as [source index, source line from 0], one per segment that names a source.
+ * @param {string} text
+ * @returns {Generator<[number, number]>}
+ */
 export function* mappings(text) {
   let source = 0;
   let line = 0;

@@ -28,6 +28,9 @@ const kindOf = new Map(allowed.map((e) => [e.id, e.kind]));
 const { fresh, changed } = compare(found, allowed);
 const flagged = new Set([...fresh, ...changed].map((f) => f.id));
 
+/** @typedef {ReturnType<typeof quoted>[number]} Figure */
+
+/** @param {string} text */
 const quote = (text) =>
   visible(text)
     .trim()
@@ -35,12 +38,13 @@ const quote = (text) =>
     .map((l) => `> ${l}`)
     .join("\n");
 const lines = ["# Figures typed into the site's text", ""];
+/** @type {[string, (f: Figure) => boolean][]} */
 const groups = [
   ["not listed, or changed (the site check fails on these)", (f) => flagged.has(f.id)],
-  ...Object.entries(KINDS).map(([k, why]) => [
-    `${k}: ${why}`,
-    (f) => !flagged.has(f.id) && kindOf.get(f.id) === k,
-  ]),
+  ...Object.entries(KINDS).map(
+    /** @returns {[string, (f: Figure) => boolean]} */
+    ([k, why]) => [`${k}: ${why}`, (f) => !flagged.has(f.id) && kindOf.get(f.id) === k],
+  ),
 ];
 for (const [title, take] of groups) {
   const these = found.filter(take);

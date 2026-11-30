@@ -17,7 +17,24 @@ const W = 1200,
 const DOMAIN = "traceconomics.com";
 const ACCENT = "#0d5e6e";
 
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
+
 // The fonts as data, so the page needs nothing from outside: Latin and Greek, the weights used.
+/**
+ * @param {string} family
+ * @param {number} weight
+ * @param {string} file
+ */
 const font = (family, weight, file) => {
   const data = readFileSync(join(site, "node_modules/@fontsource", file)).toString("base64");
   return `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${data}) format("woff2");}`;
@@ -33,10 +50,14 @@ const fonts = ["latin", "greek"]
 // The poorest group's index in the default setting, from January 2021 (as the home page's example).
 function line() {
   const dir = join(site, "public/data/v1/gr/m1/latest");
-  const { default: setting } = JSON.parse(readFileSync(join(dir, "settings.json"), "utf-8"));
-  const s = JSON.parse(readFileSync(join(dir, "series", `${setting}.json`), "utf-8"));
+  /** @type {import("../src/lib/data").Settings} */
+  const settings = readJson(join(dir, "settings.json"));
+  const { default: setting } = settings;
+  /** @type {import("../src/lib/data").SeriesFile} */
+  const s = readJson(join(dir, "series", `${setting}.json`));
   const index = s.groups["B/Q1"].index;
   let [y, m] = s.start.split("-").map(Number);
+  /** @type {string[]} */
   const axis = [];
   for (let p = s.start; p <= s.end; p = `${y}-${String(m).padStart(2, "0")}`) {
     axis.push(p);
@@ -56,10 +77,16 @@ function line() {
     .join(" ");
 }
 
+/** @param {string} s */
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
+/**
+ * @param {string} lang
+ * @param {string} points
+ */
 function page(lang, points) {
-  const text = JSON.parse(readFileSync(join(site, "src/i18n", `${lang}.json`), "utf-8"));
+  /** @type {Record<string, string>} */
+  const text = readJson(join(site, "src/i18n", `${lang}.json`));
   const phrases = text["hub.title"].split("\n").map(esc).join("<br>");
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${fonts}
 body{margin:0}
