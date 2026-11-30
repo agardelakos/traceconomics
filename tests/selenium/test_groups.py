@@ -209,7 +209,7 @@ def _same(site, expected):
 
     try:
         site.wait(check)
-    except Exception:
+    except Exception:  # noqa: BLE001  a timeout or a missing element: either is reported as the cells that differ
         wrong = [
             f"Q{i + 1} {per}: {seen[i][per]!r}, expected {expected[i][per]!r}"
             for i in range(5)

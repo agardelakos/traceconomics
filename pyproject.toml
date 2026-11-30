@@ -103,14 +103,13 @@ select = [
     "RUF",  # Ruff's own checks: mutable class defaults, implicit Optional, unused noqa and more
     "A",  # names that hide a builtin (id, type, input, ...)
     "PTH",  # pathlib rather than os.path and open()
+    "BLE",  # `except Exception` only where any failure must be caught, with the reason on the line
 ]
 ignore = [
     # Characters that look like ASCII ones. The code and tests carry Greek text (the publishers'
     # labels, matched as printed) and typographic signs (×, –, −, ›) on purpose.
     "RUF001", "RUF002", "RUF003",
 ]
-# Codes the code's noqa comments name for rules not selected yet; unused-noqa (RUF100) leaves them.
-external = ["BLE001"]
 
 [tool.ruff.lint.per-file-ignores]
 # These files import shared pytest fixtures (from tests/clitools.py); a test takes a fixture by

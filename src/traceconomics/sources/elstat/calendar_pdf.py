@@ -47,7 +47,7 @@ def text_lines(pdf: bytes) -> list[str]:
         reader = PdfReader(BytesIO(pdf))
         pages = [page.extract_text() or "" for page in reader.pages]
     # pypdf raises many exception types on a damaged or foreign file; each means "can't read it".
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise FormatError(f"not a readable PDF ({type(exc).__name__}: {exc})") from exc
     return [line.strip() for text in pages for line in text.splitlines()]
 

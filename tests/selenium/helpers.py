@@ -290,7 +290,7 @@ class Site:
 
         try:
             return self.wait(check)
-        except Exception:
+        except Exception:  # noqa: BLE001  a timeout or a missing element: either is this assertion, with what was seen
             raise AssertionError(f"{css}: text {seen[0] if seen else None!r}, expected {expected!r}") from None
 
     def attr(self, css: str, name: str, expected: str | None):
@@ -303,7 +303,7 @@ class Site:
 
         try:
             self.wait(check)
-        except Exception:
+        except Exception:  # noqa: BLE001  a timeout or a missing element: either is this assertion, with what was seen
             raise AssertionError(f"{css}[{name}]: {seen[0] if seen else None!r}, expected {expected!r}") from None
 
     def url_has(self, **params):
@@ -315,7 +315,7 @@ class Site:
 
         try:
             self.wait(check)
-        except Exception:
+        except Exception:  # noqa: BLE001  a timeout or a missing element: either is this assertion, with what was seen
             raise AssertionError(f"address {self.driver.current_url}, expected {params}") from None
 
     def popover_open(self, el: WebElement) -> bool:

@@ -56,7 +56,7 @@ def test_a_swallowed_refusal_still_fails_the_test(monkeypatch):
     sensor = NetworkSensor(monkeypatch)
     try:  # noqa: SIM105  written out as the code under test would write it
         urllib.request.urlopen("http://example.invalid/", timeout=0.1)
-    except Exception:  # the point: code under test may swallow everything
+    except Exception:  # noqa: BLE001  the point: code under test may swallow everything
         pass
     assert sensor.attempts == ["name lookup of 'example.invalid'"]
     assert sensor.problem() is not None
