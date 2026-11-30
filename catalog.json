@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "da384a8c9ee5904e33d1e3a8779204efb7f7d877",
- "generated": "2026-11-30T11:54:14Z",
+ "commit": "db7073340e4e72757f7a4a0f727dc355f0b6715c",
+ "generated": "2026-11-30T13:43:22Z",
  "missing": [],
  "cases": [
   {
@@ -5922,11 +5922,91 @@
    "layer": "repository"
   },
   {
+   "id": "PY-REQ-001",
+   "suite": "pytest",
+   "title": "require_not_none hands back every value that isn't None, falsy ones too",
+   "file": "tests/test_checks.py",
+   "line": 10,
+   "node": "tests/test_checks.py::test_require_not_none_returns_any_value_that_is_not_none",
+   "given": [
+    "a value that is not None, including zero, an empty string, an empty list and False"
+   ],
+   "when": [
+    "require_not_none is called with it"
+   ],
+   "then": [
+    "it returns the very same object"
+   ],
+   "notes": "",
+   "examples": [
+    "0",
+    "0.0",
+    "",
+    "text",
+    "value4",
+    "value5",
+    "False"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-REQ-002",
+   "suite": "pytest",
+   "title": "require_not_none raises FormatError with the message given, on None",
+   "file": "tests/test_checks.py",
+   "line": 21,
+   "node": "tests/test_checks.py::test_require_not_none_raises_the_format_error_with_the_message",
+   "given": [
+    "None and a message"
+   ],
+   "when": [
+    "require_not_none is called with them"
+   ],
+   "then": [
+    "it raises FormatError whose text is exactly the message"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-REQ-003",
+   "suite": "pytest",
+   "title": "require_not_none fails where require(value is not None) fails, the same way",
+   "file": "tests/test_checks.py",
+   "line": 33,
+   "node": "tests/test_checks.py::test_require_not_none_fails_exactly_as_the_require_it_replaces",
+   "given": [
+    "None and a message"
+   ],
+   "when": [
+    "require(value is not None, message) and require_not_none(value, message) are each called"
+   ],
+   "then": [
+    "both raise FormatError of the same type with the same arguments"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-CHECKS-001",
    "suite": "pytest",
    "title": "The real registry has exactly one entry for every CI job and release step",
    "file": "tests/test_checks_page.py",
-   "line": 211,
+   "line": 215,
    "node": "tests/test_checks_page.py::test_the_real_registry_is_complete",
    "given": [
     "the repository's own registry, workflow, release steps and site checks"
@@ -5951,7 +6031,7 @@
    "suite": "pytest",
    "title": "A new CI job, showcase job, schedule or release step without an entry, or an entry without one, is reported",
    "file": "tests/test_checks_page.py",
-   "line": 222,
+   "line": 226,
    "node": "tests/test_checks_page.py::test_a_job_or_step_without_an_entry_is_found",
    "given": [
     "a made-up repository whose registry matches its sources"
@@ -5977,7 +6057,7 @@
    "suite": "pytest",
    "title": "Only the keys directly under `jobs:` are read as jobs",
    "file": "tests/test_checks_page.py",
-   "line": 260,
+   "line": 264,
    "node": "tests/test_checks_page.py::test_the_jobs_are_read_only_under_jobs",
    "given": [
     "a workflow with keys under `on:`, jobs with a comment after their name, and nested keys"
@@ -6001,7 +6081,7 @@
    "suite": "pytest",
    "title": "The site checks are read from the header only, and a gap in their numbers is reported",
    "file": "tests/test_checks_page.py",
-   "line": 271,
+   "line": 275,
    "node": "tests/test_checks_page.py::test_a_gap_in_the_site_checks_numbers_is_found",
    "given": [
     "a made-up checks.mjs with two numbered header checks, one over two lines, and a numbered comment below"
@@ -6027,7 +6107,7 @@
    "suite": "pytest",
    "title": "The repository checks are the test files marked `repository`, with their docstring's first sentence",
    "file": "tests/test_checks_page.py",
-   "line": 291,
+   "line": 295,
    "node": "tests/test_checks_page.py::test_the_repository_checks_are_the_files_marked_repository",
    "given": [
     "a made-up repository with one test file marked repository and one marked unit"
@@ -6051,7 +6131,7 @@
    "suite": "pytest",
    "title": "The registry's required checks must match the branch rules on main",
    "file": "tests/test_checks_page.py",
-   "line": 302,
+   "line": 306,
    "node": "tests/test_checks_page.py::test_the_required_checks_are_compared_with_the_branch_rules",
    "given": [
     "the made-up registry, which requires `python` and code scanning results"
@@ -6078,7 +6158,7 @@
    "suite": "pytest",
    "title": "The page is not written while the registry disagrees with the sources or the rules",
    "file": "tests/test_checks_page.py",
-   "line": 320,
+   "line": 324,
    "node": "tests/test_checks_page.py::test_nothing_is_written_while_anything_disagrees",
    "given": [
     "a made-up repository with a job missing from its registry",
@@ -6105,7 +6185,7 @@
    "suite": "pytest",
    "title": "The page shows every check by when it runs: job, setting, showcase job, schedule, release step",
    "file": "tests/test_checks_page.py",
-   "line": 342,
+   "line": 346,
    "node": "tests/test_checks_page.py::test_the_page_shows_each_part",
    "given": [
     "a made-up repository and rules that match its registry"
@@ -6136,7 +6216,7 @@
    "suite": "pytest",
    "title": "Stylelint appears on the page once its configuration exists",
    "file": "tests/test_checks_page.py",
-   "line": 389,
+   "line": 400,
    "node": "tests/test_checks_page.py::test_stylelint_is_listed_once_it_is_set_up",
    "given": [
     "a made-up repository with a Stylelint configuration that extends two shared configs"
@@ -6160,7 +6240,7 @@
    "suite": "pytest",
    "title": "The real page is byte-identical from run to run and holds nothing private",
    "file": "tests/test_checks_page.py",
-   "line": 403,
+   "line": 417,
    "node": "tests/test_checks_page.py::test_the_real_page_gives_the_same_bytes_and_nothing_private",
    "given": [
     "the repository's own files"
@@ -6185,7 +6265,7 @@
    "suite": "pytest",
    "title": "The command line reads the rules from a file and writes the page",
    "file": "tests/test_checks_page.py",
-   "line": 422,
+   "line": 436,
    "node": "tests/test_checks_page.py::test_the_command_line_reads_the_rules",
    "given": [
     "a made-up repository and a file with rules that match its registry"
@@ -6209,7 +6289,7 @@
    "suite": "pytest",
    "title": "Tags named in a source stay text, and Stylelint's opening comment describes it",
    "file": "tests/test_checks_page.py",
-   "line": 441,
+   "line": 455,
    "node": "tests/test_checks_page.py::test_text_from_sources_stays_text",
    "given": [
     "a made-up repository whose site check and repository test name an HTML tag",
@@ -6221,6 +6301,111 @@
    "then": [
     "each tag outside a code span is escaped and each one inside a code span is left as typed",
     "the code style table gives the comment's first sentence after the shared configs"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-CHECKS-013",
+   "suite": "pytest",
+   "title": "mypy appears in the code style table once configured, with its strict modules",
+   "file": "tests/test_checks_page.py",
+   "line": 487,
+   "node": "tests/test_checks_page.py::test_mypy_is_listed_with_its_strict_modules",
+   "given": [
+    "a made-up repository with no mypy settings",
+    "a second one with mypy settings and a strict override for two modules"
+   ],
+   "when": [
+    "the page is generated for each"
+   ],
+   "then": [
+    "the first page's code style table has no mypy row",
+    "the second's mypy row names the checked folder, the two strict modules and the Python version"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-CHECKS-014",
+   "suite": "pytest",
+   "title": "Every Ruff rule set selected gets a row with its docs link and what it catches",
+   "file": "tests/test_checks_page.py",
+   "line": 522,
+   "node": "tests/test_checks_page.py::test_every_ruff_set_gets_a_row_from_its_comment",
+   "given": [
+    "the repository's own Ruff settings, one set or docs section per line with a comment"
+   ],
+   "when": [
+    "the page's Ruff table is built"
+   ],
+   "then": [
+    "each line of `select` gives one row, in the configuration's order",
+    "each row links to its section of Ruff's docs and says what the set catches",
+    "together the rows hold every selected set, and the page finds nothing to refuse"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-CHECKS-015",
+   "suite": "pytest",
+   "title": "A Ruff rule set with no comment, or one the page has no docs link for, stops the page",
+   "file": "tests/test_checks_page.py",
+   "line": 540,
+   "node": "tests/test_checks_page.py::test_a_ruff_set_without_a_comment_or_docs_stops_the_page",
+   "given": [
+    "a made-up repository whose Ruff `select` has a set without a comment, or an unknown set"
+   ],
+   "when": [
+    "the page is generated"
+   ],
+   "then": [
+    "generation refuses with SystemExit, naming the set and what is missing",
+    "no page is written"
+   ],
+   "notes": "",
+   "examples": [
+    "\"F\",-has no comment saying what it catches",
+    "\"XYZ\",  # something-has no docs link in RUFF_SETS"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-CHECKS-016",
+   "suite": "pytest",
+   "title": "The Ruff table keeps a comment's `|` inside the cell, and mypy's strict modules are folded",
+   "file": "tests/test_checks_page.py",
+   "line": 563,
+   "node": "tests/test_checks_page.py::test_the_ruff_table_escapes_its_comments_and_the_strict_modules_fold",
+   "given": [
+    "a made-up repository with a Ruff comment holding a `|`, and mypy settings with two strict modules"
+   ],
+   "when": [
+    "the page is generated"
+   ],
+   "then": [
+    "the comment's `|` is escaped, so the row keeps its three cells",
+    "the strict modules are listed inside a folded details block, with their count outside it"
    ],
    "notes": "",
    "examples": [],
@@ -7251,11 +7436,62 @@
    "layer": "unit"
   },
   {
+   "id": "PY-CLI-058",
+   "suite": "pytest",
+   "title": "check v6 reports a failure, not a crash, when no contribution was compared",
+   "file": "tests/test_cli.py",
+   "line": 921,
+   "node": "tests/test_cli.py::test_check_v6_fails_when_nothing_was_compared",
+   "given": [
+    "a V6 result with nothing compared and so no worst difference"
+   ],
+   "when": [
+    "check v6 is run"
+   ],
+   "then": [
+    "it prints that nothing was compared and that V6 failed",
+    "it exits with code 1"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-CLI-059",
+   "suite": "pytest",
+   "title": "check v4 reports a failure, not a crash, for a quintile with no month compared",
+   "file": "tests/test_cli.py",
+   "line": 937,
+   "node": "tests/test_cli.py::test_check_v4_fails_when_a_quintile_has_no_month_compared",
+   "given": [
+    "a Bruegel rebuild of two quintiles, one within the limits and one with no month compared"
+   ],
+   "when": [
+    "check v4 is run"
+   ],
+   "then": [
+    "it prints the first quintile's result and that the second compared no month",
+    "it still prints KEPE's report",
+    "it exits with code 1"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-CLI-032",
    "suite": "pytest",
    "title": "check v5 prints each setting's gap for Bruegel and KEPE",
    "file": "tests/test_cli.py",
-   "line": 921,
+   "line": 976,
    "node": "tests/test_cli.py::test_check_v5_prints_each_setting_gap",
    "given": [
     "attribution rows for Bruegel and KEPE over two years"
@@ -7280,7 +7516,7 @@
    "suite": "pytest",
    "title": "check combos prints the identities and each option's effect, and fails on a broken identity",
    "file": "tests/test_cli.py",
-   "line": 940,
+   "line": 995,
    "node": "tests/test_cli.py::test_check_combos_prints_the_identities_and_the_option_effects",
    "given": [
     "group-inflation outputs whose identities hold, or break once",
@@ -7310,7 +7546,7 @@
    "suite": "pytest",
    "title": "check seam and check prices print their reports",
    "file": "tests/test_cli.py",
-   "line": 1002,
+   "line": 1057,
    "node": "tests/test_cli.py::test_check_seam_and_prices_are_reports",
    "given": [
     "a seam result for one group and a price comparison for one year"
@@ -7336,7 +7572,7 @@
    "suite": "pytest",
    "title": "export writes the skeleton or the site's data and lists what it wrote",
    "file": "tests/test_cli.py",
-   "line": 1026,
+   "line": 1081,
    "node": "tests/test_cli.py::test_export_skeleton_and_site",
    "given": [
     "a skeleton export that writes one file and a site export that writes three"
@@ -7363,7 +7599,7 @@
    "suite": "pytest",
    "title": "group-inflation run computes the chosen settings and writes their files",
    "file": "tests/test_cli.py",
-   "line": 1055,
+   "line": 1110,
    "node": "tests/test_cli.py::test_group_inflation_run_writes_the_default_setting",
    "given": [
     "the made-up store and prices of the site's browser tests"
@@ -7390,7 +7626,7 @@
    "suite": "pytest",
    "title": "consistency run prints each check's count and writes the results",
    "file": "tests/test_cli.py",
-   "line": 1091,
+   "line": 1146,
    "node": "tests/test_cli.py::test_consistency_run_prints_each_check_and_writes_its_files",
    "given": [
     "the made-up store of the site's browser tests, and one check of three months with one difference to rounding",
@@ -7417,7 +7653,7 @@
    "suite": "pytest",
    "title": "release decide prints whether a passing build would go live by itself, and why not",
    "file": "tests/test_cli.py",
-   "line": 1125,
+   "line": 1180,
    "node": "tests/test_cli.py::test_release_decide_prints_the_verdict_and_its_reasons",
    "given": [
     "a passing build on disk whose decision is to hold for two reasons",
@@ -7443,7 +7679,7 @@
    "suite": "pytest",
    "title": "check figures says how many figures it recomputes and names each problem, failing on any",
    "file": "tests/test_cli.py",
-   "line": 1153,
+   "line": 1208,
    "node": "tests/test_cli.py::test_check_figures_prints_each_problem_and_fails_on_any",
    "given": [
     "an allow-list with one past figure the data recompute and one resting on a named dataset"
@@ -7469,7 +7705,7 @@
    "suite": "pytest",
    "title": "weights run and silc run refuse to start while another run holds the job's lock",
    "file": "tests/test_cli.py",
-   "line": 1207,
+   "line": 1262,
    "node": "tests/test_cli.py::test_a_survey_run_refuses_beside_another_run",
    "given": [
     "the daily run holding the job's lock in the archive"
@@ -7498,7 +7734,7 @@
    "suite": "pytest",
    "title": "weights run refuses to start while a release build runs",
    "file": "tests/test_cli.py",
-   "line": 1227,
+   "line": 1282,
    "node": "tests/test_cli.py::test_a_survey_run_refuses_while_a_release_build_runs",
    "given": [
     "a release build holding the release builds' lock, and the job's lock free"
@@ -7524,7 +7760,7 @@
    "suite": "pytest",
    "title": "weights run and silc run hold the job's lock, under their own name, while they work",
    "file": "tests/test_cli.py",
-   "line": 1247,
+   "line": 1302,
    "node": "tests/test_cli.py::test_a_survey_run_holds_the_jobs_lock_while_it_works",
    "given": [
     "no other run and no release build"
@@ -7553,7 +7789,7 @@
    "suite": "pytest",
    "title": "a run that waited for the lock, gave up and alerted fails; a plain skip passes",
    "file": "tests/test_cli.py",
-   "line": 1266,
+   "line": 1321,
    "node": "tests/test_cli.py::test_a_run_that_gave_up_waiting_for_the_lock_fails",
    "given": [
     "an archive run that finds the lock held, either skipping at once or giving up after a wait and an alert"
@@ -13971,7 +14207,7 @@
    "suite": "pytest",
    "title": "Ruff formats and lints only the project's own Python, never the fixtures",
    "file": "tests/test_lint_config.py",
-   "line": 37,
+   "line": 60,
    "node": "tests/test_lint_config.py::test_ruff_reaches_only_the_projects_python",
    "given": [
     "Ruff's settings in pyproject.toml"
@@ -13997,7 +14233,7 @@
    "suite": "pytest",
    "title": "Prettier's ignore file lists every path that must not be rewritten",
    "file": "tests/test_lint_config.py",
-   "line": 52,
+   "line": 75,
    "node": "tests/test_lint_config.py::test_prettier_ignores_every_protected_path",
    "given": [
     "the site's .prettierignore"
@@ -14023,7 +14259,7 @@
    "suite": "pytest",
    "title": "the format and format:check scripts cover the same files with the same settings",
    "file": "tests/test_lint_config.py",
-   "line": 73,
+   "line": 96,
    "node": "tests/test_lint_config.py::test_prettier_scripts_check_what_they_write",
    "given": [
     "the site's npm scripts"
@@ -14049,7 +14285,7 @@
    "suite": "pytest",
    "title": "every YAML file in the repository is formatted, or left out on purpose",
    "file": "tests/test_lint_config.py",
-   "line": 108,
+   "line": 131,
    "node": "tests/test_lint_config.py::test_prettier_reaches_every_yaml_file",
    "given": [
     "the files git tracks, and new ones not ignored yet"
@@ -14074,7 +14310,7 @@
    "suite": "pytest",
    "title": "ESLint skips the served files and generated output",
    "file": "tests/test_lint_config.py",
-   "line": 130,
+   "line": 153,
    "node": "tests/test_lint_config.py::test_eslint_ignores_served_and_generated_files",
    "given": [
     "the site's eslint.config.mjs"
@@ -14085,6 +14321,32 @@
    "then": [
     "they include public/, dist/ and coverage/",
     "they include .wrangler/, where `wrangler dev` writes its bundles for the local host tests"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-STYLE-006",
+   "suite": "pytest",
+   "title": "mypy checks a non-empty list of modules in strict mode, and only those",
+   "file": "tests/test_lint_config.py",
+   "line": 168,
+   "node": "tests/test_lint_config.py::test_mypy_strict_modules_are_listed_and_strict",
+   "given": [
+    "mypy's settings in pyproject.toml"
+   ],
+   "when": [
+    "its overrides are read"
+   ],
+   "then": [
+    "exactly one override lists modules, at least the first three, with every flag strict mode stands for",
+    "the flags strict mode shares with the base check are on for every module",
+    "no override says `strict = true`, which would make every module strict"
    ],
    "notes": "",
    "examples": [],
@@ -24559,7 +24821,7 @@
    "suite": "pytest",
    "title": "a 7z member that unpacks to more than its header states is refused, not cut to fit",
    "file": "tests/test_unpack.py",
-   "line": 128,
+   "line": 132,
    "node": "tests/test_unpack.py::test_a_sevenzip_member_larger_than_stated_is_refused_not_cut_short",
    "given": [
     "a 7z archive holding a.csv (100 bytes) whose listing states 90 bytes",
