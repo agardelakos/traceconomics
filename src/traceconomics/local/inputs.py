@@ -24,6 +24,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 from traceconomics.archive.store import Archive
 from traceconomics.local import survey_tables as st
@@ -156,7 +157,7 @@ def _check_hbs(archive: Archive, report: Report) -> None:
 def _hbs_problems(
     archive: Archive, year: int, survey: str | None, table_103: Path | None, code: str, mapping: dict
 ) -> list[str]:
-    lines = {}
+    lines: dict[str, str | None] = {}
     for name in st.HBS_TABLES:
         rec = archive.latest(st.SOURCE, name.format(year=year))
         lines[name] = provenance(archive.root / rec["path"]) if rec else None
@@ -165,7 +166,7 @@ def _hbs_problems(
         return ["no table or no provenance line: " + ", ".join(missing)]
     if len(set(lines.values())) > 1:
         return [f"its {len(st.HBS_TABLES)} tables come from different runs (read during a `weights run`?)"]
-    prov = json.loads(next(iter(lines.values())))
+    prov = json.loads(cast(str, next(iter(lines.values()))))  # none is None: returned above
     found = []
     if prov.get("code_fingerprint") != code:
         found.append(f"built by other code (fingerprint {prov.get('code_fingerprint')}, the code's is {code})")

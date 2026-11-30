@@ -106,7 +106,7 @@ def basket(survey: Survey, spending: str, option: int) -> tuple[Tree, np.ndarray
 
 def memberships(groups: pd.DataFrame, groupings=GROUPINGS) -> list[tuple[str, str, np.ndarray]]:
     """(grouping, group, member mask) for every group; households without a group are in none."""
-    out = []
+    out: list[tuple[str, str, np.ndarray]] = []
     for grouping in groupings:
         labels = groups[grouping]
         out.extend(
@@ -126,6 +126,7 @@ def shares(survey: Survey, groups: pd.DataFrame | None = None, spending: str = "
     w = survey.households.weight.to_numpy(float)
     rows = []
     for option in (1, 2):
+        x: np.ndarray | Columns  # the basket's columns, then the same indexed once
         tree, x = basket(survey, spending, option)
         reporting = x > 0
         x = Columns(x)  # indexed once, summed for every group

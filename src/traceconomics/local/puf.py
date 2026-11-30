@@ -43,6 +43,7 @@ import re
 import zipfile
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 import py7zr
@@ -198,7 +199,7 @@ def _spending(hh: pd.DataFrame, year: int) -> tuple[pd.DataFrame, pd.DataFrame, 
                 require(gap < 0.011, f"{year}: {total_col} isn't purchases + non-monetary (off by up to {gap:.2f})")
         else:
             require(a is not None and b is not None, f"{year}: code {code} has only {sorted(suffixes)}")
-            total = a + b
+            total = cast(pd.Series, a) + cast(pd.Series, b)  # not None: required above
             derived.append(code)
         all_modes[code] = total
         if a is not None:
@@ -215,6 +216,7 @@ def read(archive: Archive, year: int) -> Survey:
     require(
         rec is not None, f"no archived PUF for {year} ({SOURCE}/{dataset(year)}); add it with `traceconomics import`"
     )
+    rec = cast(dict, rec)  # not None: required above
     path = archive.root / rec["path"]
     files = _members(path)
     hh_names = [n for n in files if HOUSEHOLD_FILE.match(n)]
@@ -289,7 +291,7 @@ def read(archive: Archive, year: int) -> Survey:
         purchases=purchases.reset_index(drop=True),
         design=design,
         source_sha256=rec["sha256"],
-        person_link=link_name,
+        person_link=cast(str, link_name),  # set with p_id, which is required above
         households_without_persons=without,
         derived_totals=derived,
     )

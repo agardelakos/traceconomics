@@ -24,8 +24,10 @@ from __future__ import annotations
 
 import re
 import tomllib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from importlib import resources
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -115,7 +117,7 @@ def cv_check(survey: Survey, published: dict[str, float], replicates: int = boot
     rng = np.random.default_rng([bootstrap.SEED, survey.year])
     rw = survey.households.weight.to_numpy(float)[:, None] * bootstrap.replicate_factors(d, replicates, rng)
     w = survey.households.weight.to_numpy(float)
-    divisions = [c for c in survey.purchases if len(c) == 2 and c != "00"]
+    divisions = [c for c in cast(Iterable[str], survey.purchases) if len(c) == 2 and c != "00"]  # codes: text
     rows, tolerance = [], {}
     for code, pub in sorted(published.items()):
         x = (survey.purchases[divisions].sum(axis=1) if code == "00" else survey.purchases[code]).to_numpy(float)
@@ -153,8 +155,9 @@ def uncovered(
         published = table.purchases.get(code, {}).get(ALL)
         require(published is not None, f"{survey.year}: listed missing item {code} isn't in table 1.03")
         ours = float((survey.purchases[code] * w).sum() / w.sum() / 12) if code in survey.purchases else 0.0
-        gaps[code] = published - ours
-    return sum(gaps.values()) / table.purchases["00"][ALL], gaps
+        gaps[code] = cast(float, published) - ours  # not None: required above
+    # The table's total purchases for all households: the code expects a number (as before).
+    return sum(gaps.values()) / cast(float, table.purchases["00"][ALL]), gaps
 
 
 def _excused(code: str, year: int, missing: dict[str, list]) -> bool:
@@ -207,8 +210,10 @@ def compare(
     w = survey.households.weight[keep]
     bought = survey.purchases[keep]
     total_w = w.sum()
+    # The table's household count for the column: the code expects a number (as before).
+    households_published = cast(float, table.households[group])
     r = V2Result(
-        year=survey.year, households_puf=float(total_w), households_published=table.households[group], group=group
+        year=survey.year, households_puf=float(total_w), households_published=households_published, group=group
     )
     for code, by_group in sorted(table.purchases.items()):
         if len(code) > MAX_DIGITS:

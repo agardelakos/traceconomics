@@ -11,6 +11,9 @@ are not measured.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import cast
+
 import pandas as pd
 
 from traceconomics.group_inflation.schedule import unusable
@@ -30,8 +33,10 @@ def baskets_from(year: int, mapped: Survey, groups: pd.DataFrame, wanted) -> dic
     run leaves out (a survey whose incomes can't rank households) are left out here too."""
     t = shares(mapped, groups, SPENDING)
     t = t[t.imputed_rent == IMPUTED_RENT_EXCLUDED]
-    out = {}
-    for (grouping, label), part in t.groupby(["grouping", "group"]):
+    out: dict[tuple[int, str, str], Basket] = {}
+    # Grouped by two text columns: each key is a pair of strings.
+    by_group = cast(Iterable[tuple[tuple[str, str], pd.DataFrame]], t.groupby(["grouping", "group"]))
+    for (grouping, label), part in by_group:
         if (grouping, label) in wanted and not unusable(grouping, year):
             out[(year, grouping, label)] = Basket(
                 dict(zip(part.code, part.share, strict=True)), dict(zip(part.code, part.reliability, strict=True))

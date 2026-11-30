@@ -46,6 +46,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -209,6 +210,7 @@ def build(
         parts.append(bootstrap.with_errors(t, se, design).assign(spending=spending))
     t = pd.concat(parts, ignore_index=True)
     t = t[[not unusable(g, year) for g in t.grouping]]
+    rec = cast(dict, rec)  # not None: prepare() has read the archived file
     source_version = f"{puf.SOURCE}/{puf.dataset(year)}@{rec['sha256'][:12]}"
 
     weights = pd.DataFrame(
@@ -516,7 +518,7 @@ def run(archive: Archive, years: list[int], replicates: int = bootstrap.REPLICAT
                 "rent": results[4],
                 "spending_check": results[5],
                 "spending_differs": int((spending_check.result == "differs").sum()),
-                "rent_paid_eur": round(float(rent.set_index("tenure").loc["all", "rent_paid_eur"])),
+                "rent_paid_eur": round(float(cast(float, rent.set_index("tenure").loc["all", "rent_paid_eur"]))),
                 "limits_eur": [int(x) for x in limits["limit"]],
                 "rows": len(weights),
                 "tenure_factors": provenance["tenure_factors"],

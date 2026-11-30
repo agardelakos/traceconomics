@@ -132,7 +132,7 @@ def household_type(survey: Survey) -> pd.Series:
     dep = dependent_child(p)
     g = p.assign(adult=~dep, dep=dep).groupby("hh").agg(adults=("adult", "sum"), deps=("dep", "sum"))
     base = g.adults.clip(upper=3).map({1: "A1", 2: "A2", 3: "A_GE3"})
-    t = (base + np.where(g.deps > 0, "_DCH", "")).where(g.adults > 0)
+    t: pd.Series = (base + np.where(g.deps > 0, "_DCH", "")).where(g.adults > 0)
     return pd.Series(survey.households.hh.map(t).to_numpy(), dtype="string")
 
 
@@ -215,7 +215,8 @@ def assign(survey: Survey) -> pd.DataFrame:
             },
             "tenure": tenure(survey),
             "pensioners": pd.Series(np.where(h.main_income_source == PENSION, "pensioners", "other")).where(
-                h.main_income_source != "", pd.NA
+                h.main_income_source != "",
+                pd.NA,  # type: ignore[call-overload]  # pandas-stubs has no overload for NA as the other value
             ),
             "hhtype": household_type(survey),
             "all": "all",

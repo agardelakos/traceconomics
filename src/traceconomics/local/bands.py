@@ -26,6 +26,7 @@ import io
 import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -69,6 +70,7 @@ def replicate_leaf_shares(
     `option`: the imputed-rent option (1 drops it, 2 keeps it). `calibrate`: how the survey's weights
     were calibrated, applied again to each replicate's (as for the shares' standard errors)."""
     d = bootstrap.design(survey)
+    x: np.ndarray | Columns  # the basket's columns, then the same indexed once
     tree, x = basket(survey, spending, option)
     x = Columns(x)  # indexed once, summed for every group and chunk
     leaf_rows = [tree.codes.index(c) for c in tree.leaves]
@@ -145,7 +147,8 @@ def series_rates(index: dict, start: str):
         cur = [index.get(f"{y}-{m:02d}") for m in range(1, 13)]
         prev = [index.get(f"{y - 1}-{m:02d}") for m in range(1, 13)]
         if all(v is not None for v in cur + prev):
-            avg[str(y)] = (sum(cur) / sum(prev) - 1) * 100
+            # No None: checked on the line above.
+            avg[str(y)] = (sum(cast(list[float], cur)) / sum(cast(list[float], prev)) - 1) * 100
     return annual, avg
 
 
@@ -181,7 +184,16 @@ def bands(series: list[Series], blocks, replicate_sets: dict[int, tuple], replic
                 if entry.survey >= y:
                     f = np.ones(len(codes))  # same-year weights: nothing to update from
                 else:
-                    f = np.array([update_factor(blocks, used.price_with.get(c, c), entry.survey, y)[0] for c in codes])
+                    # The central series was priced the same way, so every factor exists (none fails here).
+                    f = np.array(
+                        [
+                            cast(
+                                tuple[float, list[str]],
+                                update_factor(blocks, used.price_with.get(c, c), entry.survey, y),
+                            )[0]
+                            for c in codes
+                        ]
+                    )
                 raw = np.vstack([reps[pos[c]] for c in codes]) * f[:, None]
                 w = raw / raw.sum(axis=0)
             block, base = blocks[y], link_month(y)
@@ -192,7 +204,8 @@ def bands(series: list[Series], blocks, replicate_sets: dict[int, tuple], replic
                 for c in codes:
                     k = (period, used.price_with.get(c, c))
                     if k not in ratio_cache:
-                        ratio_cache[k] = _price_ratio(block, k[1], period, base)[0]
+                        # A month the central series linked: its price ratios exist.
+                        ratio_cache[k] = cast(tuple[float, str], _price_ratio(block, k[1], period, base))[0]
                     ratios.append(ratio_cache[k])
                 # The items in sorted order, on every machine the same (`fixed_sums`).
                 index[period] = index[base] * weighted_sums(np.array(ratios)[:, None], w)[0]

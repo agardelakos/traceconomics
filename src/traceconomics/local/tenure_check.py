@@ -17,6 +17,8 @@ the store and changes nothing.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 from traceconomics.archive.store import Archive
@@ -79,7 +81,7 @@ def run(archive: Archive, con, groups_wanted=None, years=None) -> dict:
     stored = load_baskets(con, spending="purchases")
     years = sorted(years or {y for y, _, _ in stored})
     base, changed = dict(stored), dict(stored)
-    report = {"surveys": {}, "series": {}, "rent_share": {}}
+    report: dict[str, Any] = {"surveys": {}, "series": {}, "rent_share": {}}
     for year in years:
         before, after, note = survey_baskets(prepare(archive, year), wanted)
         # The calibrated baskets rebuilt here should be the stored ones: a gap means the store is stale.

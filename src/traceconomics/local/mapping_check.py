@@ -26,8 +26,10 @@ from __future__ import annotations
 
 import itertools
 import tomllib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from importlib import resources
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -109,9 +111,9 @@ def effective_table(year: int) -> pd.DataFrame:
     old = mapping.load(mapping.OLD_TO_V1)[["from_code", "to_code", "share"]]
     both = old.merge(v1, left_on="to_code", right_on="from_code", suffixes=("", "_v1"))
     both["share"] = both.share * both.share_v1
-    return (
-        both.groupby(["from_code", "to_code_v1"], as_index=False).share.sum().rename(columns={"to_code_v1": "to_code"})
-    )
+    # With as_index=False the sum is a DataFrame (pandas-stubs types it as a Series).
+    summed = cast(pd.DataFrame, both.groupby(["from_code", "to_code_v1"], as_index=False).share.sum())
+    return summed.rename(columns={"to_code_v1": "to_code"})
 
 
 def exposure(survey, table: pd.DataFrame | None = None) -> pd.Series:
@@ -156,7 +158,8 @@ def compare(
     exp = exposure(older_survey)
     result = Comparison(older_year, newer_year, table)
     reasons = reasons or {}
-    for code, row in table.iterrows():
+    # Indexed by COICOP code: text.
+    for code, row in cast(Iterable[tuple[str, pd.Series]], table.iterrows()):
         noise = NOISE_SE * float(np.hypot(older.se.get(code, 0.0), newer.se.get(code, 0.0)))
         typical = float(usual.get(code, 0.0))
         if abs(row["diff"]) > MIN_PP and abs(row["diff"]) > TIMES_USUAL * typical and abs(row["diff"]) > noise:
@@ -186,7 +189,7 @@ def cpi_report(archive, con, lags=(1, 2)) -> pd.DataFrame:
     ours = {}
     rows = []
     for year in sorted(int(y) for y in cpi.ref_period.unique()):
-        row = {"cpi_year": year}
+        row: dict[str, float] = {"cpi_year": year}
         for lag in lags:
             hbs = year - lag
             if hbs < 2008 or hbs > 2024:

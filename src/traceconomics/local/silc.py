@@ -34,6 +34,7 @@ import io
 import json
 import re
 from datetime import UTC, datetime
+from typing import Literal, cast
 
 import numpy as np
 import pandas as pd
@@ -70,7 +71,7 @@ NEEDED = {"D_FILE": ("DB030", "DB090"), "H_FILE": ("HB030", "HH060"), "R_FILE": 
 
 def years(archive: Archive) -> dict[int, str]:
     """{survey year: archive dataset} for every SILC public use file in the archive."""
-    out = {}
+    out: dict[int, str] = {}
     for source, dataset in archive.datasets():
         m = DATASET.match(dataset) if source == SOURCE else None
         if m:
@@ -85,19 +86,21 @@ def read(archive: Archive, year: int) -> dict[str, pd.DataFrame]:
     """The D, H and R sheets of a year's file, as text, read from the archived 7z in memory."""
     dataset = years(archive).get(year)
     require(dataset is not None, f"no archived SILC public use file for {year}")
-    rec = archive.latest(SOURCE, dataset)
+    # Not None: the dataset is required above, and it comes from the archive's own list.
+    rec = cast(dict, archive.latest(SOURCE, cast(str, dataset)))
     path = archive.root / rec["path"]
     require(path.suffix.lower() == ".7z", f"{path.name}: expected a .7z archive")
     with py7zr.SevenZipFile(path) as z:
         names = [n for n in z.getnames() if WORKBOOK.search(n)]
         require(len(names) == 1, f"{year}: expected one '... Public Use Files.xlsx' or '.xlsb', found {names}")
         data = unpack.sevenzip_members(z, names)[names[0]]
-    engine = "pyxlsb" if names[0].lower().endswith(".xlsb") else None
+    engine: Literal["pyxlsb"] | None = "pyxlsb" if names[0].lower().endswith(".xlsb") else None
     book = pd.ExcelFile(io.BytesIO(data), engine=engine)
     sheets = {}
     for sheet, cols in NEEDED.items():
         # Written D_FILE from 2020, D-FILE before: the same sheet.
-        names = [n for n in book.sheet_names if n.strip().upper().replace("-", "_") == sheet]
+        # A workbook's sheet names are text.
+        names = [n for n in cast(list[str], book.sheet_names) if n.strip().upper().replace("-", "_") == sheet]
         require(
             len(names) == 1,
             f"{year}: expected one sheet {sheet} (or {sheet.replace('_', '-')}), found {book.sheet_names}",
@@ -187,6 +190,7 @@ def run(archive: Archive, only: list[int] | None = None) -> list[dict]:
     for year in only or list(found):
         rec = archive.latest(SOURCE, found.get(year, ""))
         require(rec is not None, f"no archived SILC public use file for {year}")
+        rec = cast(dict, rec)  # not None: required above
         source_version = f"{SOURCE}/{found[year]}@{rec['sha256'][:12]}"
         t = table(read(archive, year), year, source_version)
         head = [
@@ -212,9 +216,13 @@ def run(archive: Archive, only: list[int] | None = None) -> list[dict]:
                 "year": year,
                 "result": res.status,
                 "renters_households": round(
-                    float(s.loc["renter", "households_weighted"] / s.loc["all", "households_weighted"]), 4
+                    float(
+                        cast(float, s.loc["renter", "households_weighted"])
+                        / cast(float, s.loc["all", "households_weighted"])
+                    ),
+                    4,
                 ),
-                "rent_paid_eur": round(float(s.loc["all", "rent_paid_eur"])),
+                "rent_paid_eur": round(float(cast(float, s.loc["all", "rent_paid_eur"]))),  # a number column
             }
         )
     return report

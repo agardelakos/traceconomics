@@ -32,6 +32,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -71,6 +72,7 @@ def design(survey: Survey) -> Design:
             "unavailable",
             f"{survey.year}: the files have no primary sampling unit (HA07), so the areas can't be resampled",
         )
+    strata: pd.Series | np.ndarray  # the column, then its values as text
     if survey.design == "no-strata":
         status, note, strata = (
             "approximate",
@@ -89,7 +91,8 @@ def design(survey: Survey) -> Design:
 
 def replicate_factors(d: Design, replicates: int, rng: np.random.Generator) -> np.ndarray:
     """households x replicates: each household's weight factor, from its area's draws."""
-    area_index, area_codes = pd.factorize(d.areas, sort=True)
+    # Not None: replicates are drawn only for a design with areas.
+    area_index, area_codes = pd.factorize(cast(np.ndarray, d.areas), sort=True)
     stratum_of_area = pd.Series(d.strata).groupby(area_index).first().to_numpy()
     factors = np.empty((len(area_codes), replicates))
     for stratum in sorted(set(stratum_of_area)):
@@ -130,6 +133,7 @@ def standard_errors(
     rng = np.random.default_rng([seed, survey.year])
     factors = replicate_factors(d, replicates, rng)
     w = survey.households.weight.to_numpy(float)
+    size: pd.Series | np.ndarray  # the column, then its values
     values, size = ranking(survey)
     size = size.to_numpy(float)
     ids = survey.households.hh
@@ -224,6 +228,7 @@ def with_errors(shares: pd.DataFrame, errors: pd.DataFrame, d: Design) -> pd.Dat
     published = out.grouping.isin(PUBLISHED)
     require(d.status == "unavailable" or out.se[published].notna().all(), "shares without a standard error")
     out["rse"] = out.se / out.share.where(out.share > 0)
-    out["high_rse"] = (out.rse >= HIGH_RSE).where(out.rse.notna(), pd.NA)
+    # pandas-stubs has no overload for NA as the other value.
+    out["high_rse"] = (out.rse >= HIGH_RSE).where(out.rse.notna(), pd.NA)  # type: ignore[call-overload]
     out["se_design"] = d.status
     return out
