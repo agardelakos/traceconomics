@@ -20,6 +20,17 @@ def require(ok: object, message: str) -> None:
         raise FormatError(message)
 
 
+def require_not_none[T](value: T | None, message: str) -> T:
+    """Return `value`; raise `FormatError` with the message if it is None.
+
+    The same check as `require(value is not None, message)`, but the value comes back typed as
+    present, so later lines need no cast.
+    """
+    if value is None:
+        raise FormatError(message)
+    return value
+
+
 def examples(items: Iterable[object], n: int = 5) -> str:
     """A short, readable list of offending values for an error message."""
     values = list(items)
