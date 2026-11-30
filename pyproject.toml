@@ -104,6 +104,7 @@ select = [
     "A",  # names that hide a builtin (id, type, input, ...)
     "PTH",  # pathlib rather than os.path and open()
     "BLE",  # `except Exception` only where any failure must be caught, with the reason on the line
+    "DTZ",  # datetimes without a time zone, unless the line says why naive is meant
 ]
 ignore = [
     # Characters that look like ASCII ones. The code and tests carry Greek text (the publishers'

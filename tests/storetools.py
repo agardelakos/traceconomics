@@ -16,7 +16,7 @@ def store(rows):
         "freq VARCHAR, coicop VARCHAR, coicop18 VARCHAR, geo VARCHAR, ref_period VARCHAR, value DOUBLE, "
         "status VARCHAR, published_at TIMESTAMP, retrieved_at TIMESTAMP)"
     )
-    t = datetime(2026, 10, 1)
+    t = datetime(2026, 10, 1)  # noqa: DTZ001  naive UTC, as the store's TIMESTAMP columns hold it
     con.executemany(
         f"INSERT INTO observations VALUES ({', '.join('?' * len(COLUMNS))}, 'final', ?, ?)",
         [(*(r.get(c) for c in COLUMNS), t, t) for r in rows],

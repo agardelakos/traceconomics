@@ -102,13 +102,13 @@ def test_first_load_then_a_revision_and_a_withdrawal(tmp_path, con):
     assert second.snapshots == 1 and second.added == 1 and second.withdrawn == cy_food // 2
 
     # What was known before and after the revision.
-    before = as_of(con, MINR, datetime(2026, 10, 1), where=f"key = '{GR_TOTAL}' AND ref_period = '2026-08'")
+    before = as_of(con, MINR, datetime(2026, 10, 1), where=f"key = '{GR_TOTAL}' AND ref_period = '2026-08'")  # noqa: DTZ001  naive UTC, as the store's TIMESTAMP columns hold it
     after = as_of(con, MINR, None, where=f"key = '{GR_TOTAL}' AND ref_period = '2026-08'")
     assert before.fetchall()[0][before.columns.index("value_text")] == "104.12"
     assert after.fetchall()[0][after.columns.index("value_text")] == "104.20"
     # The withdrawn series is gone now, but was there before.
     assert not as_of(con, MINR, None, where="geo = 'CY' AND coicop18 = '01' AND unit = 'I25'").fetchall()
-    assert as_of(con, MINR, datetime(2026, 10, 1), where="geo = 'CY' AND coicop18 = '01' AND unit = 'I25'").fetchall()
+    assert as_of(con, MINR, datetime(2026, 10, 1), where="geo = 'CY' AND coicop18 = '01' AND unit = 'I25'").fetchall()  # noqa: DTZ001  naive UTC, as the store's TIMESTAMP columns hold it
 
     # Nothing new in the archive: nothing read.
     assert update(archive, store, con, only=[MINR])[0].snapshots == 0
@@ -134,7 +134,7 @@ def test_vintage_dates_and_status(tmp_path, con):
                any_value(status) FILTER (WHERE ref_period = '2026-01')
         FROM observations WHERE key = '{GR_TOTAL}'""",
     )
-    assert pub == datetime(2026, 9, 16, 21, 0) and quality == "dataset"  # Eurostat's update time, in UTC
+    assert pub == datetime(2026, 9, 16, 21, 0) and quality == "dataset"  # noqa: DTZ001  Eurostat's update time, in UTC without a zone, as the store holds it
     assert (status_2025, status_2026) == ("backcast", "final")
 
 

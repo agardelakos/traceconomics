@@ -119,7 +119,7 @@ TEMPLATE = """<?xml version="1.0" encoding="UTF-16"?>
 
 def task_xml(config: Config, python: Path) -> str:
     """The Windows Task Scheduler definition that runs the archive job daily at the configured time."""
-    start = f"{date.today().isoformat()}T{config.run_after.strftime('%H:%M')}:00"
+    start = f"{date.today().isoformat()}T{config.run_after.strftime('%H:%M')}:00"  # noqa: DTZ011  Task Scheduler reads a start without an offset as the machine's local time
     return TEMPLATE.format(
         start=start,
         command=escape(str(python)),

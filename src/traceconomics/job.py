@@ -105,7 +105,7 @@ def lock_holder(path: Path) -> str | None:
     a bare process id (before locks named their holder) reads as "unknown".
     """
     try:
-        age = datetime.now().timestamp() - path.stat().st_mtime
+        age = datetime.now(UTC).timestamp() - path.stat().st_mtime
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return None

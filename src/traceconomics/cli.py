@@ -8,8 +8,9 @@ import os
 import traceback
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from traceconomics import __version__, backfill, config as config_mod, job, schedule
 from traceconomics.archive.store import Archive
@@ -981,7 +982,9 @@ def _dispatch(args, cfg) -> int:
         state = job.load_state(cfg.archive_dir)
         print(f"Archive: {cfg.archive_dir}")
         print(f"Last good run (releases covered through): {state.get('last_good_run', 'never')}")
-        upcoming = sorted(d for d in job.all_release_dates(state, cfg) if d >= date.today())[:5]
+        # Release days are days in the job's time zone, as the job counts them, whatever the machine's clock says.
+        today = datetime.now(ZoneInfo(cfg.timezone)).date()
+        upcoming = sorted(d for d in job.all_release_dates(state, cfg) if d >= today)[:5]
         print("Next release days: " + (", ".join(d.isoformat() for d in upcoming) or "none known"))
         for r in archive.runs()[-5:]:
             print(
@@ -1014,7 +1017,7 @@ def _dispatch(args, cfg) -> int:
         return 0 if result["result"] in ("ok", "off") else 1
 
     if args.command == "analytics":
-        from datetime import UTC, datetime
+        from datetime import UTC
 
         from traceconomics import analytics
 
