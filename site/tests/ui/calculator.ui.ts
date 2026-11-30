@@ -50,8 +50,8 @@ function presetShares(data: CalculatorData, preset: string): Shares {
   const w = presetWeights(data, preset);
   return divisionShares(w.get(Math.max(...w.keys()))!);
 }
-const config = async (page: Page): Promise<CalculatorConfig> =>
-  JSON.parse((await root(page).getAttribute("data-config"))!);
+const config = async (page: Page) =>
+  JSON.parse((await root(page).getAttribute("data-config"))!) as CalculatorConfig;
 const pct = (lang: Lang, v: number) => `${num(lang, v)}%`;
 
 for (const lang of LANGS) {

@@ -2,15 +2,25 @@
 // written finding, a question across sources, and the ways in (the country card, the Groups page,
 // the data page). Expected values come from the published checks.json, not from the page.
 import type { APIRequestContext } from "@playwright/test";
+import type { IncomeLimitsFile } from "../../src/lib/data";
 import type { Check, Results } from "../../src/lib/m5";
+import type { Reference } from "../../src/lib/references";
 import { expect, gwt, num, t, test } from "./helpers";
+
+/** The fields of a data page's Dataset description (src/lib/structured.ts) these tests read. */
+interface DatasetLd {
+  "@type": string;
+  name: string;
+  isBasedOn: string[];
+  distribution: { contentUrl: string }[];
+}
 
 const M5 = (lang: string, rest = "") => `/${lang}/gr/official-figures-consistency/${rest}`;
 const DATA = "/data/v1/gr/m5/latest";
 
 /** The published checks file; its shape is the site's own (src/lib/m5.ts). */
-const results = async (request: APIRequestContext): Promise<Results> =>
-  (await request.get(`${DATA}/checks.json`)).json();
+const results = async (request: APIRequestContext) =>
+  (await request.get(`${DATA}/checks.json`)).json() as Promise<Results>;
 
 function status(c: Pick<Check, "differ" | "compared" | "agree">): string {
   const unknown = c.differ["not-known"] ?? 0;
@@ -166,7 +176,9 @@ test(
   async ({ page, request, coverage }) => {
     // The Groups page links here only beside its note comparing the two limits, which it shows
     // only when both are for the same income year (PW-GRP-018 checks the other case).
-    const limits = await (await request.get("/data/v1/gr/m1/latest/income-limits.json")).json();
+    const limits = (await (
+      await request.get("/data/v1/gr/m1/latest/income-limits.json")
+    ).json()) as IncomeLimitsFile;
     test.skip(
       limits.eurostat.income_year !== limits.ours.income_year,
       "in these data Eurostat's limits are for another income year",
@@ -242,9 +254,7 @@ test(
     );
     const table = page.locator('[data-m5="question"]');
     await expect(table.locator("thead th")).toHaveCount(1 + q.sources.length);
-    const periods = [
-      ...new Set(q.sources.flatMap((s) => Object.keys(q.values[s.label]))),
-    ].sort() as string[];
+    const periods = [...new Set(q.sources.flatMap((s) => Object.keys(q.values[s.label])))].sort();
     await expect(table.locator("tbody tr")).toHaveCount(periods.length);
     const na = q.sources.findIndex((s) => s.label === "national_accounts");
     const row = table
@@ -479,7 +489,7 @@ test(
     const box = await list.evaluate((el) => ({
       scroll: el.scrollWidth,
       client: el.clientWidth,
-      ...el.getBoundingClientRect().toJSON(),
+      ...(el.getBoundingClientRect().toJSON() as Omit<DOMRect, "toJSON">),
     }));
     expect(box.scroll).toBeGreaterThan(box.client);
     const item = await list.locator('[aria-current="page"]').boundingBox();
@@ -756,11 +766,15 @@ test(
   }),
   async ({ page, request }) => {
     const r = await results(request);
-    const refs = (await (await request.get("/data/v1/references.json")).json()).references;
+    const refs = (
+      (await (await request.get("/data/v1/references.json")).json()) as {
+        references: Record<string, Reference>;
+      }
+    ).references;
     await page.goto("/en/data/gr/");
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     const sets = blocks
-      .map((b) => JSON.parse(b))
+      .map((b) => JSON.parse(b) as DatasetLd)
       .filter(
         (d) =>
           d["@type"] === "Dataset" &&
