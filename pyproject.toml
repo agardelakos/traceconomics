@@ -98,19 +98,19 @@ force-exclude = true
 # One set (or one docs section) per line, each with what it catches: the wiki's Checks page reads
 # these comments (tests/catalog/checks_page.py), so a set without one stops the page.
 select = [
-    "E4", "E7", "E9",  # imports out of place, comparisons like == None, code that can't be parsed
+    "E4", "E7", "E9",  # imports out of place, comparisons like `== None`, code that can't be parsed
     "F",  # unused imports and variables, undefined names
     "I",  # imports in one sorted order
-    "B",  # likely bugs: mutable default arguments, zip() without strict=, loop variables caught in closures
+    "B",  # likely bugs: mutable default arguments, `zip()` without `strict=`, loop variables caught in closures
     "UP",  # older syntax where Python 3.14 has a plainer form
     "TID251",  # pandas or numpy outside the microdata code (the banned-api list in this file)
     "C4",  # comprehensions and collection calls not written the plain way
-    "PIE",  # needless pass, duplicate keys, redundant prefixes and spreads
+    "PIE",  # needless `pass`, duplicate keys, redundant prefixes and spreads
     "SIM",  # conditions and blocks that have a simpler form
-    "PERF",  # loops that build a list item by item, needless list() and .items() calls
-    "RUF",  # mutable class defaults, implicit Optional, unused noqa; look-alike letters allowed: Greek text is intended
-    "A",  # names that hide a builtin (id, type, input, ...)
-    "PTH",  # os.path and open() where pathlib does the job
+    "PERF",  # loops that build a list item by item, needless `list()` and `.items()` calls
+    "RUF",  # mutable class defaults, implicit `Optional`, unused `noqa`; look-alike letters allowed: Greek text is intended
+    "A",  # names that hide a builtin (`id`, `type`, `input`, ...)
+    "PTH",  # `os.path` and `open()` where `pathlib` does the job
     "BLE",  # `except Exception` where any failure is caught without the reason on the line
     "DTZ",  # datetimes without a time zone, unless the line says why naive is meant
 ]
