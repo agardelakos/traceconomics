@@ -137,6 +137,74 @@ ignore = [
 # Keep `from x import a, b as c` on one line, as the code writes it (one noqa covers the line).
 combine-as-imports = true
 
+[tool.mypy]
+# The package only; the tests may follow later.
+files = ["src"]
+# The Python the project runs (the release the VM's image pins).
+python_version = "3.14"
+# Above mypy's defaults for the whole package: the bodies of functions without annotations are
+# checked too (otherwise an unannotated function is skipped silently), and an ignore or a cast
+# that no longer does anything is reported, so none outlives its reason.
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+# An `# type: ignore` names the error it silences (and the line gives the reason), like a noqa.
+enable_error_code = ["ignore-without-code"]
+
+# The ratchet: these modules are checked in strict mode. The list only grows: a module that passes
+# is added, none is taken off. `strict = true` can't be used here: in an override it still switches
+# strict mode on for every module, so the flags it stands for are listed one by one (the ones that
+# are not already on above; tests/test_lint_config.py keeps the list complete).
+[[tool.mypy.overrides]]
+module = [
+    "traceconomics.archive.local_only",
+    "traceconomics.backfill",
+    "traceconomics.backup",
+    "traceconomics.catalog",
+    "traceconomics.checks",
+    "traceconomics.engine.*",
+    "traceconomics.export.bibliography",
+    "traceconomics.local.bootstrap",
+    "traceconomics.local.calibration",
+    "traceconomics.local.groups",
+    "traceconomics.mapping_tables",
+    "traceconomics.notify",
+    "traceconomics.references",
+    "traceconomics.schedule",
+    "traceconomics.sources.aade.*",
+    "traceconomics.sources.ec_empl",
+    "traceconomics.sources.elstat.calendar_pdf",
+    "traceconomics.sources.elstat.history",
+    "traceconomics.sources.elstat.original07",
+    "traceconomics.sources.oet_local",
+    "traceconomics.sources.terms",
+    "traceconomics.store.db",
+    "traceconomics.store.query",
+    "traceconomics.testresults",
+    "traceconomics.validate.compare",
+]
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+warn_return_any = true
+implicit_reexport = false
+strict_equality = true
+extra_checks = true
+
+# The command line's one long dispatcher reuses short names (r, d, line) from command to command,
+# each with its own type: allowed there, and only there.
+[[tool.mypy.overrides]]
+module = ["traceconomics.cli"]
+allow_redefinition = true
+
+# xlrd ships no type information and has no stubs package; its values are treated as Any.
+[[tool.mypy.overrides]]
+module = ["xlrd"]
+ignore_missing_imports = true
+
 [tool.coverage.html]
 # Each line's layers and tests, shown in the HTML report.
 show_contexts = true
