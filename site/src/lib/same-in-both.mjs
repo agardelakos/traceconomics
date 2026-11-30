@@ -15,12 +15,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { figuresIn } from "./quoted-figures.mjs";
 
+/** @type {Record<string, string>} */
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " ", "#160": " " };
 
 /** What a reader sees or hears on a page: its text (scripts and styles left out), and its
- * aria-label and title attributes, which screen readers read out. */
+ * aria-label and title attributes, which screen readers read out.
+ * @param {string} html
+ */
 export function pageText(html) {
-  const decode = (s) => s.replace(/&(amp|lt|gt|quot|#39|nbsp|#160);/g, (_, e) => ENTITIES[e]);
+  const decode = (/** @type {string} */ s) =>
+    s.replace(/&(amp|lt|gt|quot|#39|nbsp|#160);/g, (_, /** @type {string} */ e) => ENTITIES[e]);
   const attrs = [...html.matchAll(/\s(?:aria-label|title)="([^"]*)"/g)].map((m) => m[1]);
   const text = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ");
   return decode([text, ...attrs].join(" "));
@@ -30,6 +34,9 @@ export function pageText(html) {
  * The figures on one page that read the same in both builds, apart from the `explained` ones
  * (typed in the text, or allowed). Place by place when both pages show as many figures; otherwise
  * every figure of the first that the second shows too.
+ * @param {string} htmlA
+ * @param {string} htmlB
+ * @param {Set<string>} [explained]
  */
 export function sameOnPage(htmlA, htmlB, explained = new Set()) {
   const a = figuresIn(pageText(htmlA));
@@ -39,8 +46,12 @@ export function sameOnPage(htmlA, htmlB, explained = new Set()) {
   return same.filter((f) => !explained.has(f));
 }
 
-/** The HTML pages under a folder, relative to it, sorted. */
+/**
+ * The HTML pages under a folder, relative to it, sorted.
+ * @param {string} dir
+ */
 export function pages(dir) {
+  /** @type {(d: string) => string[]} */
   const walk = (d) =>
     fs
       .readdirSync(d, { withFileTypes: true })
@@ -57,13 +68,18 @@ export function pages(dir) {
 }
 
 /** Every page's figures that read the same in the two builds: [{ page, figures }], and the pages
- * only one build has. */
+ * only one build has.
+ * @param {string} dirA
+ * @param {string} dirB
+ * @param {Set<string>} [explained]
+ */
 export function sameInBoth(dirA, dirB, explained = new Set()) {
   const a = pages(dirA);
   const b = new Set(pages(dirB));
+  /** @type {{ page: string, figures: string[] }[]} */
   const found = [];
   for (const page of a.filter((p) => b.has(p))) {
-    const read = (dir) => fs.readFileSync(path.join(dir, page), "utf-8");
+    const read = (/** @type {string} */ dir) => fs.readFileSync(path.join(dir, page), "utf-8");
     const figures = sameOnPage(read(dirA), read(dirB), explained);
     if (figures.length) found.push({ page, figures });
   }

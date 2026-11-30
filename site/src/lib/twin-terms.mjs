@@ -18,11 +18,37 @@ import path from "node:path";
 import yaml from "js-yaml";
 import { loadTerms, matcher, norm } from "./glossary-terms.mjs";
 
+/** @typedef {import("./glossary-terms.mjs").Term} Term */
+/** @typedef {import("./glossary-terms.mjs").Matcher} Matcher */
+/**
+ * One English text and its Greek twin.
+ * @typedef {{ id: string, en: string, el: string }} Pair
+ */
+/**
+ * A term the `from` language uses in a pair and its twin doesn't.
+ * @typedef {{ id: string, term: string }} Miss
+ */
+
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(fs.readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
+
 // Frontmatter fields a reader sees. `forms` and `other` are left out: they hold the term itself
 // in both languages, so they would always match.
 const SHOWN = ["term", "short", "title", "summary"];
 
-/** Text with what a reader never sees removed: link targets, HTML tags, code, placeholders. */
+/**
+ * Text with what a reader never sees removed: link targets, HTML tags, code, placeholders.
+ * @param {string} text
+ */
 export function visible(text) {
   return text
     .replace(/\]\([^)]*\)/g, "]")
@@ -31,7 +57,10 @@ export function visible(text) {
     .replace(/\{[^}]*\}/g, " ");
 }
 
-/** A heading as an id: lower case, letters and digits joined by hyphens. */
+/**
+ * A heading as an id: lower case, letters and digits joined by hyphens.
+ * @param {string} heading
+ */
 export function slug(heading) {
   return heading
     .toLowerCase()
@@ -39,12 +68,17 @@ export function slug(heading) {
     .replace(/^-|-$/g, "");
 }
 
-/** One Markdown page as [part, text] pairs: its shown frontmatter fields, then its sections. */
+/**
+ * One Markdown page as [part, text] pairs: its shown frontmatter fields, then its sections.
+ * @param {string} markdown
+ */
 export function parts(markdown) {
   const front = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  const data = front ? (yaml.load(front[1]) ?? {}) : {};
+  const data = /** @type {Record<string, unknown>} */ (front ? (yaml.load(front[1]) ?? {}) : {});
+  /** @type {[string | null, string][]} */
   const out = SHOWN.filter((k) => typeof data[k] === "string").map((k) => [k, data[k]]);
   const body = front ? markdown.slice(front[0].length) : markdown;
+  /** @type {{ heading: string | null, lines: string[] }[]} */
   const sections = [{ heading: null, lines: [] }];
   for (const line of body.split(/\r?\n/)) {
     const h = line.match(/^#{1,6}\s+(.*)$/);
@@ -58,12 +92,16 @@ export function parts(markdown) {
 /**
  * The pairs of one page: [{ id, en, el }]. Ids name the English heading's slug (a second heading
  * with the same slug gets "-2"), "intro" for the text before the first heading, or the field name.
+ * @param {string} id
+ * @param {string} en
+ * @param {string} el
  */
 export function pagePairs(id, en, el) {
   const a = parts(en);
   const b = parts(el);
   const bodyA = a.filter(([k]) => !SHOWN.includes(k));
   const bodyB = b.filter(([k]) => !SHOWN.includes(k));
+  /** @type {Pair[]} */
   const out = [];
   for (const [k, text] of a.filter(([k]) => SHOWN.includes(k))) {
     const twin = b.find(([j]) => j === k);
@@ -77,6 +115,7 @@ export function pagePairs(id, en, el) {
     });
     return out;
   }
+  /** @type {Map<string, number>} */
   const seen = new Map();
   bodyA.forEach(([heading, text], i) => {
     let s = heading === null ? "intro" : slug(heading) || "section";
@@ -88,11 +127,17 @@ export function pagePairs(id, en, el) {
   return out;
 }
 
-/** Every English/Greek pair of the site: interface strings, then content pages, in a fixed order. */
+/**
+ * Every English/Greek pair of the site: interface strings, then content pages, in a fixed order.
+ * @param {string} srcDir
+ */
 export function loadPairs(srcDir) {
+  /** @type {Pair[]} */
   const out = [];
-  const en = JSON.parse(fs.readFileSync(path.join(srcDir, "i18n", "en.json"), "utf-8"));
-  const el = JSON.parse(fs.readFileSync(path.join(srcDir, "i18n", "el.json"), "utf-8"));
+  /** @type {Record<string, string>} */
+  const en = readJson(path.join(srcDir, "i18n", "en.json"));
+  /** @type {Record<string, string>} */
+  const el = readJson(path.join(srcDir, "i18n", "el.json"));
   for (const k of Object.keys(en).sort())
     if (typeof el[k] === "string") out.push({ id: `i18n:${k}`, en: en[k], el: el[k] });
   const content = path.join(srcDir, "content");
@@ -114,8 +159,13 @@ export function loadPairs(srcDir) {
   return out;
 }
 
-/** The slugs of the terms a text uses. */
+/**
+ * The slugs of the terms a text uses.
+ * @param {string} text
+ * @param {Matcher} m
+ */
 export function termsIn(text, m) {
+  /** @type {Set<string>} */
   const found = new Set();
   for (const hit of visible(text).matchAll(m.re)) {
     const t = m.owner.get(norm(hit[0]));
@@ -128,11 +178,16 @@ export function termsIn(text, m) {
  * The pairs where the `from` language uses a term and its twin uses none of that term's forms:
  * [{ id, term }], in pair order then term order. `from` and `to` are "en" or "el"; `terms` holds
  * both languages' glossary terms ({ en, el }).
+ * @param {Pair[]} pairs
+ * @param {{ en: Term[], el: Term[] }} terms
+ * @param {"en" | "el"} [from]
+ * @param {"en" | "el"} [to]
  */
 export function misses(pairs, terms, from = "en", to = from === "en" ? "el" : "en") {
   const mFrom = matcher(terms[from]);
   const mTo = matcher(terms[to]);
   const known = new Set(terms[to].map((t) => t.slug));
+  /** @type {Miss[]} */
   const out = [];
   for (const p of pairs) {
     const there = termsIn(p[to], mTo);
@@ -143,17 +198,22 @@ export function misses(pairs, terms, from = "en", to = from === "en" ? "el" : "e
   return out;
 }
 
-/** Both languages' glossary terms. */
+/**
+ * Both languages' glossary terms.
+ * @param {string} srcDir
+ */
 export function loadGlossary(srcDir) {
   const dir = path.join(srcDir, "content", "glossary");
   return { en: loadTerms(dir, "en"), el: loadTerms(dir, "el") };
 }
 
-const key = (m) => `${m.id} ${m.term}`;
+const key = (/** @type {Miss} */ m) => `${m.id} ${m.term}`;
 
 /**
  * Today's misses against the allow-list: `fresh` are misses not on it (the check fails), `stale`
  * are entries that no longer miss (the check fails too, so the list can only shrink).
+ * @param {Miss[]} found
+ * @param {Miss[]} allowed
  */
 export function compare(found, allowed) {
   const allow = new Set(allowed.map(key));
@@ -164,8 +224,12 @@ export function compare(found, allowed) {
   };
 }
 
-/** The allow-list file: { entries: [{ id, term }] }. */
+/**
+ * The allow-list file: { entries: [{ id, term }] }.
+ * @param {string} file
+ */
 export function loadAllowList(file) {
-  const data = JSON.parse(fs.readFileSync(file, "utf-8"));
+  /** @type {{ entries?: Miss[] }} */
+  const data = readJson(file);
   return data.entries ?? [];
 }

@@ -11,7 +11,7 @@ import { eur } from "../../lib/income";
 import { LANGS, href, month, t, type Lang } from "../../lib/i18n";
 import CountryCards from "../../components/CountryCards.astro";
 import TopicCards from "../../components/TopicCards.astro";
-import { topicHref, countryHref, topic } from "../../lib/topics";
+import { topicHref, countryHref, topic, type Topic } from "../../lib/topics";
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -115,7 +115,7 @@ const promises = phrases.map((phrase, i) => ({
       <h2 id="topics-h">{t(lang, "hub.topics.start")}</h2>
       <TopicCards
         lang={lang}
-        link={(tp) => (tp.status === "live" ? topicHref(lang, tp.slug) : null)}
+        link={(tp: Topic) => (tp.status === "live" ? topicHref(lang, tp.slug) : null)}
       />
     </section>
 

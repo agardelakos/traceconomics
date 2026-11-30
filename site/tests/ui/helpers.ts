@@ -19,8 +19,8 @@ export { month, num, type Lang } from "../../src/lib/format";
 
 // The language files, read as the site's src/lib/i18n.ts reads them (Node won't import JSON from
 // that module without an import attribute, so the lookup is repeated here, just as strict).
-const strings = (name: string) =>
-  JSON.parse(readFileSync(new URL(`../../src/i18n/${name}.json`, import.meta.url), "utf-8"));
+const strings = <T = Record<string, string>>(name: string) =>
+  JSON.parse(readFileSync(new URL(`../../src/i18n/${name}.json`, import.meta.url), "utf-8")) as T;
 const STRINGS: Record<Lang, Record<string, string>> = { el: strings("el"), en: strings("en") };
 /**
  * A test's case: its stable ID and its Given/When/Then, as Playwright annotations, so the case is
@@ -53,7 +53,7 @@ export function gwt(c: {
 
 export const LANGS: Lang[] = ["el", "en"];
 /** The languages offered to readers; the others are built but not linked. */
-export const OFFERED: Lang[] = strings("languages").offered;
+export const OFFERED = strings<{ offered: Lang[] }>("languages").offered;
 
 /** A text in a site language, as the site shows it. A missing key is an error. */
 export function t(lang: Lang, key: string, vars: Record<string, string | number> = {}): string {
@@ -75,7 +75,7 @@ export const m1 = (lang: string, rest = "") => `/${lang}/gr/inflation-by-group/$
 export async function json<T = unknown>(request: APIRequestContext, path: string): Promise<T> {
   const response = await request.get(path);
   expect(response.status(), path).toBe(200);
-  return response.json();
+  return response.json() as Promise<T>;
 }
 
 interface Fixtures {
@@ -140,14 +140,14 @@ export const test = base.extend<Fixtures>({
       };
       const goto = page.goto.bind(page);
       const reload = page.reload.bind(page);
-      page.goto = (async (...args: Parameters<Page["goto"]>) => {
+      page.goto = async (...args: Parameters<Page["goto"]>) => {
         await flush();
         return goto(...args);
-      }) as Page["goto"];
-      page.reload = (async (...args: Parameters<Page["reload"]>) => {
+      };
+      page.reload = async (...args: Parameters<Page["reload"]>) => {
         await flush();
         return reload(...args);
-      }) as Page["reload"];
+      };
       await use({ flush });
       await stop().catch(() => {}); // the test may have closed the page
       if (!entries.length) return;

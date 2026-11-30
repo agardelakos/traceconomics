@@ -30,16 +30,27 @@ const allowed = loadAllowList(path.join(src, "i18n", "terms-allow.json"));
 const { fresh } = compare(misses(pairs, terms), allowed);
 const isFresh = new Set(fresh.map((m) => `${m.id} ${m.term}`));
 
+/** @typedef {ReturnType<typeof misses>[number]} Miss */
+
+/** @param {string} text */
 const quote = (text) =>
   text
     .trim()
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n");
+/** @type {string[]} */
 const lines = [];
+/**
+ * @param {string} title
+ * @param {"en" | "el"} from
+ * @param {"en" | "el"} to
+ * @param {string} intro
+ */
 const section = (title, from, to, intro) => {
   const found = misses(pairs, terms, from, to);
   lines.push(`## ${title} (${found.length})`, "", intro, "");
+  /** @type {Map<string, Miss[]>} */
   const groups = new Map();
   for (const m of found) groups.set(m.term, [...(groups.get(m.term) ?? []), m]);
   const order = [...groups.keys()].sort(

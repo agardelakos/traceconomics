@@ -67,8 +67,8 @@ describe("calculator parity with the published series", () => {
   );
 
   if (!existsSync(calcPath) || !existsSync(seriesPath)) return;
-  const data: CalculatorData = JSON.parse(readFileSync(calcPath, "utf-8"));
-  const series: SeriesFile = JSON.parse(readFileSync(seriesPath, "utf-8"));
+  const data = JSON.parse(readFileSync(calcPath, "utf-8")) as CalculatorData;
+  const series = JSON.parse(readFileSync(seriesPath, "utf-8")) as SeriesFile;
   const from = `${data.first_year}-01`;
 
   for (const preset of Object.keys(data.presets)) {

@@ -5,7 +5,7 @@ import Base from "../../layouts/Base.astro";
 import Breadcrumb from "../../components/ui/Breadcrumb.astro";
 import { LANGS, t, type Lang } from "../../lib/i18n";
 import TopicCards from "../../components/TopicCards.astro";
-import { topicHref } from "../../lib/topics";
+import { topicHref, type Topic } from "../../lib/topics";
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -30,7 +30,7 @@ const lang = Astro.params.lang as Lang;
     <section class="stack gap-3">
       <TopicCards
         lang={lang}
-        link={(tp) => (tp.status === "live" ? topicHref(lang, tp.slug) : null)}
+        link={(tp: Topic) => (tp.status === "live" ? topicHref(lang, tp.slug) : null)}
       />
     </section>
   </article>

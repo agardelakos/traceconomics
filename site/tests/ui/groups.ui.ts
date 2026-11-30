@@ -7,6 +7,7 @@
 // here we check the page shows what they give.
 import { readFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
+import type { HouseholdTypesFile, IncomeLimitsFile } from "../../src/lib/data";
 import {
   amount,
   equivalentSize,
@@ -24,9 +25,9 @@ const limits = JSON.parse(
     new URL("../../public/data/v1/gr/m1/latest/income-limits.json", import.meta.url),
     "utf-8",
   ),
-);
+) as IncomeLimitsFile;
 type Source = "ours" | "eurostat";
-const TOP: Record<string, number> = limits.ours.top_cutoffs;
+const TOP = limits.ours.top_cutoffs;
 const PAGE = m1("en", "groups/");
 
 const finder = (page: Page) => page.locator("#find");
@@ -306,8 +307,8 @@ test.describe("the group finder", () => {
 test.describe("the income panel", () => {
   /** The rows as the page should show them. */
   function expected(size: number, unit: Unit, source: Source = "ours") {
-    const cut: Record<string, number> =
-      limits[source][unit === "pps" ? "top_cutoffs_pps" : "top_cutoffs"];
+    // Tests in PPS skip themselves when the file has no PPS limits.
+    const cut = limits[source][unit === "pps" ? "top_cutoffs_pps" : "top_cutoffs"]!;
     return ranges(cut, size).map((r) =>
       (["year", "month"] as const).map((per) => {
         const d = per === "year" ? 1 : 12;
@@ -454,9 +455,7 @@ test.describe("the income panel", () => {
     async ({ page }) => {
       const ours = limits.ours;
       await page.goto(PAGE);
-      const ses = Object.values(ours.se as Record<string, number | null>).filter(
-        (v): v is number => v !== null,
-      );
+      const ses = Object.values(ours.se).filter((v): v is number => v !== null);
       await expect(panel(page).locator('[data-income-role="ours-note"]')).toHaveText(
         t("en", "income.source.ours_note", {
           survey: ours.survey_year,
@@ -531,7 +530,7 @@ test.describe("household types", () => {
       new URL("../../public/data/v1/gr/m1/latest/household-types.json", import.meta.url),
       "utf-8",
     ),
-  );
+  ) as HouseholdTypesFile;
 
   test(
     "each type's share of households and its surveyed households, from the file",
@@ -547,9 +546,7 @@ test.describe("household types", () => {
     async ({ page }) => {
       await page.goto(PAGE);
       const section = page.locator("#household");
-      for (const [k, v] of Object.entries(
-        types.groups as Record<string, { share: number; households: string }>,
-      )) {
+      for (const [k, v] of Object.entries(types.groups)) {
         await expect(section.locator(`[data-household-share="${k}"]`)).toHaveText(
           pct("en", v.share * 100),
         );

@@ -16,7 +16,10 @@
 //
 // Plain JavaScript, like final-n.mjs, so the site checks can load it without a build.
 
-/** The declarations of a style attribute's value, with `${...}` parts read as one value. */
+/**
+ * The declarations of a style attribute's value, with `${...}` parts read as one value.
+ * @param {string} value
+ */
 function declarations(value) {
   return value
     .replace(/\$\{[^}]*\}/g, "X")
@@ -28,10 +31,13 @@ function declarations(value) {
 /**
  * Problems in one .astro source, each a sentence naming what to do instead.
  * `file` is the path from the site's folder (src/...), with forward slashes.
+ * @param {string} file
+ * @param {string} text
  */
 export function sourceProblems(file, text) {
+  /** @type {string[]} */
   const found = [];
-  const line = (index) => text.slice(0, index).split("\n").length;
+  const line = (/** @type {number} */ index) => text.slice(0, index).split("\n").length;
   for (const m of text.matchAll(/\sstyle=(?:"([^"]*)"|\{`([^`]*)`\}|\{([^}]*)\})/g)) {
     const value = m[1] ?? m[2];
     if (value === undefined) {
@@ -68,7 +74,10 @@ export function sourceProblems(file, text) {
 // a longer first part, so they never match.
 const INNER = /^\/[a-z]{2}\/[a-z]{2}\/[a-z0-9-]+\/[a-z0-9-]+\/[^/]+\//;
 
-/** Whether a built page's address is a page inside a section of a topic for one country. */
+/**
+ * Whether a built page's address is a page inside a section of a topic for one country.
+ * @param {string} address
+ */
 export function isInnerPage(address) {
   return INNER.test(address);
 }
@@ -76,6 +85,8 @@ export function isInnerPage(address) {
 /**
  * Problems with the bar's third row on one built page: none for a page that isn't inside a
  * section; otherwise exactly one strip, with exactly one item marked as the page being read.
+ * @param {string} address
+ * @param {string} html
  */
 export function stripProblems(address, html) {
   if (!isInnerPage(address)) return [];

@@ -22,7 +22,7 @@ export function readJson<T = unknown>(rel: string): T {
       `Missing ${file}: run "python -m traceconomics export site --out site/public/data" first.`,
     );
   }
-  return JSON.parse(fs.readFileSync(file, "utf-8"));
+  return JSON.parse(fs.readFileSync(file, "utf-8")) as T;
 }
 
 export interface GroupSeries {
@@ -117,10 +117,12 @@ export interface IncomeLimitsFile {
 export const incomeLimits = (country: string) =>
   readJson<IncomeLimitsFile>(`${m1Dir(country)}/income-limits.json`);
 /** Each household type's share of households and surveyed households, newest survey year. */
+export interface HouseholdTypesFile {
+  survey_year: number;
+  groups: Record<string, { share: number; households: string }>;
+}
 export const householdTypes = (country: string) =>
-  readJson<{ survey_year: number; groups: Record<string, { share: number; households: string }> }>(
-    `${m1Dir(country)}/household-types.json`,
-  );
+  readJson<HouseholdTypesFile>(`${m1Dir(country)}/household-types.json`);
 export const labels = () =>
   readJson<{ labels: Record<string, { en: string; el: string; kind: string | null }> }>(
     "labels/coicop18.json",

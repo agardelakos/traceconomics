@@ -132,7 +132,7 @@ describe("marking glossary terms", () => {
         p(a(text("πληθωρισμός")), text(" και ο πληθωρισμός")),
       );
       expect(mark(tree)).toEqual(["inflation"]);
-      expect((tree.children![0].children![0] as Node).type).toBe("text");
+      expect(tree.children![0].children![0].type).toBe("text");
       expect(tree.children![1].children![0]).toEqual(a(text("πληθωρισμός")));
       expect(labels(tree)).toEqual(["πληθωρισμός"]);
     },

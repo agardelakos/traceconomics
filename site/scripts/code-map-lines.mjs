@@ -36,7 +36,27 @@ import {
 const OUT = "coverage/code-map";
 const TMP = "coverage/code-map-tmp";
 
-/** The covered lines of raw coverage (a folder of monocart's raw data, or V8 entries). */
+/** @typedef {import("monocart-coverage-reports").V8CoverageEntry} V8CoverageEntry */
+/** @typedef {Record<string, number[]>} Lines {file: [line, …]} */
+
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
+
+/**
+ * The covered lines of raw coverage (a folder of monocart's raw data, or V8 entries).
+ * @param {string} name
+ * @param {{ inputDir?: string; entries?: V8CoverageEntry[] }} from
+ * @returns {Promise<Lines>}
+ */
 async function covered(name, { inputDir, entries }) {
   rmSync(TMP, { recursive: true, force: true });
   if (entries) {
@@ -52,8 +72,11 @@ async function covered(name, { inputDir, entries }) {
     sourceFilter,
     sourcePath,
   }).generate();
-  const cc = JSON.parse(readFileSync(`${TMP}/out/codecov.json`, "utf-8")).coverage;
+  /** @type {{ coverage: Record<string, Record<string, number | string>> }} */
+  const codecov = readJson(`${TMP}/out/codecov.json`);
+  const cc = codecov.coverage;
   rmSync(TMP, { recursive: true, force: true });
+  /** @type {Lines} */
   const out = {};
   for (const [f, lines] of Object.entries(cc)) {
     const hit = Object.entries(lines)
@@ -64,13 +87,18 @@ async function covered(name, { inputDir, entries }) {
   return out;
 }
 
-/** {file: [line, …]}: the source lines that have code in the built scripts (dist/_astro). */
+/**
+ * {file: [line, …]}: the source lines that have code in the built scripts (dist/_astro).
+ * @returns {Lines}
+ */
 function bundledLines(dir = "dist/_astro") {
+  /** @type {Record<string, Set<number>>} */
   const out = {};
   for (const f of readdirSync(dir)
     .filter((f) => f.endsWith(".js.map"))
     .sort()) {
-    const map = JSON.parse(readFileSync(join(dir, f), "utf-8"));
+    /** @type {{ mappings: string; sources: string[] }} */
+    const map = readJson(join(dir, f));
     for (const [s, l] of mappings(map.mappings)) {
       const name = map.sources[s];
       if (sourceFilter(name)) (out[sourcePath(name)] ??= new Set()).add(l + 1);
@@ -79,7 +107,10 @@ function bundledLines(dir = "dist/_astro") {
   return sorted(out);
 }
 
-/** The Vitest files, as the repository names them. */
+/**
+ * The Vitest files, as the repository names them.
+ * @returns {string[]}
+ */
 function vitestFiles(dir = "src") {
   return readdirSync(dir, { withFileTypes: true })
     .flatMap((e) => {
@@ -90,6 +121,10 @@ function vitestFiles(dir = "src") {
     .sort();
 }
 
+/**
+ * @param {string} name
+ * @param {object} data
+ */
 function write(name, data) {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(`${OUT}/${name}.json`, JSON.stringify(data) + "\n");
@@ -100,12 +135,14 @@ const [what, arg] = process.argv.slice(2);
 
 if (what === "lines") {
   write("lines", lcovLines("coverage/report/lcov.info"));
+  /** @type {Record<string, Lines>} */
   const layers = {};
   for (const layer of ["unit", "integration", "e2e"])
     layers[layer] = lcovLines(`coverage/layers/${layer}/lcov.info`, { ranOnly: true });
   write("layers", layers);
   write("bundled", bundledLines());
 } else if (what === "vitest") {
+  /** @type {Record<string, { layer: string; lines: Lines }>} */
   const out = {};
   for (const [i, file] of vitestFiles().entries()) {
     const dir = `coverage/vitest-file/${i}`;
@@ -129,10 +166,13 @@ if (what === "lines") {
   }
   write("vitest", out);
 } else if (what === "playwright") {
+  /** @type {Record<string, Lines>} */
   const out = {};
   for (const test of existsSync(CODE_MAP_DIR) ? readdirSync(CODE_MAP_DIR).sort() : []) {
     const dir = `${CODE_MAP_DIR}/${test}`;
-    const { id, title } = JSON.parse(readFileSync(`${dir}/case.json`, "utf-8"));
+    /** @type {{ id?: string; title: string }} */
+    const testCase = readJson(`${dir}/case.json`);
+    const { id, title } = testCase;
     const key = id ?? title; // every test carries a case; one without would be listed by its title
     const lines = await covered(test, { inputDir: `${dir}/.cache` });
     const into = (out[key] ??= {});
@@ -151,14 +191,18 @@ if (what === "lines") {
 } else if (what === "selenium" && arg) {
   // Sources are written once per Chrome (they repeat in every test); each script's source map comes
   // from the build, since the test server is gone by now.
+  /** @type {Record<string, string>} */
   const sources = {};
   for (const f of readdirSync(arg).filter((f) => f.startsWith("sources-")))
-    Object.assign(sources, JSON.parse(readFileSync(join(arg, f), "utf-8")));
+    Object.assign(sources, readJson(join(arg, f)));
+  /** @type {Record<string, Lines>} */
   const out = {};
   for (const f of readdirSync(arg)
     .filter((f) => f.startsWith("test-"))
     .sort()) {
-    const { node, entries } = JSON.parse(readFileSync(join(arg, f), "utf-8"));
+    /** @type {{ node: string; entries: V8CoverageEntry[] }} */
+    const test = readJson(join(arg, f));
+    const { node, entries } = test;
     const full = entries
       .filter((e) => sources[e.url] !== undefined)
       .map((e) => {
@@ -166,7 +210,7 @@ if (what === "lines") {
         return {
           ...e,
           source: sources[e.url],
-          ...(existsSync(map) ? { sourceMap: JSON.parse(readFileSync(map, "utf-8")) } : {}),
+          ...(existsSync(map) ? { sourceMap: /** @type {unknown} */ (readJson(map)) } : {}),
         };
       });
     if (!full.length) continue;

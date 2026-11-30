@@ -17,6 +17,28 @@
 import fs from "node:fs";
 import { loadPairs, visible } from "./twin-terms.mjs";
 
+/** @typedef {import("./twin-terms.mjs").Pair} Pair */
+/**
+ * A pair's figures, in each language.
+ * @typedef {{ id: string, en: string[], el: string[] }} Quoted
+ */
+/**
+ * An allow-list entry: a pair's figures and the kind of figure they are.
+ * @typedef {{ id: string, kind: string, en?: string[], el?: string[] }} Entry
+ */
+
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(fs.readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
+
 /** The kinds of figure a sentence may quote, and why each is safe to type. */
 export const KINDS = {
   illustrative: "a made-up example that explains a method, not a measurement",
@@ -48,13 +70,20 @@ const UNIT = [
 // A range ("0.01–0.03 points", "5–10%") is one figure: both ends are typed.
 const FIGURE = new RegExp(String.raw`€\s?${NUM}|${NUM}(?:\s?[–-]\s?${NUM})?\s?(?:${UNIT})`, "giu");
 
-/** The figures with a unit in a text, as written (runs of spaces as one), in order. */
+/**
+ * The figures with a unit in a text, as written (runs of spaces as one), in order.
+ * @param {string} text
+ */
 export function figuresIn(text) {
   return [...visible(text).matchAll(FIGURE)].map((m) => m[0].replace(/\s+/gu, " "));
 }
 
-/** Every English/Greek pair that quotes a figure: [{ id, en: [...], el: [...] }], in pair order. */
+/**
+ * Every English/Greek pair that quotes a figure: [{ id, en: [...], el: [...] }], in pair order.
+ * @param {Pair[]} pairs
+ */
 export function quoted(pairs) {
+  /** @type {Quoted[]} */
   const out = [];
   for (const p of pairs) {
     const en = figuresIn(p.en);
@@ -64,12 +93,15 @@ export function quoted(pairs) {
   return out;
 }
 
-const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const same = (/** @type {string[]} */ a, /** @type {string[]} */ b) =>
+  a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
  * Today's figures against the allow-list. `fresh`: pairs with figures and no entry; `changed`:
  * pairs whose figures differ from their entry's; `stale`: entries whose pair quotes nothing now;
  * `unkinded`: entries without one of the KINDS. Any of them fails the check.
+ * @param {Quoted[]} found
+ * @param {Entry[]} allowed
  */
 export function compare(found, allowed) {
   const byId = new Map(allowed.map((e) => [e.id, e]));
@@ -85,12 +117,20 @@ export function compare(found, allowed) {
   };
 }
 
-/** The allow-list file: { entries: [{ id, kind, en: [...], el: [...] }] }. */
+/**
+ * The allow-list file: { entries: [{ id, kind, en: [...], el: [...] }] }.
+ * @param {string} file
+ */
 export function loadAllowList(file) {
-  return JSON.parse(fs.readFileSync(file, "utf-8")).entries ?? [];
+  /** @type {{ entries?: Entry[] }} */
+  const data = readJson(file);
+  return data.entries ?? [];
 }
 
-/** The whole site's figures (source folder `src`). */
+/**
+ * The whole site's figures (source folder `src`).
+ * @param {string} srcDir
+ */
 export function siteFigures(srcDir) {
   return quoted(loadPairs(srcDir));
 }

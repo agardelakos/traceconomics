@@ -117,7 +117,7 @@ export function draw(width0: number, spec: ChartSpec): Element[] {
     // One mark per label: Plot's dy is a constant, and each label has its own nudge.
     marks.push(
       Plot.text([e], {
-        x: (d) => date(axis[d.i]),
+        x: (d: (typeof ends)[number]) => date(axis[d.i]),
         y: "y",
         text: "label",
         textAnchor: "start",
@@ -141,7 +141,7 @@ export function draw(width0: number, spec: ChartSpec): Element[] {
       Plot.pointerX({
         x: "date",
         y: "v",
-        title: (p) =>
+        title: (p: (typeof points)[number]) =>
           `${spec.lines.find((l) => l.key === p.key)?.label}: ${num.format(p.v)}${spec.unit}`,
       }),
     ),
@@ -200,7 +200,7 @@ export function draw(width0: number, spec: ChartSpec): Element[] {
         Plot.pointerX({
           x: "date",
           y: "v",
-          title: (d) => `${spec.gap!.title}: ${num.format(d.v)}`,
+          title: (d: (typeof g)[number]) => `${spec.gap!.title}: ${num.format(d.v)}`,
         }),
       ),
     );

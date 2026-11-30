@@ -5,7 +5,7 @@
 import TopicCards from "../../../components/TopicCards.astro";
 import Base from "../../../layouts/Base.astro";
 import { LANGS, t, type Lang } from "../../../lib/i18n";
-import { countries, dataHref, topicHref } from "../../../lib/topics";
+import { countries, dataHref, topicHref, type Topic } from "../../../lib/topics";
 
 export function getStaticPaths() {
   return LANGS.flatMap((lang) => countries().map((country) => ({ params: { lang, country } })));
@@ -33,7 +33,7 @@ const name = t(lang, `country.${country}`);
       <h2 id="topics-h">{t(lang, "hub.topics")}</h2>
       <TopicCards
         lang={lang}
-        link={(tp) =>
+        link={(tp: Topic) =>
           tp.status === "live" && tp.countries.includes(country)
             ? topicHref(lang, tp.slug, country)
             : null

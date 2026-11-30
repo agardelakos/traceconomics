@@ -16,7 +16,7 @@ interface Config {
 }
 
 export function startIncome(root: HTMLElement): void {
-  const cfg: Config = JSON.parse(root.dataset.income!);
+  const cfg = JSON.parse(root.dataset.income!) as Config;
   const other = root.querySelector<HTMLElement>('[data-income-role="other"]')!;
   const sizeNote = root.querySelector<HTMLElement>('[data-income-role="size"]')!;
   const older = root.querySelector<HTMLInputElement>('input[name="older"]')!;

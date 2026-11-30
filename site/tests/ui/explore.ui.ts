@@ -139,7 +139,7 @@ test(
     ]);
 
     const axis = axisOf(file.start, file.end);
-    const lines = DEFAULT_GROUPS.map((g) => file.groups[dataKey(g)].rch_a as (number | null)[]);
+    const lines = DEFAULT_GROUPS.map((g) => file.groups[dataKey(g)].rch_a);
     const first = Math.min(
       ...lines.map((l) => l.findIndex((v) => v !== null)).filter((i) => i >= 0),
     );

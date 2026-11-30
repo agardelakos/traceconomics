@@ -10,19 +10,28 @@ export const FLOOR = 90;
 /** From this up the figure counts as good (green); between the two it is a warning (yellow). */
 export const GOOD = 95;
 
-/** The figure's standing: "low" (below FLOOR), "fair" or "good" (GOOD and up). */
+/**
+ * The figure's standing: "low" (below FLOOR), "fair" or "good" (GOOD and up).
+ * @param {number} pct
+ */
 export const standing = (pct) => (pct < FLOOR ? "low" : pct < GOOD ? "fair" : "good");
 
 const OURS = /(^|\/)src\/(scripts|lib|components|layouts|pages)\//;
 
-/** A source file we count. */
+/**
+ * A source file we count.
+ * @param {string} path
+ */
 export const sourceFilter = (path) =>
   !path.includes("node_modules") &&
   OURS.test(path) &&
   !/\.test\.ts$/.test(path) &&
   !/\.(json|css)$/.test(path);
 
-/** "…/site/src/lib/format.ts" → "src/lib/format.ts"; an .astro file's script block gets a readable name. */
+/**
+ * "…/site/src/lib/format.ts" → "src/lib/format.ts"; an .astro file's script block gets a readable name.
+ * @param {string} path
+ */
 export const sourcePath = (path) =>
   path
     .replace(/^.*?(src\/)/, "src/")

@@ -18,7 +18,7 @@ interface Config {
 }
 
 export function startFinder(root: HTMLElement): void {
-  const cfg: Config = JSON.parse(root.dataset.finder!);
+  const cfg = JSON.parse(root.dataset.finder!) as Config;
   const $ = <T extends HTMLElement>(role: string) =>
     root.querySelector<T>(`[data-find="${role}"]`)!;
   const value = (name: string) =>

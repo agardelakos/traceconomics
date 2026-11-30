@@ -13,6 +13,11 @@ const folder = process.argv[2] ?? "test-reports";
 // eslint-disable-next-line no-control-regex -- matches the terminal's colour codes (ESC [ … m) to strip them
 const ANSI = /\u001b\[[0-9;]*m/g;
 
+/** @typedef {import("@playwright/test/reporter").JSONReport} JSONReport */
+/** @typedef {import("@playwright/test/reporter").JSONReportSuite} JSONReportSuite */
+/** @typedef {{ passed: number; failed: number; skipped: number }} Tally */
+
+/** @param {string | undefined} text */
 function firstLine(text) {
   const line =
     String(text ?? "")
@@ -23,13 +28,36 @@ function firstLine(text) {
   return (line.length > 200 ? line.slice(0, 199) + "…" : line).replaceAll("|", "\\|");
 }
 
-function read(name) {
-  const path = join(folder, name);
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf-8")) : null;
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} path
+ * @returns {T}
+ */
+function readJson(path) {
+  /** @type {unknown} */
+  const value = JSON.parse(readFileSync(path, "utf-8"));
+  return /** @type {T} */ (value);
 }
 
+/**
+ * @template T
+ * @param {string} name
+ * @returns {T | null}
+ */
+function read(name) {
+  const path = join(folder, name);
+  return existsSync(path) ? readJson(path) : null;
+}
+
+/** @param {JSONReport} r */
 function playwright(r) {
+  /** @type {[string, string | undefined][]} */
   const failures = [];
+  /**
+   * @param {JSONReportSuite} suite
+   * @param {string[]} path
+   */
   const walk = (suite, path) => {
     for (const spec of suite.specs ?? []) {
       for (const t of spec.tests) {
@@ -45,7 +73,13 @@ function playwright(r) {
   // Errors outside any test (the server didn't start, a file didn't load).
   for (const e of r.errors ?? []) failures.push(["(outside the tests)", e.message]);
   // Per test file: what each area of the site got.
+  /** @type {[string, Tally][]} */
   const files = [];
+  /**
+   * @param {JSONReportSuite} suite
+   * @param {Tally} tally
+   * @returns {Tally}
+   */
   const count = (suite, tally) => {
     for (const spec of suite.specs ?? [])
       for (const t of spec.tests) {
@@ -58,6 +92,7 @@ function playwright(r) {
   };
   for (const s of r.suites ?? [])
     files.push([s.title, count(s, { passed: 0, failed: 0, skipped: 0 })]);
+  /** @type {Partial<JSONReport["stats"]>} */
   const st = r.stats ?? {};
   return {
     passed: st.expected ?? 0,
@@ -68,8 +103,10 @@ function playwright(r) {
   };
 }
 
+/** @type {JSONReport | null} */
 const data = read("playwright.json");
 const lines = ["## Browser tests (Playwright)", ""];
+/** @type {string[]} */
 const failed = [];
 if (!data) {
   lines.push("No results: it didn't run (an earlier step failed).");
@@ -104,9 +141,8 @@ if (data) {
   );
 }
 // The coverage count, when scripts/coverage.mjs ran (CI's coverage build).
-const coverage = existsSync("coverage/summary.json")
-  ? JSON.parse(readFileSync("coverage/summary.json", "utf-8"))
-  : null;
+/** @type {{ lines: { pct: number; covered: number; total: number }; standing: "good" | "fair" | "low"; notLoaded: string[] } | null} */
+const coverage = existsSync("coverage/summary.json") ? readJson("coverage/summary.json") : null;
 if (coverage) {
   const { pct, covered, total } = coverage.lines;
   const mark = {

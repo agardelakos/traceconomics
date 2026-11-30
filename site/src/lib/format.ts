@@ -76,7 +76,7 @@ export function month(lang: Lang, period: string, form: "nom" | "acc" = "nom"): 
 
 /** Fill {name} slots in a text. A missing value is an error, never an empty gap. */
 export function fill(text: string, vars: Record<string, string | number> = {}): string {
-  return text.replace(/\{(\w+)\}/g, (_, name) => {
+  return text.replace(/\{(\w+)\}/g, (_, name: string) => {
     if (!(name in vars)) throw new Error(`text "${text.slice(0, 40)}…" needs {${name}}`);
     return String(vars[name]);
   });

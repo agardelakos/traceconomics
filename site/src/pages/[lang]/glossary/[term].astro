@@ -1,6 +1,7 @@
 ---
 // One glossary term at a fixed address: its category, the plain sentence, the longer
 // explanation, related terms and the sources. The same address works in both languages.
+import type { InferGetStaticPropsType } from "astro";
 import { getCollection, render } from "astro:content";
 import SourceList from "../../../components/SourceList.astro";
 import Base from "../../../layouts/Base.astro";
@@ -25,6 +26,8 @@ export async function getStaticPaths() {
       })),
   );
 }
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const lang = Astro.params.lang as Lang;
 const { entry, names } = Astro.props;

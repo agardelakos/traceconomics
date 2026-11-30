@@ -3,6 +3,7 @@
 // says its finder needs one and still shows the income table, for one adult, in euros; Explore and
 // the calculator say they need one and link to the data files.
 import { readFileSync } from "node:fs";
+import type { IncomeLimitsFile } from "../../src/lib/data";
 import { amount, FIFTHS, ranges } from "../../src/lib/income";
 import { expect, gwt, m1, t, test } from "./helpers";
 
@@ -71,11 +72,13 @@ test(
   }),
   async ({ page }) => {
     // The page is built showing our limits, for one adult, in euros.
-    const cut = JSON.parse(
-      readFileSync(
-        new URL("../../public/data/v1/gr/m1/latest/income-limits.json", import.meta.url),
-        "utf-8",
-      ),
+    const cut = (
+      JSON.parse(
+        readFileSync(
+          new URL("../../public/data/v1/gr/m1/latest/income-limits.json", import.meta.url),
+          "utf-8",
+        ),
+      ) as IncomeLimitsFile
     ).ours.top_cutoffs;
     await page.goto(m1("en", "groups/"));
     await expect(page.getByText(t("en", "find.noscript"))).toBeVisible();

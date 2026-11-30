@@ -30,7 +30,7 @@ export interface Config {
 const SLIDER_MAX = 60; // percent of spending one category can take on the slider
 
 export async function start(root: HTMLElement): Promise<void> {
-  const cfg: Config = JSON.parse(root.dataset.config ?? "{}");
+  const cfg = JSON.parse(root.dataset.config ?? "{}") as Config;
   const L = cfg.lang;
   const t = (key: string, vars: Record<string, string | number> = {}) => {
     const text = cfg.strings[key];
@@ -48,7 +48,7 @@ export async function start(root: HTMLElement): Promise<void> {
   try {
     const res = await fetch(cfg.src);
     if (!res.ok) throw new Error(String(res.status));
-    data = await res.json();
+    data = (await res.json()) as CalculatorData;
   } catch {
     $("loading").replaceChildren(
       Object.assign(document.createElement("strong"), { textContent: t("chart.failed") }),
