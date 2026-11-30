@@ -348,7 +348,7 @@ def test_a_redirect_is_followed_and_recorded_where_robots_txt_allows(server, wai
     assert resp.manifest()["final_url"] == other + "/moved"
     paths = [p for p, _ in log]
     assert paths == ["/robots.txt", "/old", "/robots.txt", "/moved"]
-    with pytest.raises(FetchError, match="disallowed by robots.txt"):
+    with pytest.raises(FetchError, match=r"disallowed by robots\.txt"):
         client.download(url + "/away", tmp_path / "g")
     assert "/private/data" not in [p for p, _ in log]
     assert not (tmp_path / "g").exists()

@@ -104,12 +104,16 @@ def test_a_sevenzip_member_over_the_limit_or_missing_is_refused():
     Then the first raises a FormatError naming a.csv, its size and the limit
     And the second raises a FormatError naming the missing member
     """
-    with _seven_zip({"a.csv": b"a" * 100}) as z:
-        with pytest.raises(FormatError, match=r"a\.csv: unpacks to 100 bytes, over the limit of 99"):
-            unpack.sevenzip_members(z, ["a.csv"], limit=99)
-    with _seven_zip({"a.csv": b"a" * 100}) as z:
-        with pytest.raises(FormatError, match=r"not in the archive: \['nope\.csv'\]"):
-            unpack.sevenzip_members(z, ["nope.csv"])
+    with (
+        _seven_zip({"a.csv": b"a" * 100}) as z,
+        pytest.raises(FormatError, match=r"a\.csv: unpacks to 100 bytes, over the limit of 99"),
+    ):
+        unpack.sevenzip_members(z, ["a.csv"], limit=99)
+    with (
+        _seven_zip({"a.csv": b"a" * 100}) as z,
+        pytest.raises(FormatError, match=r"not in the archive: \['nope\.csv'\]"),
+    ):
+        unpack.sevenzip_members(z, ["nope.csv"])
 
 
 class _Understated:
@@ -134,6 +138,8 @@ def test_a_sevenzip_member_larger_than_stated_is_refused_not_cut_short():
     Then it raises a FormatError giving the bytes received and the size stated
     And no shortened copy of the member is returned
     """
-    with _seven_zip({"a.csv": b"a" * 100}) as z:
-        with pytest.raises(FormatError, match=r"a\.csv: unpacked to 100 bytes, but the archive states 90"):
-            unpack.sevenzip_members(_Understated(z), ["a.csv"], limit=95)
+    with (
+        _seven_zip({"a.csv": b"a" * 100}) as z,
+        pytest.raises(FormatError, match=r"a\.csv: unpacked to 100 bytes, but the archive states 90"),
+    ):
+        unpack.sevenzip_members(_Understated(z), ["a.csv"], limit=95)
