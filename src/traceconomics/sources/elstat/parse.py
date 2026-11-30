@@ -20,12 +20,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import cast
 
 import openpyxl
 import xlrd
 
-from traceconomics.checks import FormatError, examples, require
+from traceconomics.checks import FormatError, examples, require, require_not_none
 
 # Bump when parsing changes in a way that changes the output: the store then re-parses.
 PARSER_VERSION = "1"
@@ -133,15 +132,15 @@ def parse(path: Path) -> Table07:
     rows = _read_rows(path)
     require(len(rows) > 10, f"{path.name}: only {len(rows)} rows")
     title = " ".join(_text(v) for v in rows[0])
-    m = YEAR_IN_TITLE.search(title)
-    require(m is not None, f"{path.name}: no year in the title: {title[:100]!r}")
-    year = int(cast(re.Match[str], m).group(1))  # not None: required above
+    m = require_not_none(YEAR_IN_TITLE.search(title), f"{path.name}: no year in the title: {title[:100]!r}")
+    year = int(m.group(1))
     require("2020=100" in title, f"{path.name}: title doesn't say 2020=100 (base changed?): {title[:100]!r}")
     language = "el" if "έτους" in title else "en"
 
-    head_at = next((i for i, r in enumerate(rows[:8]) if _text(r[0]).upper().startswith("COICOP18")), None)
-    require(head_at is not None, f"{path.name}: no COICOP18 header row")
-    head_at = cast(int, head_at)  # not None: required above
+    head_at = require_not_none(
+        next((i for i, r in enumerate(rows[:8]) if _text(r[0]).upper().startswith("COICOP18")), None),
+        f"{path.name}: no COICOP18 header row",
+    )
     header = [_text(v).upper() for v in rows[head_at]]
     require("‰" in header[2], f"{path.name}: third column isn't the weights (‰): {header[2]!r}")
 

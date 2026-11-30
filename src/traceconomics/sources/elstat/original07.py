@@ -18,11 +18,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import cast
 
 import xlrd
 
-from traceconomics.checks import require
+from traceconomics.checks import require, require_not_none
 
 CODE = re.compile(r"^\d{2,7}$")
 BASE = re.compile(r"(\d{4})\s*=\s*100")
@@ -57,10 +56,9 @@ def parse(path: Path, year: int) -> Original07:
     """
     sheet = xlrd.open_workbook(path).sheet_by_index(0)
     title = " ".join(str(sheet.cell_value(0, c)) for c in range(sheet.ncols))
-    m = BASE.search(title)
-    require(m is not None, f"{Path(path).name}: no base year in the title")
+    m = require_not_none(BASE.search(title), f"{Path(path).name}: no base year in the title")
     require(str(year) in title, f"{Path(path).name}: the title doesn't name {year}")
-    t = Original07(year, cast(re.Match[str], m).group(1))  # not None: required above
+    t = Original07(year, m.group(1))
     for r in range(sheet.nrows):
         values = [sheet.cell_value(r, c) for c in range(3, 16)]
         if not all(isinstance(v, float) for v in values):

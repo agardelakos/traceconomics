@@ -42,7 +42,7 @@ import py7zr
 
 from traceconomics import unpack
 from traceconomics.archive.store import Archive
-from traceconomics.checks import require
+from traceconomics.checks import require, require_not_none
 from traceconomics.local.csv_table import to_csv
 from traceconomics.local.survey_tables import PUF_SOURCE, SILC, SILC_PUF, SOURCE as OUT_SOURCE, silc_fingerprint
 
@@ -84,10 +84,8 @@ def years(archive: Archive) -> dict[int, str]:
 
 def read(archive: Archive, year: int) -> dict[str, pd.DataFrame]:
     """The D, H and R sheets of a year's file, as text, read from the archived 7z in memory."""
-    dataset = years(archive).get(year)
-    require(dataset is not None, f"no archived SILC public use file for {year}")
-    # Not None: the dataset is required above, and it comes from the archive's own list.
-    rec = cast(dict, archive.latest(SOURCE, cast(str, dataset)))
+    dataset = require_not_none(years(archive).get(year), f"no archived SILC public use file for {year}")
+    rec = cast(dict, archive.latest(SOURCE, dataset))  # not None: the dataset is from the archive's own list
     path = archive.root / rec["path"]
     require(path.suffix.lower() == ".7z", f"{path.name}: expected a .7z archive")
     with py7zr.SevenZipFile(path) as z:
@@ -188,9 +186,9 @@ def run(archive: Archive, only: list[int] | None = None) -> list[dict]:
     found = years(archive)
     report = []
     for year in only or list(found):
-        rec = archive.latest(SOURCE, found.get(year, ""))
-        require(rec is not None, f"no archived SILC public use file for {year}")
-        rec = cast(dict, rec)  # not None: required above
+        rec = require_not_none(
+            archive.latest(SOURCE, found.get(year, "")), f"no archived SILC public use file for {year}"
+        )
         source_version = f"{SOURCE}/{found[year]}@{rec['sha256'][:12]}"
         t = table(read(archive, year), year, source_version)
         head = [

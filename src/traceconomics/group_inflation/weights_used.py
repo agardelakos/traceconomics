@@ -34,7 +34,7 @@ from typing import cast
 
 import duckdb
 
-from traceconomics.checks import require
+from traceconomics.checks import require, require_not_none
 from traceconomics.engine.chain import DROP, Prices
 from traceconomics.engine.tree import ancestors
 from traceconomics.group_inflation.prices import update_factor
@@ -170,9 +170,10 @@ def weights_used(
             # earlier prices to update from: its shares are used as they are.
             raw[leaf], paths[leaf] = share, []
             continue
-        f = update_factor(blocks, start, entry.survey, entry.year)
-        require(f is not None, f"{entry.year}: no index to price-update {leaf} (from {start}) since {entry.survey}")
-        f = cast(tuple[float, list[str]], f)  # not None: required above
+        f = require_not_none(
+            update_factor(blocks, start, entry.survey, entry.year),
+            f"{entry.year}: no index to price-update {leaf} (from {start}) since {entry.survey}",
+        )
         raw[leaf] = share * f[0]
         paths[leaf] = f[1]
     total = sum(raw.values())

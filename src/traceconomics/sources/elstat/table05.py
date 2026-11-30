@@ -22,11 +22,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import cast
 
 import openpyxl
 
-from traceconomics.checks import FormatError, require
+from traceconomics.checks import FormatError, require, require_not_none
 
 # Bump when parsing changes in a way that changes the output: the store then re-parses.
 PARSER_VERSION = "1"
@@ -111,9 +110,7 @@ def parse(path: Path) -> Table05:
     rows = _read_rows(path)
     require(len(rows) >= 18, f"{path.name}: only {len(rows)} rows, less than one block")
     title = " ".join(_text(v) for v in rows[0])
-    m = TITLE.search(title)
-    require(m is not None, f"{path.name}: not table 05's title: {title[:120]!r}")
-    m = cast(re.Match[str], m)  # not None: required above
+    m = require_not_none(TITLE.search(title), f"{path.name}: not table 05's title: {title[:120]!r}")
     first, last_year, last_month = int(m.group(1)), int(m.group(2)), m.group(3).capitalize()
     require(first == FIRST_YEAR, f"{path.name}: the table starts in {first}, not {FIRST_YEAR}")
     require(last_month in MONTHS, f"{path.name}: unknown month in the title: {last_month!r}")

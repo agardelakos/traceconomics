@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from traceconomics.archive.store import Archive
-from traceconomics.checks import require
+from traceconomics.checks import require, require_not_none
 from traceconomics.local import bootstrap, puf
 from traceconomics.local.groups import household_size
 from traceconomics.local.puf import Survey
@@ -152,10 +152,11 @@ def uncovered(
     for code, years in missing.items():
         if survey.year not in years:
             continue
-        published = table.purchases.get(code, {}).get(ALL)
-        require(published is not None, f"{survey.year}: listed missing item {code} isn't in table 1.03")
+        published = require_not_none(
+            table.purchases.get(code, {}).get(ALL), f"{survey.year}: listed missing item {code} isn't in table 1.03"
+        )
         ours = float((survey.purchases[code] * w).sum() / w.sum() / 12) if code in survey.purchases else 0.0
-        gaps[code] = cast(float, published) - ours  # not None: required above
+        gaps[code] = published - ours
     # The table's total purchases for all households: the code expects a number (as before).
     return sum(gaps.values()) / cast(float, table.purchases["00"][ALL]), gaps
 

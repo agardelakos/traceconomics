@@ -50,7 +50,7 @@ import py7zr
 
 from traceconomics import unpack
 from traceconomics.archive.store import Archive
-from traceconomics.checks import FormatError, require
+from traceconomics.checks import FormatError, require, require_not_none
 
 SOURCE = "elstat"
 HOUSEHOLD_FILE = re.compile(r"^hbs_h[hs]_basic_\d{4}.*\.csv$", re.IGNORECASE)
@@ -212,11 +212,10 @@ def read(archive: Archive, year: int) -> Survey:
 
     Raises `checks.FormatError` if the archive has no file for the year or the file isn't as expected.
     """
-    rec = archive.latest(SOURCE, dataset(year))
-    require(
-        rec is not None, f"no archived PUF for {year} ({SOURCE}/{dataset(year)}); add it with `traceconomics import`"
+    rec = require_not_none(
+        archive.latest(SOURCE, dataset(year)),
+        f"no archived PUF for {year} ({SOURCE}/{dataset(year)}); add it with `traceconomics import`",
     )
-    rec = cast(dict, rec)  # not None: required above
     path = archive.root / rec["path"]
     files = _members(path)
     hh_names = [n for n in files if HOUSEHOLD_FILE.match(n)]
