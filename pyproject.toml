@@ -98,6 +98,7 @@ select = [
     "E4", "E7", "E9", "F", "I", "B", "UP", "TID251",
     "C4",  # comprehensions and collection calls written the plain way
     "PIE",  # needless pass, duplicate keys, redundant prefixes and spreads
+    "SIM",  # simpler forms of the same conditions and blocks
 ]
 
 [tool.ruff.lint.per-file-ignores]

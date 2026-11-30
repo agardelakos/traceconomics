@@ -54,7 +54,7 @@ def test_a_swallowed_refusal_still_fails_the_test(monkeypatch):
     Then the sensor still holds the attempt, so the test fails at teardown
     """
     sensor = NetworkSensor(monkeypatch)
-    try:
+    try:  # noqa: SIM105  written out as the code under test would write it
         urllib.request.urlopen("http://example.invalid/", timeout=0.1)
     except Exception:  # the point: code under test may swallow everything
         pass

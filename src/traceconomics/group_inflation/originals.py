@@ -75,9 +75,8 @@ def _row_for(v1: str, t: Original07, previous=None, base: str | None = None) -> 
     division; with `previous`, the first that also has last year's December to link to."""
     for k in (4, 3, 2):
         code = v1[:k]
-        if code in t.months and t.weights.get(code):
-            if previous is None or previous.get(code, {}).get(base):
-                return code
+        if code in t.months and t.weights.get(code) and (previous is None or previous.get(code, {}).get(base)):
+            return code
     return None
 
 
