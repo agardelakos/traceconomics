@@ -12,6 +12,9 @@ approximately otherwise (2008, 2009 and 2014: monthly money income rounded to th
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import Any, cast
+
 import pandas as pd
 
 from traceconomics.archive.store import Archive
@@ -56,7 +59,8 @@ def baskets_with_hospital(archive: Archive, year: int, groups_wanted) -> tuple[d
     out = baskets_from(year, mapped, groups, groups_wanted)
     w = survey.households.weight
     share = float(
-        (euros * w).sum() / (mapped.purchases[[c for c in mapped.purchases if len(c) == 2]].sum(axis=1) * w).sum()
+        (euros * w).sum()
+        / (mapped.purchases[[c for c in cast(Iterable[str], mapped.purchases) if len(c) == 2]].sum(axis=1) * w).sum()
     )
     return out, how, share
 
@@ -76,7 +80,7 @@ def run(archive: Archive, con, groups_wanted=None) -> dict:
         extra, how, share = baskets_with_hospital(archive, year, set(groups_wanted))
         changed.update(extra)
         notes[year] = {"bands": how, "hospital_share_of_purchases": round(share, 4)}
-    report = {"surveys": notes, "series": {}}
+    report: dict[str, Any] = {"surveys": notes, "series": {}}
     rates = {}
     for g, label in groups_wanted:
         a = index.build(None, g, label, blocks=blocks, baskets=base)

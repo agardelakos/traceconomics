@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import csv
 import io
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 from traceconomics.checks import FormatError, require
 
@@ -24,7 +26,7 @@ PARSER_VERSION = "3"
 # shares; error bands before the tutoring option are for tutoring priced (the only option then).
 DEFAULTS = {"spending": "all", "tutoring": "priced"}
 
-FORMATS = {
+FORMATS: dict[str, dict[str, Any]] = {
     "oet-weights": {
         "dims": ("geo", "grouping", "group", "spending", "imputed_rent", "hh_weighting", "tutoring", "coicop18"),
         "measures": ("share", "se", "n_households_unweighted", "reliability"),
@@ -91,7 +93,7 @@ def _number(text: str) -> float | None:
         return None
 
 
-def rows(path: Path, fmt: str):
+def rows(path: Path, fmt: str) -> Iterator[tuple[Any, ...]]:
     """(*dims, measure, ref_period, value_text, value) for every value in the file."""
     spec = FORMATS[fmt]
     text = Path(path).read_text(encoding="utf-8")

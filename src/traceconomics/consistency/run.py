@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import csv
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 from traceconomics.checks import require
@@ -70,13 +71,14 @@ def all_questions(store_con) -> list[hbs.Question]:
     return found + questions.all_questions(store_con)
 
 
-def write(checks: list[Check], out: Path, questions: list[hbs.Question] = ()) -> list[Path]:
+def write(checks: list[Check], out: Path, questions: Sequence[hbs.Question] = ()) -> list[Path]:
     """Write each country's `m5/` folder: a CSV per check and per question, and `checks.json`.
 
     Returns the paths written.
     """
     written = []
-    for country in sorted({c.country for c in [*checks, *questions]}):
+    both: list[Check | hbs.Question] = [*checks, *questions]
+    for country in sorted({c.country for c in both}):
         folder = Path(out) / country / "m5"
         folder.mkdir(parents=True, exist_ok=True)
         mine = sorted((c for c in checks if c.country == country), key=lambda c: c.id)

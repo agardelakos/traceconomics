@@ -15,6 +15,7 @@ explanation. Report only: no pass or fail (the margin is tier C).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 from traceconomics.engine.rates import annual_average_rate
 from traceconomics.group_inflation import index
@@ -89,7 +90,7 @@ def v3(con, archive, spending: str = "purchases") -> list[V3Row]:
         o = annual_average_rate(official, y)
         a, b = annual_average_rate(l1.index, y), annual_average_rate(l2.index, y)
         if None not in (o, a, b):
-            rows.append(V3Row(y, o, a, b))
+            rows.append(V3Row(y, cast(float, o), cast(float, a), cast(float, b)))  # no None: checked above
     return rows
 
 
@@ -243,5 +244,7 @@ def seam(con, archive) -> dict[str, tuple[float, float]]:
         blocks = index.price_blocks(con, archive)
         a = link(u.weights, blocks[2010], "2010-12", "2010-01", price_with=u.price_with)
         b = link(u.weights, reissued, "2010-12", "2010-01", price_with=u.price_with)
+        # The code expects both links for 2010 (a missing one fails here, as before).
+        a, b = cast(float, a), cast(float, b)
         out[f"{s.grouping}/{s.group}"] = ((a - 1) * 100, (b - 1) * 100)
     return out

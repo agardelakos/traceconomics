@@ -918,6 +918,61 @@ def test_check_v4_fails_on_bruegel_and_reports_kepe(run, monkeypatch, no_store):
     assert code == 1 and out.strip().endswith("V4 FAILED (Bruegel, tier B).")
 
 
+def test_check_v6_fails_when_nothing_was_compared(run, monkeypatch, no_store):
+    """PY-CLI-058: check v6 reports a failure, not a crash, when no contribution was compared
+
+    Given a V6 result with nothing compared and so no worst difference
+    When check v6 is run
+    Then it prints that nothing was compared and that V6 failed
+    And it exits with code 1
+    """
+    from traceconomics.group_inflation import checks
+
+    monkeypatch.setattr(checks, "v6", lambda con, archive: SimpleNamespace(worst=None, exact=0, compared=0))
+    code, out = run("check", "v6")
+    assert "0/0 equal; nothing compared" in out
+    assert code == 1 and out.strip().endswith("V6 FAILED (nothing compared).")
+
+
+def test_check_v4_fails_when_a_quintile_has_no_month_compared(run, monkeypatch, no_store):
+    """PY-CLI-059: check v4 reports a failure, not a crash, for a quintile with no month compared
+
+    Given a Bruegel rebuild of two quintiles, one within the limits and one with no month compared
+    When check v4 is run
+    Then it prints the first quintile's result and that the second compared no month
+    And it still prints KEPE's report
+    And it exits with code 1
+    """
+    from traceconomics.group_inflation import benchmarks
+
+    monkeypatch.setattr(
+        benchmarks,
+        "v4_bruegel",
+        lambda con, archive: [
+            SimpleNamespace(
+                name="Bruegel Q1",
+                passed=True,
+                months=36,
+                worst_month=("2022-06", 10.0, 9.95),
+                annual={2022: (9.0, 9.0)},
+                provisional=[],
+            ),
+            SimpleNamespace(name="Bruegel Q5", passed=True, months=0, worst_month=None, annual={}, provisional=[]),
+        ],
+    )
+    pub = {k: {"2022": 9.9} for k in ("P20", "R20", "R10")}
+    monkeypatch.setattr(benchmarks, "kepe_published", lambda: {"chart1": pub})
+    rates = {k: {2022: 9.5} for k in ("P20", "R20", "R10")}
+    monkeypatch.setattr(
+        benchmarks, "v4_kepe", lambda con: {("purchases", "income"): {"rates": rates, "max_gap": 0.4, "mean_gap": 0.4}}
+    )
+    code, out = run("check", "v4")
+    assert "Bruegel Q1: PASS; 36 months, largest gap 0.05 pp (2022-06)" in out
+    assert "Bruegel Q5: FAIL; 0 months, none compared" in out
+    assert "purchases, ranking income: largest gap 0.40, mean 0.40" in out
+    assert code == 1 and out.strip().endswith("V4 FAILED (Bruegel, tier B).")
+
+
 def test_check_v5_prints_each_setting_gap(run, monkeypatch, no_store):
     """PY-CLI-032: check v5 prints each setting's gap for Bruegel and KEPE
 

@@ -38,7 +38,7 @@ MEASURES = {
 UNITS = {"returns": "NR"}  # every other measure is in euros
 
 
-def _text(v) -> str:
+def _text(v: object) -> str:
     return "" if v is None else str(v).strip()
 
 

@@ -44,6 +44,42 @@ PRETTIER = Path("site/.prettierrc.json")
 SITE_PACKAGE = Path("site/package.json")
 ESLINT = Path("site/eslint.config.mjs")
 STYLELINT = Path("site/stylelint.config.mjs")
+# Each Ruff rule set the page can describe: its name and its section of Ruff's docs (anchors checked
+# on 2026-11-30 at https://docs.astral.sh/ruff/rules/). Looked up by the set's code, else by its
+# letters (E4 -> E); a selected set with no entry here stops the page.
+RUFF_RULES = "https://docs.astral.sh/ruff/rules/"
+RUFF_SETS = {
+    "E": ("pycodestyle, errors only", RUFF_RULES + "#pycodestyle-e-w"),
+    "F": ("Pyflakes", RUFF_RULES + "#pyflakes-f"),
+    "I": ("isort", RUFF_RULES + "#isort-i"),
+    "B": ("flake8-bugbear", RUFF_RULES + "#flake8-bugbear-b"),
+    "UP": ("pyupgrade", RUFF_RULES + "#pyupgrade-up"),
+    "TID251": ("banned imports", RUFF_RULES + "banned-api/"),
+    "C4": ("flake8-comprehensions", RUFF_RULES + "#flake8-comprehensions-c4"),
+    "PIE": ("flake8-pie", RUFF_RULES + "#flake8-pie-pie"),
+    "SIM": ("flake8-simplify", RUFF_RULES + "#flake8-simplify-sim"),
+    "PERF": ("Perflint", RUFF_RULES + "#perflint-perf"),
+    "RUF": ("Ruff's own", RUFF_RULES + "#ruff-specific-rules-ruf"),
+    "A": ("flake8-builtins", RUFF_RULES + "#flake8-builtins-a"),
+    "PTH": ("flake8-use-pathlib", RUFF_RULES + "#flake8-use-pathlib-pth"),
+    "BLE": ("flake8-blind-except", RUFF_RULES + "#flake8-blind-except-ble"),
+    "DTZ": ("flake8-datetimez", RUFF_RULES + "#flake8-datetimez-dtz"),
+}
+# The docs each tool's name links to, and the docs of the ESLint rule sets by package.
+TOOL_DOCS = {
+    "Ruff": "https://docs.astral.sh/ruff/",
+    "mypy": "https://mypy.readthedocs.io/",
+    "Prettier": "https://prettier.io/docs/options",
+    "ESLint": "https://eslint.org/docs/latest/",
+    "Stylelint": "https://stylelint.io/user-guide/rules/",
+    "Astro": "https://docs.astro.build/en/reference/cli-reference/#astro-check",
+}
+ESLINT_DOCS = {
+    "@eslint/js": "https://eslint.org/docs/latest/rules/",
+    "typescript-eslint": "https://typescript-eslint.io/users/configs/",
+    "eslint-plugin-astro": "https://ota-meshi.github.io/eslint-plugin-astro/rules/",
+}
+MYPY_STRICT = "https://mypy.readthedocs.io/en/stable/config_file.html#confval-strict"
 HEAD = "> Generated, do not edit. Made from the repository on every wiki run (`tests/catalog/checks_page.py`); a correction goes into the check or into `tests/catalog/checks.toml`, and this page follows.\n"
 
 
@@ -162,17 +198,81 @@ def file_types(patterns: list[str]) -> list[str]:
     return sorted(out)
 
 
+def strict_modules(mypy: dict) -> list[str]:
+    """The modules mypy checks in strict mode: those of the override that requires annotations."""
+    for o in mypy.get("overrides", []):
+        if o.get("disallow_untyped_defs"):
+            return [o["module"]] if isinstance(o["module"], str) else list(o["module"])
+    return []
+
+
+def mypy_settings(mypy: dict) -> str:
+    """mypy's settings as Markdown: what it checks, the Python version, the strict modules (folded)."""
+    files = ", ".join(f"`{code(f)}`" for f in mypy.get("files", []))
+    strict = strict_modules(mypy)
+    names = ", ".join(f"`{code(m.removeprefix('traceconomics.'))}`" for m in strict)
+    return f"type checker over {files}; Python {mypy['python_version']}" + (
+        f"; [strict]({MYPY_STRICT}) in {len(strict)} modules and packages (the list only grows): "
+        f"<details><summary>The strict modules</summary>{names}</details>"
+        if strict
+        else ""
+    )
+
+
+def ruff_sets(root: Path = ROOT) -> tuple[list[tuple[list[str], str]], list[str]]:
+    """Ruff's selected rule sets, one entry per line of `select`: (codes, the comment saying what
+    they catch); and what's wrong with them. The comments are read from the file's text, since
+    tomllib drops them."""
+    text = (root / PYPROJECT).read_text(encoding="utf-8")
+    selected = tomllib.loads(text)["tool"]["ruff"]["lint"]["select"]
+    block = re.search(r"^\[tool\.ruff\.lint\]$.*?^select = \[\n(.*?)^\]", text, re.M | re.S)
+    if not block:
+        return [], [f"no one-set-per-line `select = [` block under [tool.ruff.lint] in {PYPROJECT}"]
+    sets, problems = [], []
+    for line in block.group(1).splitlines():
+        value, _, comment = line.partition("#")
+        codes = re.findall(r'"([^"]+)"', value)
+        if not codes:
+            continue
+        sets.append((codes, comment.strip()))
+        if not comment.strip():
+            problems.append(f"Ruff rule set {', '.join(codes)} in {PYPROJECT} has no comment saying what it catches")
+        if len({ruff_docs(c) for c in codes}) != 1 or ruff_docs(codes[0]) is None:
+            problems.append(
+                f"Ruff rule set {', '.join(codes)} has no docs link in RUFF_SETS ({Path(__file__).name}), "
+                "or its codes are in different sections"
+            )
+    found = [c for codes, _ in sets for c in codes]
+    if found != selected:
+        problems.append(f"the `select` lines in {PYPROJECT} read {found}, not {selected}")
+    return sets, problems
+
+
+def ruff_docs(rule: str) -> tuple[str, str] | None:
+    """(name, docs link) of a Ruff rule set: by its code, else by its letters."""
+    return RUFF_SETS.get(rule) or RUFF_SETS.get(re.sub(r"\d+$", "", rule))
+
+
+def tool_link(name: str, rest: str = "") -> str:
+    """A tool's name linked to its docs, then the rest of its label as text."""
+    return f"[{name}]({TOOL_DOCS[name]})" + (f" {rest}" if rest else "")
+
+
 def style(root: Path = ROOT) -> list[tuple[str, str, str]]:
-    """The formatters and linters: (tool, its settings in a few words, its configuration file)."""
-    py = tomllib.loads((root / PYPROJECT).read_text(encoding="utf-8"))["tool"]["ruff"]
-    rules = ", ".join(f"`{r}`" for r in py["lint"]["select"])
+    """The formatters and linters: (tool, its settings in a few words, its configuration file), the
+    first two as Markdown ready for a table cell."""
+    tool = tomllib.loads((root / PYPROJECT).read_text(encoding="utf-8"))["tool"]
+    py = tool["ruff"]
     out = [
         (
-            "Ruff (Python)",
-            f"formatter, width {py['line-length']}; linter, rule sets {rules}; target `{py['target-version']}`",
+            tool_link("Ruff", "(Python)"),
+            f"formatter, width {py['line-length']}; linter, the rule sets in [Ruff's rule sets](#ruffs-rule-sets) "
+            f"below; target `{code(py['target-version'])}`",
             PYPROJECT.as_posix(),
         )
     ]
+    if "mypy" in tool:
+        out.append((tool_link("mypy", "(Python types)"), mypy_settings(tool["mypy"]), PYPROJECT.as_posix()))
     pr = json.loads((root / PRETTIER).read_text(encoding="utf-8"))
     plugins = ", ".join(f"`{p}`" for p in pr.get("plugins", []))
     # What Prettier reaches is the file patterns its check script passes, not its configuration.
@@ -180,15 +280,20 @@ def style(root: Path = ROOT) -> list[tuple[str, str, str]]:
     types = ", ".join(f"`{t}`" for t in file_types(re.findall(r'"([^"]+)"', check)))
     out.append(
         (
-            "Prettier",
+            tool_link("Prettier"),
             f"width {pr['printWidth']}" + (f"; plugins {plugins}" if plugins else "") + f"; file types {types}",
             PRETTIER.as_posix(),
         )
     )
     text = (root / ESLINT).read_text(encoding="utf-8")
     packages = dict(re.findall(r'^import (\w+) from "([^"]+)";', text, re.M))
-    sets = [f"`{packages.get(name, name)}` {kind}" for name, kind in re.findall(r"\b(\w+)\.configs\.(\w+)\b", text)]
-    out.append(("ESLint (the site's code)", "rule sets " + ", ".join(sets), ESLINT.as_posix()))
+    sets = []
+    for name, kind in re.findall(r"\b(\w+)\.configs\.(\w+)\b", text):
+        package = packages.get(name, name)
+        label = f"`{code(package)}` {kind}" + (" (with type information)" if kind.endswith("TypeChecked") else "")
+        # An unknown package is named without a link rather than stopping the page.
+        sets.append(f"[{label}]({ESLINT_DOCS[package]})" if package in ESLINT_DOCS else label)
+    out.append((tool_link("ESLint", "(the site's code)"), "rule sets " + ", ".join(sets), ESLINT.as_posix()))
     if (root / STYLELINT).is_file():
         text = (root / STYLELINT).read_text(encoding="utf-8")
         m = re.search(r"extends:\s*\[([^\]]*)\]", text)
@@ -201,8 +306,8 @@ def style(root: Path = ROOT) -> list[tuple[str, str, str]]:
             para = " ".join(lines[: lines.index("")] if "" in lines else lines)
             first = re.split(r"(?<=\.)\s", para, maxsplit=1)[0].removeprefix("Stylelint: ")
             what += ". " + first[:1].upper() + first[1:]
-        out.append(("Stylelint (the site's CSS)", what, STYLELINT.as_posix()))
-    out.append(("Astro (types)", "`astro check`, in `npm run check`", "site/tsconfig.json"))
+        out.append((tool_link("Stylelint", "(the site's CSS)"), esc(what), STYLELINT.as_posix()))
+    out.append((tool_link("Astro", "(types)"), "`astro check`, in `npm run check`", "site/tsconfig.json"))
     return out
 
 
@@ -228,6 +333,7 @@ def problems(root: Path = ROOT, reg: dict | None = None) -> list[str]:
         list(schedules(root)),
         WORKFLOWS,
     )
+    out.extend(ruff_sets(root)[1])
     numbers = [n for n, _ in site_checks((root / SITE_CHECKS).read_text(encoding="utf-8"))]
     if numbers != list(range(1, len(numbers) + 1)):
         out.append(f"the site checks in {SITE_CHECKS}'s header are numbered {numbers}, not 1 to {len(numbers)}")
@@ -320,10 +426,22 @@ def page(root: Path, repo: str, reg: dict, rules_checked: bool) -> str:
     lines += not_checks(reg["ci"], "key")
 
     lines += ["", "### Code style", "", "| Tool | Settings | Configuration |", "| --- | --- | --- |"]
-    lines += [f"| {tool} | {esc(what)} | {src(cfg)} |" for tool, what, cfg in style(root)]
+    lines += [f"| {tool} | {what} | {src(cfg)} |" for tool, what, cfg in style(root)]
     lines += [
         "",
         "Nobody formats by hand; a rule switched off for one line names its reason on that line.",
+        "",
+        "### Ruff's rule sets",
+        "",
+        f"Each set Ruff checks, with what it catches (the comment on its line in {src(PYPROJECT.as_posix())}).",
+        "",
+        "| Set | Name | What it catches |",
+        "| --- | --- | --- |",
+    ]
+    for codes, comment in ruff_sets(root)[0]:
+        name, url = ruff_docs(codes[0]) or ("", "")
+        lines.append(f"| [{', '.join(f'`{c}`' for c in codes)}]({url}) | {esc(name)} | {esc(comment)} |")
+    lines += [
         "",
         "### Site checks",
         "",

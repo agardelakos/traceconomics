@@ -36,6 +36,7 @@ import csv
 import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -172,7 +173,8 @@ def ras(
         parent[find(a)] = find(b)
     live["component"] = ["r" + v for v in live.v1]
     live["component"] = live.component.map(find)
-    cells, report = [], {"components": 0, "max_col_error": 0.0, "iterations": 0, "misfit": {}}
+    cells: list[pd.Series] = []
+    report: dict[str, Any] = {"components": 0, "max_col_error": 0.0, "iterations": 0, "misfit": {}}
     for _, part in live.groupby("component"):
         r_codes, c_codes = sorted(set(part.v1)), sorted(set(part.v2))
         ri = {c: k for k, c in enumerate(r_codes)}
@@ -389,4 +391,4 @@ def write(table: pd.DataFrame, path: Path, header: list[str]) -> None:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         for row in table.sort_values(["from_code", "to_code"]).to_dict("records"):
-            w.writerow({**row, "share": f"{row['share']:.10f}"})
+            w.writerow({**cast(dict[str, Any], row), "share": f"{row['share']:.10f}"})  # column names: text

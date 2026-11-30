@@ -227,7 +227,7 @@ class Archive:
             part = payload.with_name(payload.name + ".part")
             shutil.copyfile(tmp_file, part)
             part.replace(payload)
-        manifest = {
+        manifest: dict[str, object] = {
             "source": source,
             "dataset": dataset,
             "url": url,

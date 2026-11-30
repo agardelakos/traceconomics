@@ -114,6 +114,7 @@ commit, from the repository root:
 
 ```sh
 .venv/bin/ruff format && .venv/bin/ruff check      # Python: format, then lint
+.venv/bin/mypy                                     # Python: type check (with requirements-local.txt installed)
 cd site
 npm run format           # Prettier: the site's code, its Markdown, the wiki, the repository's Markdown and YAML
 npm run lint             # ESLint: the site's TypeScript and Astro; Stylelint: its CSS
@@ -123,6 +124,8 @@ npm run lint             # ESLint: the site's TypeScript and Astro; Stylelint: i
 that is wrong for one line is switched off on that line only, with the reason:
 `# noqa: B905  # lengths differ on purpose: …` or
 `// eslint-disable-next-line no-control-regex -- strips terminal colour codes`.
+mypy works the same way: `# type: ignore[misc]  # why`, only where no typed fix exists. The
+modules it checks in strict mode are listed in `pyproject.toml`; the list only grows.
 The site's pages follow its patterns (the wiki's
 [Site patterns](https://github.com/agardelakos/traceconomics/wiki/Site-patterns)): navigation from
 components, layout from utility classes rather than `style`, and every size, space and colour from

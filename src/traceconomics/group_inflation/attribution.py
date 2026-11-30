@@ -18,6 +18,8 @@ which can't be separated from it). Each other step changes one setting.
 
 from __future__ import annotations
 
+from typing import cast
+
 from traceconomics.checks import require
 from traceconomics.engine import chain
 from traceconomics.engine.rates import annual_average_rate
@@ -74,7 +76,7 @@ def v5_bruegel(con, archive) -> dict[str, dict[int, float]]:
     structure = benchmarks.hbs_structure(archive)
     chained = {}
     for q in ("QU1", "QU5"):
-        w = {}
+        w: dict[str, float] = {}
         for code, v in structure[q].items():
             if code.startswith("042") or not v:
                 continue
@@ -89,7 +91,7 @@ def v5_bruegel(con, archive) -> dict[str, dict[int, float]]:
         q1, q5 = annual_average_rate(chained["QU1"], y), annual_average_rate(chained["QU5"], y)
         # A month missing from the HICP leaves the year without an average: say which, not a type error.
         require(q1 is not None and q5 is not None, f"{b1}: no full year {y} of chained HICP prices to compare")
-        out[b1][y] = q1 - q5
+        out[b1][y] = cast(float, q1) - cast(float, q5)  # not None: required above
     # Our side.
     baskets = load_baskets(con, spending="purchases")
     years = range(2019, 2027)  # through the newest prices, as every series is rebased on 2025

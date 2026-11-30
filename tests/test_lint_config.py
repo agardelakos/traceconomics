@@ -4,7 +4,8 @@ Saved publisher files (tests/fixtures/) are kept byte for byte so each can be ch
 original; the reference data tables, the site's served files and generated output are not source
 code; the Code of Conduct is kept as published. Each tool's configuration keeps them out. These tests
 read those configurations, so an exclusion removed by mistake fails here before any tool rewrites a
-protected file. They read files only: no formatter or linter runs.
+protected file. They also keep mypy's list of strict modules (a ratchet) in shape. They read
+files only: no formatter, linter or type checker runs.
 """
 
 import json
@@ -23,6 +24,28 @@ SITE = ROOT / "site"
 
 def ruff() -> dict:
     return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"]
+
+
+def mypy() -> dict:
+    return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["mypy"]
+
+
+# What mypy's --strict switches on (`mypy --help`, mypy 2.4). The first three are set for every
+# module; the rest are per-module flags the strict override must list itself, since `strict = true`
+# in an override would switch strict mode on everywhere.
+STRICT_GLOBAL = ("check_untyped_defs", "warn_unused_ignores", "warn_redundant_casts")
+STRICT_PER_MODULE = {
+    "disallow_any_generics": True,
+    "disallow_subclassing_any": True,
+    "disallow_untyped_calls": True,
+    "disallow_untyped_defs": True,
+    "disallow_incomplete_defs": True,
+    "disallow_untyped_decorators": True,
+    "warn_return_any": True,
+    "implicit_reexport": False,
+    "strict_equality": True,
+    "extra_checks": True,
+}
 
 
 def prettier_ignored() -> set[str]:
@@ -140,3 +163,23 @@ def test_eslint_ignores_served_and_generated_files():
     assert found, "no ignores list in eslint.config.mjs"
     ignores = set(re.findall(r'"([^"]+)"', found.group(1)))
     assert {"public/", "dist/", "coverage/", ".wrangler/"} <= ignores, ignores
+
+
+def test_mypy_strict_modules_are_listed_and_strict():
+    """PY-STYLE-006: mypy checks a non-empty list of modules in strict mode, and only those
+
+    Given mypy's settings in pyproject.toml
+    When its overrides are read
+    Then exactly one override lists modules, at least the first three, with every flag strict mode stands for
+    And the flags strict mode shares with the base check are on for every module
+    And no override says `strict = true`, which would make every module strict
+    """
+    cfg = mypy()
+    assert all(cfg.get(flag) is True for flag in STRICT_GLOBAL), {f: cfg.get(f) for f in STRICT_GLOBAL}
+    overrides = cfg.get("overrides", [])
+    assert not [o for o in overrides if "strict" in o], "use the flags one by one: see pyproject.toml"
+    strict = [o for o in overrides if o.get("disallow_untyped_defs")]
+    assert len(strict) == 1, strict
+    modules = strict[0]["module"]
+    assert {"traceconomics.catalog", "traceconomics.checks", "traceconomics.engine.*"} <= set(modules), modules
+    assert {k: strict[0].get(k) for k in STRICT_PER_MODULE} == STRICT_PER_MODULE

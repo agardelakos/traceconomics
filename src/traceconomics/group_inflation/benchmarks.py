@@ -20,6 +20,7 @@ from __future__ import annotations
 import io
 import zipfile
 from dataclasses import dataclass, field
+from typing import cast
 
 import openpyxl
 
@@ -68,8 +69,9 @@ def bruegel_published(archive, geo: str = "EL") -> dict[str, dict[str, float]]:
             continue
         mon, yy = str(date).split("-")
         period = f"20{yy}-{MONTHS[mon]:02d}"
-        out["QU1"][period], out["QU5"][period], out["TOTAL"][period] = bottom, top, total
-        out["HICP"][period] = hicp
+        # Figure 1's value columns hold numbers.
+        out["QU1"][period], out["QU5"][period] = cast(float, bottom), cast(float, top)
+        out["TOTAL"][period], out["HICP"][period] = cast(float, total), cast(float, hicp)
     return out
 
 
@@ -125,7 +127,7 @@ def bruegel_rebuild(con, archive, geo: str = "GR") -> dict[str, dict[str, float]
         for period in sorted(prices["01"]):
             parts = [(w, annual_rate(prices[c], period)) for c, w in weights.items()]
             if all(r is not None for _, r in parts):
-                rates[period] = sum(w * r for w, r in parts) / total
+                rates[period] = sum(w * cast(float, r) for w, r in parts) / total  # no None: checked above
         out[quintile] = rates
     return out
 
@@ -146,7 +148,7 @@ def v4_bruegel(con, archive, geo: str = "GR") -> list[V4Result]:
     provisional = sorted(
         p
         for p, v in theirs["HICP"].items()
-        if annual_rate(official, p) is None or abs(annual_rate(official, p) - v) > 0.005
+        if annual_rate(official, p) is None or abs(cast(float, annual_rate(official, p)) - v) > 0.005
     )
     results = []
     for q in ("QU1", "QU5"):

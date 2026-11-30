@@ -21,6 +21,7 @@ import hashlib
 import re
 from importlib import resources
 from pathlib import Path
+from typing import cast
 
 from traceconomics.archive.store import Archive
 from traceconomics.mapping_tables import OLD_TO_V1, V1_TO_2018
@@ -144,7 +145,7 @@ def archived_tables(archive: Archive) -> dict[int, Path]:
     for source, dataset in archive.datasets():
         if source != "elstat" or not dataset.startswith("doc-"):
             continue
-        rec = archive.latest(source, dataset)
+        rec = cast(dict, archive.latest(source, dataset))  # not None: the dataset is from the archive's list
         m = TABLE_103.search(archive.manifest(rec).get("original_name") or "")
         if m and (int(m.group(1)) not in found or rec["retrieved_at"] > found[int(m.group(1))][0]):
             found[int(m.group(1))] = (rec["retrieved_at"], archive.root / rec["path"])

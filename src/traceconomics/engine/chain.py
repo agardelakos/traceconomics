@@ -25,6 +25,7 @@ Two options keep the method out of the engine but let it say what to do:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import cast
 
 from traceconomics.engine.tree import ancestors, leaves
 
@@ -141,7 +142,8 @@ def chain(
         base = link_month(year)
         if not w or base not in result.index:
             break
-        year_prices = prices.get(year, {}) if by_year else prices
+        # `by_year` says which of the two shapes `prices` has.
+        year_prices = cast(dict[int, Prices], prices).get(year, {}) if by_year else cast(Prices, prices)
         year_map = (price_with or {}).get(year)
         for period in months(year):
             if periods is not None and period not in periods:

@@ -65,12 +65,12 @@ def check(folder: Path, held: set[int], releases: dict[int, dict] | None = None)
     }
     # One line per problem: the same group under other options (spending, rent, ...) reads the same.
     problems = set()
-    for series, (year, survey, status) in newest.items():
-        name = "/".join(series[:2])
+    for key, (year, survey, status) in newest.items():
+        name = "/".join(key[:2])
         want = expected(year, held, releases)
         if want != (survey, status):
             problems.add(f"{year}: {name} uses survey {survey} ({status}), rule N gives {want or 'none'}")
-        last = last_index.get(series)
+        last = last_index.get(key)
         if last is not None and last != year:
             problems.add(f"{name}: weights end in {year}, its index in {last}")
     return sorted(problems)

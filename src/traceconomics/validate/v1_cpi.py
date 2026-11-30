@@ -19,6 +19,7 @@ from pathlib import Path
 
 from traceconomics.archive.store import Archive
 from traceconomics.engine import chain
+from traceconomics.engine.chain import Prices, Weights
 from traceconomics.sources.elstat.parse import TOTAL, Table07, parse
 from traceconomics.validate.compare import Comparison, compare, repeated_baskets
 
@@ -52,7 +53,9 @@ def assemble(tables: list[Table07]):
     link month of the next year's file (from 2014). Linking uses the next
     year's copy, as ELSTAT does; disagreements are counted for the report.
     """
-    weights, prices, official = {}, {}, {}
+    weights: Weights = {}
+    prices: Prices = {}
+    official: dict[str, float] = {}
     disagreements = 0
     for t in sorted(tables, key=lambda t: t.year):
         weights[t.year] = {c: w for c, w in t.weights.items() if c != TOTAL}

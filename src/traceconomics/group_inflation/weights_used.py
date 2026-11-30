@@ -30,10 +30,11 @@ removed, first all of 10.5, then the rest from 10.1 and 10.2 in proportion.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import cast
 
 import duckdb
 
-from traceconomics.checks import require
+from traceconomics.checks import require, require_not_none
 from traceconomics.engine.chain import DROP, Prices
 from traceconomics.engine.tree import ancestors
 from traceconomics.group_inflation.prices import update_factor
@@ -126,7 +127,8 @@ def exclude_tutoring(leaves: dict[str, float], fraction: float | None) -> tuple[
     if rest > 0:
         # 1 - rest / level, rearranged so it can't come out below zero: with a split of 1 (all
         # education was 10.5) the subtraction leaves about -1e-18, a negative weight.
-        keep = (1 - fraction) * (total_level + total_not) / total_level
+        # `rest` is above zero only when `fraction` is a number.
+        keep = (1 - cast(float, fraction)) * (total_level + total_not) / total_level
         for c, v in level.items():
             out[c] = v * keep
             removed[c] = v - out[c]
@@ -148,7 +150,9 @@ def weights_used(
     require(tutoring in (PRICED, EXCLUDED), f"unknown tutoring option {tutoring}")
     leaves = basket.leaves()
     pmap = pricing_map(basket, blocks.get(entry.year, {}))
-    raw, paths, dropped = {}, {}, {}
+    raw: dict[str, float] = {}
+    paths: dict[str, list[str]] = {}
+    dropped: dict[str, float] = {}
     if tutoring == EXCLUDED and entry.year >= TUTORING_EXCLUDED_FROM:
         old = entry.survey < CODED_2018_FROM
         require(
@@ -166,8 +170,10 @@ def weights_used(
             # earlier prices to update from: its shares are used as they are.
             raw[leaf], paths[leaf] = share, []
             continue
-        f = update_factor(blocks, start, entry.survey, entry.year)
-        require(f is not None, f"{entry.year}: no index to price-update {leaf} (from {start}) since {entry.survey}")
+        f = require_not_none(
+            update_factor(blocks, start, entry.survey, entry.year),
+            f"{entry.year}: no index to price-update {leaf} (from {start}) since {entry.survey}",
+        )
         raw[leaf] = share * f[0]
         paths[leaf] = f[1]
     total = sum(raw.values())

@@ -22,10 +22,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.1.1", "coverage==7.17.0", "ruff==0.17.3"]
+dev = ["pytest==9.1.1", "coverage==7.17.0", "ruff==0.17.3", "mypy==2.4.1", "types-openpyxl==3.1.5.20261017"]
 # Only for the microdata code that runs on the owner's machine (src/traceconomics/local); never needed to
-# use the published data.
-local = ["pandas==3.0.6", "py7zr==1.1.4", "pyxlsb==1.0.10"]
+# use the published data. pandas-stubs is here, not in `dev`, because it pulls in numpy, and the `python`
+# CI job proves the package runs without numpy (it installs only the dev lock).
+local = ["pandas==3.0.6", "py7zr==1.1.4", "pyxlsb==1.0.10", "pandas-stubs==3.0.5.260914"]
 # Only for the Selenium browser tests in tests/selenium (run with `pytest tests/selenium --selenium`).
 selenium = ["selenium==4.51.0", "pytest-xdist==3.8.0"]
 # Only for mutation testing of src/traceconomics/engine (the hand-started workflow showcase.yml):
@@ -94,16 +95,23 @@ force-exclude = true
 [tool.ruff.lint]
 # Ruff's defaults (pyflakes, pycodestyle errors) plus import order, likely bugs and upgrades to the
 # Python this project runs. Add rules one at a time, each in its own change.
+# One set (or one docs section) per line, each with what it catches: the wiki's Checks page reads
+# these comments (tests/catalog/checks_page.py), so a set without one stops the page.
 select = [
-    "E4", "E7", "E9", "F", "I", "B", "UP", "TID251",
-    "C4",  # comprehensions and collection calls written the plain way
-    "PIE",  # needless pass, duplicate keys, redundant prefixes and spreads
-    "SIM",  # simpler forms of the same conditions and blocks
-    "PERF",  # loops that build a list item by item, needless list() and .items() calls
-    "RUF",  # Ruff's own checks: mutable class defaults, implicit Optional, unused noqa and more
-    "A",  # names that hide a builtin (id, type, input, ...)
-    "PTH",  # pathlib rather than os.path and open()
-    "BLE",  # `except Exception` only where any failure must be caught, with the reason on the line
+    "E4", "E7", "E9",  # imports out of place, comparisons like `== None`, code that can't be parsed
+    "F",  # unused imports and variables, undefined names
+    "I",  # imports in one sorted order
+    "B",  # likely bugs: mutable default arguments, `zip()` without `strict=`, loop variables caught in closures
+    "UP",  # older syntax where Python 3.14 has a plainer form
+    "TID251",  # pandas or numpy outside the microdata code (the banned-api list in this file)
+    "C4",  # comprehensions and collection calls not written the plain way
+    "PIE",  # needless `pass`, duplicate keys, redundant prefixes and spreads
+    "SIM",  # conditions and blocks that have a simpler form
+    "PERF",  # loops that build a list item by item, needless `list()` and `.items()` calls
+    "RUF",  # mutable class defaults, implicit `Optional`, unused `noqa`; look-alike letters allowed: Greek text is intended
+    "A",  # names that hide a builtin (`id`, `type`, `input`, ...)
+    "PTH",  # `os.path` and `open()` where `pathlib` does the job
+    "BLE",  # `except Exception` where any failure is caught without the reason on the line
     "DTZ",  # datetimes without a time zone, unless the line says why naive is meant
 ]
 ignore = [
@@ -135,6 +143,74 @@ ignore = [
 [tool.ruff.lint.isort]
 # Keep `from x import a, b as c` on one line, as the code writes it (one noqa covers the line).
 combine-as-imports = true
+
+[tool.mypy]
+# The package only; the tests may follow later.
+files = ["src"]
+# The Python the project runs (the release the VM's image pins).
+python_version = "3.14"
+# Above mypy's defaults for the whole package: the bodies of functions without annotations are
+# checked too (otherwise an unannotated function is skipped silently), and an ignore or a cast
+# that no longer does anything is reported, so none outlives its reason.
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+# An `# type: ignore` names the error it silences (and the line gives the reason), like a noqa.
+enable_error_code = ["ignore-without-code"]
+
+# The ratchet: these modules are checked in strict mode. The list only grows: a module that passes
+# is added, none is taken off. `strict = true` can't be used here: in an override it still switches
+# strict mode on for every module, so the flags it stands for are listed one by one (the ones that
+# are not already on above; tests/test_lint_config.py keeps the list complete).
+[[tool.mypy.overrides]]
+module = [
+    "traceconomics.archive.local_only",
+    "traceconomics.backfill",
+    "traceconomics.backup",
+    "traceconomics.catalog",
+    "traceconomics.checks",
+    "traceconomics.engine.*",
+    "traceconomics.export.bibliography",
+    "traceconomics.local.bootstrap",
+    "traceconomics.local.calibration",
+    "traceconomics.local.groups",
+    "traceconomics.mapping_tables",
+    "traceconomics.notify",
+    "traceconomics.references",
+    "traceconomics.schedule",
+    "traceconomics.sources.aade.*",
+    "traceconomics.sources.ec_empl",
+    "traceconomics.sources.elstat.calendar_pdf",
+    "traceconomics.sources.elstat.history",
+    "traceconomics.sources.elstat.original07",
+    "traceconomics.sources.oet_local",
+    "traceconomics.sources.terms",
+    "traceconomics.store.db",
+    "traceconomics.store.query",
+    "traceconomics.testresults",
+    "traceconomics.validate.compare",
+]
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+warn_return_any = true
+implicit_reexport = false
+strict_equality = true
+extra_checks = true
+
+# The command line's one long dispatcher reuses short names (r, d, line) from command to command,
+# each with its own type: allowed there, and only there.
+[[tool.mypy.overrides]]
+module = ["traceconomics.cli"]
+allow_redefinition = true
+
+# xlrd ships no type information and has no stubs package; its values are treated as Any.
+[[tool.mypy.overrides]]
+module = ["xlrd"]
+ignore_missing_imports = true
 
 [tool.coverage.html]
 # Each line's layers and tests, shown in the HTML report.

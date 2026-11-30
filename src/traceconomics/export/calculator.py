@@ -19,6 +19,8 @@ engine: the export refuses to write a file it can't turn back into the published
 
 from __future__ import annotations
 
+from typing import cast
+
 from traceconomics.checks import FormatError, require
 from traceconomics.engine.chain import DROP, _price_ratio, link_month, months
 from traceconomics.engine.rates import rebase
@@ -122,13 +124,13 @@ FIRST_YEAR = 2019
 
 def build_checked(series: list[Series], blocks, first_year: int = FIRST_YEAR) -> dict:
     """The smallest number of significant digits (from 8) whose file rebuilds every preset exactly."""
-    last = None
+    last: FormatError | None = None
     for digits in range(8, 16):
         try:
             return build(series, blocks, first_year, digits)
         except FormatError as e:  # a month that rounds the other way: try more digits
             last = e
-    raise last
+    raise cast(FormatError, last)  # every pass of the loop failed, so the last error is set
 
 
 def build(series: list[Series], blocks, first_year: int | None = None, digits: int = 8) -> dict:

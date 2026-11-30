@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
+from typing import cast
 from zoneinfo import ZoneInfo
 
 from traceconomics import __version__, backfill, config as config_mod, job, schedule
@@ -294,7 +295,8 @@ def _newest_in_store(cfg, dataset: str, where: str) -> str | None:
         open_views(con, cfg.store_dir)
     except FileNotFoundError:
         return None
-    return as_of(con, dataset, where=where).aggregate("max(ref_period)").fetchone()[0]
+    # An aggregate query always returns one row.
+    return cast(tuple, as_of(con, dataset, where=where).aggregate("max(ref_period)").fetchone())[0]
 
 
 def _coverage(cfg, dataset: str, where: str, results) -> None:
@@ -475,12 +477,17 @@ def _check_v6(cfg) -> int:
     con = connect(cfg.store_memory_limit, cfg.store_threads)
     open_views(con, cfg.store_dir)
     r = checks.v6(con, Archive(cfg.archive_dir))
-    period, h, ours, official = r.worst
-    ok = r.compared > 0 and abs(round(ours, 2) - official) <= 0.0100001
     print(
         "V6: our contributions code against Eurostat's contributions to euro-area inflation "
         "(12 divisions, 2016-2025, two decimals)"
     )
+    # Nothing compared (no worst difference) is a failure, not a pass.
+    if r.worst is None:
+        print(f"{r.exact}/{r.compared} equal; nothing compared")
+        print("V6 FAILED (nothing compared).")
+        return 1
+    period, h, ours, official = r.worst
+    ok = r.compared > 0 and abs(round(ours, 2) - official) <= 0.0100001
     print(
         f"{r.exact}/{r.compared} equal; largest difference {abs(round(ours, 2) - official):.2f} pp "
         f"({period}, division {h}: ours {ours:.4f}, Eurostat {official:.2f})"
@@ -834,6 +841,11 @@ def _dispatch(args, cfg) -> int:
                 f"{benchmarks.MONTHLY_PP} pp, annual averages within {benchmarks.ANNUAL_LIMIT_PP} pp)"
             )
             for r in benchmarks.v4_bruegel(con, Archive(cfg.archive_dir)):
+                # No month compared (no worst month) is a failure, not a pass.
+                if r.worst_month is None:
+                    ok = False
+                    print(f"{r.name}: FAIL; {r.months} months, none compared")
+                    continue
                 ok = ok and r.passed
                 p, a, b = r.worst_month
                 print(
@@ -1040,21 +1052,21 @@ def _dispatch(args, cfg) -> int:
 
         archive = Archive(cfg.archive_dir)
         feeds = [f for f in analytics.FEEDS if args.feed in (None, f.name)]
-        results = {}
+        exported: dict[str, dict] = {}
         if args.day:
             for feed in feeds:
                 try:
-                    results[feed.name] = analytics.export_day(archive, date.fromisoformat(args.day), feed=feed)
+                    exported[feed.name] = analytics.export_day(archive, date.fromisoformat(args.day), feed=feed)
                 except (analytics.AnalyticsError, OSError, ValueError) as exc:
-                    results[feed.name] = {"result": "failed", "error": str(exc)}
+                    exported[feed.name] = {"result": "failed", "error": str(exc)}
         else:
             with job.RunLock(cfg.archive_dir):
                 state = job.load_state(cfg.archive_dir)
                 for feed in feeds:
-                    results[feed.name] = job.export_analytics(cfg, archive, state, datetime.now(UTC), feed)
+                    exported[feed.name] = job.export_analytics(cfg, archive, state, datetime.now(UTC), feed)
                 job.save_state(cfg.archive_dir, state)
-        print(json.dumps(results))
-        return 0 if all(r.get("result") in ("ok", "off") for r in results.values()) else 1
+        print(json.dumps(exported))
+        return 0 if all(r.get("result") in ("ok", "off") for r in exported.values()) else 1
 
     if args.command == "release":
         from traceconomics import release

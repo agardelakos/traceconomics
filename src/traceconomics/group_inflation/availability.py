@@ -17,6 +17,7 @@ import csv
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from traceconomics.group_inflation.index import DEFAULT_OPTIONS, Series
 from traceconomics.group_inflation.output import FLAGS
@@ -98,7 +99,7 @@ def footnotes(m: Summary) -> dict[str, dict]:
 
     Keyed by reason; each gives the periods it covers and its text.
     """
-    out = {}
+    out: dict[str, dict[str, Any]] = {}
     hospital = [y for y, (h, _) in m.surveys.items() if h in HOSPITAL_SURVEYS]
     if hospital and m.annual:
         # A twelve-month rate up to November of the next year still includes some of the year's months.

@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import textwrap
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -159,7 +160,10 @@ FILES = {
         target-version = "py314"
 
         [tool.ruff.lint]
-        select = ["E4", "F"]
+        select = [
+            "E4", "E7",  # imports out of place
+            "F",  # unused names, `x | y` typed
+        ]
         """,
     "site/.prettierrc.json": '{ "printWidth": 100 }\n',
     "site/package.json": '{ "scripts": { "format:check": "prettier --check \\"src/**/*.{ts,md}\\" \\"../*.yml\\"" } }\n',
@@ -360,9 +364,16 @@ def test_the_page_shows_each_part(tmp_path):
     assert "| `python`: Python tests | yes | The suite. | `pytest` |" in page
     assert "| `codeql`: Code scanning | code scanning results |" in page
     assert "Not a check: `badges` (Badges.)" in page
-    assert "width 120; linter, rule sets `E4`, `F`; target `py314`" in page
-    assert "| Prettier | width 100; file types `.md`, `.ts`, `.yml` |" in page
-    assert "`@eslint/js` recommended, `typescript-eslint` recommended" in page
+    assert (
+        "| [Ruff](https://docs.astral.sh/ruff/) (Python) | formatter, width 120; linter, the rule sets in "
+        "[Ruff's rule sets](#ruffs-rule-sets) below; target `py314` |"
+    ) in page
+    assert "| [`E4`, `E7`](https://docs.astral.sh/ruff/rules/#pycodestyle-e-w) | pycodestyle, errors only |" in page
+    assert "| [Prettier](https://prettier.io/docs/options) | width 100; file types `.md`, `.ts`, `.yml` |" in page
+    assert (
+        "rule sets [`@eslint/js` recommended](https://eslint.org/docs/latest/rules/), "
+        "[`typescript-eslint` recommended](https://typescript-eslint.io/users/configs/) |"
+    ) in page
     assert "Stylelint" not in page
     assert (
         "1. Text: both languages have the same keys.\n2. Sources: every source key exists in the bibliography." in page
@@ -397,7 +408,10 @@ def test_stylelint_is_listed_once_it_is_set_up(tmp_path):
     root = made_up(tmp_path, **{"site/stylelint.config.mjs": config})
     checks_page.generate(tmp_path / "wiki", REPO, root=root)
     page = (tmp_path / "wiki" / "Checks.md").read_text(encoding="utf-8")
-    assert "| Stylelint (the site's CSS) | extends `stylelint-config-standard`, `./tokens.mjs` |" in page
+    assert (
+        "| [Stylelint](https://stylelint.io/user-guide/rules/) (the site's CSS) | "
+        "extends `stylelint-config-standard`, `./tokens.mjs` |"
+    ) in page
 
 
 def test_the_real_page_gives_the_same_bytes_and_nothing_private(tmp_path):
@@ -465,6 +479,109 @@ def test_text_from_sources_stays_text(tmp_path):
     assert "1. Text: no &lt;style> blocks, no `<nav>` in pages." in page
     assert "| No &lt;script> in the files. |" in page
     assert (
-        "| Stylelint (the site's CSS) | extends `stylelint-config-recommended`. "
+        "| [Stylelint](https://stylelint.io/user-guide/rules/) (the site's CSS) | extends `stylelint-config-recommended`. "
         "The recommended rules, then the site's own. |"
+    ) in page
+
+
+def test_mypy_is_listed_with_its_strict_modules(tmp_path):
+    """PY-CHECKS-013: mypy appears in the code style table once configured, with its strict modules
+
+    Given a made-up repository with no mypy settings
+    And a second one with mypy settings and a strict override for two modules
+    When the page is generated for each
+    Then the first page's code style table has no mypy row
+    And the second's mypy row names the checked folder, the two strict modules and the Python version
+    """
+    checks_page.generate(tmp_path / "plain", REPO, root=made_up(tmp_path / "a"))
+    assert "| [mypy](" not in (tmp_path / "plain" / "Checks.md").read_text(encoding="utf-8")
+    pyproject = textwrap.dedent(FILES["pyproject.toml"]) + textwrap.dedent("""
+        [tool.mypy]
+        files = ["src"]
+        python_version = "3.14"
+
+        [[tool.mypy.overrides]]
+        module = ["traceconomics.checks", "traceconomics.engine.*"]
+        disallow_untyped_defs = true
+
+        [[tool.mypy.overrides]]
+        module = ["xlrd"]
+        ignore_missing_imports = true
+        """)
+    root = made_up(tmp_path / "b", **{"pyproject.toml": pyproject})
+    checks_page.generate(tmp_path / "wiki", REPO, root=root)
+    page = (tmp_path / "wiki" / "Checks.md").read_text(encoding="utf-8")
+    assert (
+        "| [mypy](https://mypy.readthedocs.io/) (Python types) | type checker over `src`; Python 3.14; "
+        "[strict](https://mypy.readthedocs.io/en/stable/config_file.html#confval-strict) in 2 modules and packages "
+        "(the list only grows): "
+    ) in page
+    assert "`checks`, `engine.*`" in page
+
+
+def test_every_ruff_set_gets_a_row_from_its_comment():
+    """PY-CHECKS-014: Every Ruff rule set selected gets a row with its docs link and what it catches
+
+    Given the repository's own Ruff settings, one set or docs section per line with a comment
+    When the page's Ruff table is built
+    Then each line of `select` gives one row, in the configuration's order
+    And each row links to its section of Ruff's docs and says what the set catches
+    And together the rows hold every selected set, and the page finds nothing to refuse
+    """
+    sets, problems = checks_page.ruff_sets(ROOT)
+    assert problems == []
+    selected = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"]["lint"]["select"]
+    assert [c for codes, _ in sets for c in codes] == selected
+    for codes, comment in sets:
+        name, url = checks_page.ruff_docs(codes[0])
+        assert name and url.startswith("https://docs.astral.sh/ruff/rules/") and comment.strip(), codes
+
+
+@pytest.mark.parametrize(
+    "line, why",
+    [
+        ('"F",', "has no comment saying what it catches"),
+        ('"XYZ",  # something', "has no docs link in RUFF_SETS"),
+    ],
+)
+def test_a_ruff_set_without_a_comment_or_docs_stops_the_page(tmp_path, line, why):
+    """PY-CHECKS-015: A Ruff rule set with no comment, or one the page has no docs link for, stops the page
+
+    Given a made-up repository whose Ruff `select` has a set without a comment, or an unknown set
+    When the page is generated
+    Then generation refuses with SystemExit, naming the set and what is missing
+    And no page is written
+    """
+    pyproject = textwrap.dedent(FILES["pyproject.toml"]).replace('"F",  # unused names, `x | y` typed', line)
+    root = made_up(tmp_path, **{"pyproject.toml": pyproject})
+    with pytest.raises(SystemExit) as stopped:
+        checks_page.generate(tmp_path / "wiki", REPO, root=root)
+    assert why in str(stopped.value)
+    assert not (tmp_path / "wiki" / "Checks.md").exists()
+
+
+def test_the_ruff_table_escapes_its_comments_and_the_strict_modules_fold(tmp_path):
+    """PY-CHECKS-016: The Ruff table keeps a comment's `|` inside the cell, and mypy's strict modules are folded
+
+    Given a made-up repository with a Ruff comment holding a `|`, and mypy settings with two strict modules
+    When the page is generated
+    Then the comment's `|` is escaped, so the row keeps its three cells
+    And the strict modules are listed inside a folded details block, with their count outside it
+    """
+    pyproject = textwrap.dedent(FILES["pyproject.toml"]) + textwrap.dedent("""
+        [tool.mypy]
+        files = ["src"]
+        python_version = "3.14"
+
+        [[tool.mypy.overrides]]
+        module = ["traceconomics.checks", "traceconomics.engine.*"]
+        disallow_untyped_defs = true
+        """)
+    root = made_up(tmp_path, **{"pyproject.toml": pyproject})
+    checks_page.generate(tmp_path / "wiki", REPO, root=root)
+    page = (tmp_path / "wiki" / "Checks.md").read_text(encoding="utf-8")
+    assert "| [`F`](https://docs.astral.sh/ruff/rules/#pyflakes-f) | Pyflakes | unused names, `x \\| y` typed |" in page
+    assert (
+        "in 2 modules and packages (the list only grows): "
+        "<details><summary>The strict modules</summary>`checks`, `engine.*`</details> |"
     ) in page

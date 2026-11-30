@@ -42,7 +42,7 @@ from pathlib import Path
 
 import duckdb
 
-from traceconomics.checks import require
+from traceconomics.checks import require, require_not_none
 from traceconomics.engine import rates
 from traceconomics.group_inflation import combinations, prices
 from traceconomics.group_inflation.output import FLAGS, REST, TABLES
@@ -246,8 +246,7 @@ def official_rate(blocks: dict, published: dict[str, float]) -> dict:
         p: v for y in (year - 1, year) for p, v in blocks.get(y, {}).get(TOTAL, {}).items() if p.startswith(f"{y}-")
     }
     latest = max(p for p in total if p.startswith(f"{year}-"))
-    ours = rates.annual_rate(total, latest)
-    require(ours is not None, f"no overall CPI index a year before {latest}")
+    ours = require_not_none(rates.annual_rate(total, latest), f"no overall CPI index a year before {latest}")
     require(bool(published), "no published rate from ELSTAT's table 05")
     theirs_period = max(published)
     theirs = published[theirs_period] * 100

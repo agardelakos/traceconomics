@@ -38,8 +38,9 @@ class Table103:
 
     year: int
     groups: list[str]  # "All households", then the income bands
-    households: dict[str, float] = field(default_factory=dict)  # group -> number of households (weighted)
-    purchases: dict[str, dict[str, float]] = field(default_factory=dict)  # code -> group -> euros a month
+    # None where the table's cell is blank.
+    households: dict[str, float | None] = field(default_factory=dict)  # group -> number of households (weighted)
+    purchases: dict[str, dict[str, float | None]] = field(default_factory=dict)  # code -> group -> euros a month
     labels: dict[str, str] = field(default_factory=dict)
     anomalies: list[str] = field(default_factory=list)  # irregularities in the published table, kept visible
 

@@ -29,6 +29,8 @@ re-issue recomputed 2010 rather than re-coding it (`seam` measures the differenc
 
 from __future__ import annotations
 
+from typing import cast
+
 from traceconomics import mapping_tables
 from traceconomics.checks import require
 from traceconomics.engine.chain import Prices, link_month, months
@@ -110,6 +112,7 @@ def to_2018(
         if not series:
             lost.append(v1)
             continue
+        r = cast(str, r)  # not None: a row without one has no series
         if previous is not None:
             start = _value(previous, r, base)
             if start is None:

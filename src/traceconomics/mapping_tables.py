@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import io
 from importlib import resources
+from typing import Any
 
 from traceconomics.checks import require
 
@@ -18,7 +19,7 @@ OLD_TO_V1 = "hbs_2008_2014_v1.csv"
 FIELDS = ("from_code", "to_code", "share", "method", "note")
 
 
-def read(name: str) -> list[dict]:
+def read(name: str) -> list[dict[str, Any]]:
     """One table's rows, with `share` as a float.
 
     Every source code's shares must add up to 1.
@@ -27,7 +28,7 @@ def read(name: str) -> list[dict]:
     body = "\n".join(line for line in text.splitlines() if not line.startswith("#"))
     reader = csv.DictReader(io.StringIO(body))
     require(tuple(reader.fieldnames or ()) == FIELDS, f"{name}: columns {reader.fieldnames}")
-    rows = [{**r, "share": float(r["share"])} for r in reader]
+    rows: list[dict[str, Any]] = [{**r, "share": float(r["share"])} for r in reader]
     sums: dict[str, float] = {}
     for r in rows:
         sums[r["from_code"]] = sums.get(r["from_code"], 0.0) + r["share"]

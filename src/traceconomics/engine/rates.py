@@ -8,6 +8,8 @@ that need to reproduce a published figure round the index first.
 
 from __future__ import annotations
 
+from typing import cast
+
 Index = dict[str, float]  # "YYYY-MM" -> value
 
 
@@ -36,7 +38,8 @@ def monthly_rate(index: Index, period: str) -> float | None:
 def annual_average(index: Index, year: int) -> float | None:
     """The mean of the year's twelve monthly values, or None if any month is missing."""
     values = [index.get(f"{year}-{m:02d}") for m in range(1, 13)]
-    return None if any(v is None for v in values) else sum(values) / 12
+    # None is ruled out on the left: every value is a float when the sum runs.
+    return None if any(v is None for v in values) else sum(cast(list[float], values)) / 12
 
 
 def annual_average_rate(index: Index, year: int) -> float | None:

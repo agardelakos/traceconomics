@@ -176,8 +176,8 @@ def series_rows(s: Series, contrib=None):
         for name, unit in (("annual", "RCH_A"), ("monthly", "RCH_M")):
             if name in r:
                 yield "m1_rates", row(unit, period, r[name], f"{r[name]:.1f}")
-    for year, r in s.annual_average_rates().items():
-        yield "m1_rates", row("RCH_A_AVG", str(year), r, f"{r:.1f}")
+    for year, rate in s.annual_average_rates().items():
+        yield "m1_rates", row("RCH_A_AVG", str(year), rate, f"{rate:.1f}")
     for year, u in sorted(s.used.items()):
         for code, (w, priced, cells) in sorted(published_weights(u).items()):
             r = row("SHARE", str(year), w, f"{w:.10g}", code=code, wstatus=u.entry.status)
@@ -250,7 +250,7 @@ def iter_rows(series: list[Series], blocks=None):
 
 def rows(series: list[Series], blocks=None) -> dict[str, list[dict]]:
     """Every row of a list of series and of their Q1-Q5 gaps, by table name."""
-    out = {name: [] for name in TABLES}
+    out: dict[str, list[dict]] = {name: [] for name in TABLES}
     for name, r in iter_rows(series, blocks):
         out[name].append(r)
     return out
@@ -271,7 +271,8 @@ class Writer:
                 w = csv.DictWriter(f, fieldnames=COLUMNS[name], lineterminator="\n")
                 w.writeheader()
                 self._files[(name, kind)], self._writers[(name, kind)] = f, w
-        self.first_period = self.last_period = None
+        self.first_period: str | None = None
+        self.last_period: str | None = None
 
     def add(self, series: list[Series], blocks=None) -> None:
         """Write the rows of a batch of series and widen the first and last period seen."""

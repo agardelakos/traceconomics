@@ -9,9 +9,9 @@ Some rules have exceptions today that can't be removed at once. A ratchet is a s
 baseline: it lists each exception with its reason, and it fails both ways: on a new exception, until
 it is added to the list (where a reviewer sees it in the diff), and on an entry that is no longer
 needed, until it is removed. So the list stays exact, and it can only shrink unless a person agrees
-that it should grow. A floor works the same way upwards: it may rise, never fall. One list only ever
-grows, and that is its tightening: the IDs of removed or renamed tests, which can never be used
-again.
+that it should grow. A floor works the same way upwards: it may rise, never fall. Two lists only ever
+grow, and that is their tightening: the IDs of removed or renamed tests, which can never be used
+again, and the modules mypy checks in strict mode.
 
 | Ratchet                     | What it lists                                                                                     | Checked by                                                               |
 | --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -23,6 +23,7 @@ again.
 | Python coverage             | a floor that started at the first measured total and only ever goes up                            | `tests/coverage/overview.py` (`RATCHET`)                                 |
 | Removed test IDs            | the IDs of removed or renamed tests, which can never be used again                                | the `catalog` job, from the run history and `tests/catalog/renamed.toml` |
 | Figures typed into the wiki | every number typed into a hand-written wiki page outside a generated block, with its reason       | `tests/wiki_figures.toml`, `tests/test_wiki_pages.py`                    |
+| Strict type checking        | the modules mypy checks in strict mode; the list only grows                                       | `pyproject.toml` `[tool.mypy]`, `tests/test_lint_config.py`              |
 
 ## Docs as code: pages that can't drift
 

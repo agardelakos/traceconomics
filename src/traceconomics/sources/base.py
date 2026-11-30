@@ -188,6 +188,7 @@ class HttpClient:
         parts = urlsplit(url)
         host = f"{parts.scheme}://{parts.netloc}"
         if host not in self._robots:
+            rp: urllib.robotparser.RobotFileParser | None  # None: the host has no robots.txt
             rp = urllib.robotparser.RobotFileParser()
             req = urllib.request.Request(host + "/robots.txt", headers={"User-Agent": self.user_agent})
             try:
