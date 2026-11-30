@@ -47,18 +47,18 @@ def _v6_store():
                 "value": 999.0,
             }
         )
-    for y in (2015, 2016):
-        for code in ("01", "02"):
-            rows.append(
-                {
-                    "dataset": "eurostat:prc_hicp_inw",
-                    "key": f"A,CP{code},EA",
-                    "coicop": code,
-                    "geo": "EA",
-                    "ref_period": str(y),
-                    "value": 500.0,
-                }
-            )
+    rows.extend(
+        {
+            "dataset": "eurostat:prc_hicp_inw",
+            "key": f"A,CP{code},EA",
+            "coicop": code,
+            "geo": "EA",
+            "ref_period": str(y),
+            "value": 500.0,
+        }
+        for y in (2015, 2016)
+        for code in ("01", "02")
+    )
     return store(rows)
 
 
@@ -66,8 +66,9 @@ def _ctrb(archive, cells):
     """An archived prc_hicp_ctrb TSV: `cells` is {(coicop, period): text}."""
     periods = months(2016)
     lines = ["freq,unit,coicop,geo\\TIME_PERIOD\t" + "\t".join(periods)]
-    for code in ("CP01", "CP02"):
-        lines.append(f"M,PC_PNT,{code},EA\t" + "\t".join(cells.get((code, p), ": ") for p in periods))
+    lines.extend(
+        f"M,PC_PNT,{code},EA\t" + "\t".join(cells.get((code, p), ": ") for p in periods) for code in ("CP01", "CP02")
+    )
     lines.append("M,PC_PNT,CP01,DE\t" + "\t".join("9.99 " for _ in periods))  # another country: ignored
     lines.append("M,RCH_A,CP01,EA\t" + "\t".join("9.99 " for _ in periods))  # another unit: ignored
     archive.store_bytes(

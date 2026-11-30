@@ -316,9 +316,9 @@ def page_overview(repo, catalog, obsolete, runs, mutation=None, mapping=None) ->
     )
     out.append("## Newest run of each kind\n")
     out.append(RUNS_HEAD)
-    for t in TRIGGER_NAME:
-        if runs.get(t):
-            out.append(run_line(repo, runs[t][-1]).replace("| ", f"| {TRIGGER_NAME[t]}: ", 1))
+    out.extend(
+        run_line(repo, runs[t][-1]).replace("| ", f"| {TRIGGER_NAME[t]}: ", 1) for t in TRIGGER_NAME if runs.get(t)
+    )
     if not any(runs.values()):
         out.append("| No run recorded yet | | | | | | | | |")
     out.append("\n## Cases per suite\n")

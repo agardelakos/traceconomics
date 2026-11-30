@@ -73,10 +73,11 @@ def _silc_table(archive: Archive, year: int) -> tuple[dict[str, float], str]:
     rec = archive.latest(SOURCE, dataset)
     if rec is None:
         raise FormatError(f"no EU-SILC tenure table for {year}: run `traceconomics silc run` first")
-    households = {}
-    for geo, tenure, measure, _period, _text, value in oet_local.rows(archive.root / rec["path"], "oet-silc-tenure"):
-        if geo == "GR" and measure == "households_weighted":
-            households[tenure] = value
+    households = {
+        tenure: value
+        for geo, tenure, measure, _period, _text, value in oet_local.rows(archive.root / rec["path"], "oet-silc-tenure")
+        if geo == "GR" and measure == "households_weighted"
+    }
     missing = [t for t in ("all", *TENURES) if households.get(t) is None]
     if missing or not households["all"] > 0:
         raise FormatError(f"EU-SILC {year}: no households for {missing or ['all']}")

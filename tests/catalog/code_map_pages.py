@@ -274,8 +274,7 @@ def page_package(
         for mem in m.members:
             label = f"`{mem.name}`" if mem.kind == "function" else f"class `{mem.name}`"
             out.append(f"- {label}{member_tests(found.get(mem.name))}")
-            for meth in mem.members:
-                out.append(f"  - `{meth.name}`{member_tests(found.get(f'{mem.name}.{meth.name}'))}")
+            out.extend(f"  - `{meth.name}`{member_tests(found.get(f'{mem.name}.{meth.name}'))}" for meth in mem.members)
         if m.members:
             out.append("")
         out += module_tests(entry, cov, repo, m.path)

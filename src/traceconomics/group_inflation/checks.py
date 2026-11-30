@@ -78,11 +78,12 @@ def v3(con, archive, spending: str = "purchases") -> list[V3Row]:
         con, "all", "all", spending=spending, blocks=blocks, baskets=baskets, rule=elstat_rule, first_year=FIRST_L1
     )
     l2 = index.build(con, "all", "all", spending=spending, blocks=blocks, baskets=baskets, rule=rule_n)
-    official: dict[str, float] = {}
-    for year, block in blocks.items():
-        for period, v in block.get("TOTAL", {}).items():
-            if period[:4] == str(year):
-                official[period] = v
+    official: dict[str, float] = {
+        period: v
+        for year, block in blocks.items()
+        for period, v in block.get("TOTAL", {}).items()
+        if period[:4] == str(year)
+    }
     rows = []
     for y in range(FIRST_L1 + 1, max(blocks) + 1):
         o = annual_average_rate(official, y)

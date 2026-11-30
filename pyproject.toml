@@ -99,6 +99,7 @@ select = [
     "C4",  # comprehensions and collection calls written the plain way
     "PIE",  # needless pass, duplicate keys, redundant prefixes and spreads
     "SIM",  # simpler forms of the same conditions and blocks
+    "PERF",  # loops that build a list item by item, needless list() and .items() calls
 ]
 
 [tool.ruff.lint.per-file-ignores]

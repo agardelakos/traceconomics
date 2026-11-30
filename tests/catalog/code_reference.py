@@ -210,11 +210,11 @@ def page_package(page: str, modules: list[Module], repo: str, commit: str, mappe
             out.append(
                 f"- {label} ([source]({source_link(repo, commit, m.path, mem.line)})): {inline(first_line(mem.doc))}"
             )
-            for meth in mem.members:
-                out.append(
-                    f"  - `{meth.name}{meth.signature}` ([source]({source_link(repo, commit, m.path, meth.line)})): "
-                    f"{inline(first_line(meth.doc))}"
-                )
+            out.extend(
+                f"  - `{meth.name}{meth.signature}` ([source]({source_link(repo, commit, m.path, meth.line)})): "
+                f"{inline(first_line(meth.doc))}"
+                for meth in mem.members
+            )
         if m.members:
             out.append("")
     return "\n".join(out).rstrip() + "\n"

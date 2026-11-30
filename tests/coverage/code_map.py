@@ -92,9 +92,11 @@ def members(tree: ast.Module) -> list[tuple[str, int, int]]:
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) and not node.name.startswith("_"):
             out.append((node.name, node.lineno, node.end_lineno))
             if isinstance(node, ast.ClassDef):
-                for m in node.body:
-                    if isinstance(m, ast.FunctionDef | ast.AsyncFunctionDef) and not m.name.startswith("_"):
-                        out.append((f"{node.name}.{m.name}", m.lineno, m.end_lineno))
+                out.extend(
+                    (f"{node.name}.{m.name}", m.lineno, m.end_lineno)
+                    for m in node.body
+                    if isinstance(m, ast.FunctionDef | ast.AsyncFunctionDef) and not m.name.startswith("_")
+                )
     return out
 
 

@@ -175,11 +175,11 @@ def whole_areas_typed(text: str) -> list[str]:
 
 def figure_problems(pages: dict[str, str], listed: dict[str, dict[str, str]]) -> list[str]:
     """Where the typed numbers and the list disagree: unlisted, listed but gone, without a reason."""
-    wrong = []
-    for name in sorted(set(listed) - set(pages)):
-        wrong.append(f"{name}: listed, but no such page")
-    for name in sorted(set(listed) & wiki_blocks.FIGURES_EXEMPT):
-        wrong.append(f"{name}: listed, but the ratchet leaves this page out")
+    wrong = [f"{name}: listed, but no such page" for name in sorted(set(listed) - set(pages))]
+    wrong += [
+        f"{name}: listed, but the ratchet leaves this page out"
+        for name in sorted(set(listed) & wiki_blocks.FIGURES_EXEMPT)
+    ]
     for name, text in sorted(pages.items()):
         if name in wiki_blocks.FIGURES_EXEMPT:
             continue

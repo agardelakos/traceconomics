@@ -213,14 +213,11 @@ def problems(root: Path = ROOT, reg: dict | None = None) -> list[str]:
 
     def same(kind: str, entries: list[dict], actual: list[str], where: Path) -> None:
         keys = [e["key"] for e in entries]
-        for k in sorted({k for k in keys if keys.count(k) > 1}):
-            out.append(f"{kind} {k!r} is listed twice in {REGISTRY}")
-        for k in actual:
-            if k not in keys:
-                out.append(f"{kind} {k!r} in {where} has no entry in {REGISTRY}")
-        for k in keys:
-            if k not in actual:
-                out.append(f"{kind} {k!r} in {REGISTRY} is not in {where}")
+        out.extend(
+            f"{kind} {k!r} is listed twice in {REGISTRY}" for k in sorted({k for k in keys if keys.count(k) > 1})
+        )
+        out.extend(f"{kind} {k!r} in {where} has no entry in {REGISTRY}" for k in actual if k not in keys)
+        out.extend(f"{kind} {k!r} in {REGISTRY} is not in {where}" for k in keys if k not in actual)
 
     same("job", reg.get("ci", []), ci_jobs((root / WORKFLOW).read_text(encoding="utf-8")), WORKFLOW)
     same("step", reg.get("release", []), release_steps((root / RELEASE).read_text(encoding="utf-8")), RELEASE)
@@ -235,9 +232,11 @@ def problems(root: Path = ROOT, reg: dict | None = None) -> list[str]:
     if numbers != list(range(1, len(numbers) + 1)):
         out.append(f"the site checks in {SITE_CHECKS}'s header are numbered {numbers}, not 1 to {len(numbers)}")
     for kind in ("inside", "continuous", "runtime"):
-        for e in reg.get(kind, []):
-            if not (root / e["where"]).exists():
-                out.append(f"{kind} {e['name']!r} names {e['where']}, which doesn't exist")
+        out.extend(
+            f"{kind} {e['name']!r} names {e['where']}, which doesn't exist"
+            for e in reg.get(kind, [])
+            if not (root / e["where"]).exists()
+        )
     return out
 
 

@@ -253,8 +253,7 @@ def compare_all(survey: Survey, table: Table103, missing: dict[str, list] | None
     out = [result]
     if survey.year in BANDED:
         band = bands(survey, table, BANDED[survey.year])
-        for label in table.groups[1:]:
-            out.append(compare(survey, table, missing, group=label, members=band == label))
+        out.extend(compare(survey, table, missing, group=label, members=band == label) for label in table.groups[1:])
     return out
 
 
