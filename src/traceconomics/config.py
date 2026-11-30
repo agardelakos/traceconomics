@@ -92,8 +92,6 @@ class Config:
 class ConfigError(Exception):
     """The config file is missing, or a field is missing or invalid."""
 
-    pass
-
 
 def load(path: Path | None = None) -> Config:
     """Read the config from `path`, else the file named by the environment, else the default path.

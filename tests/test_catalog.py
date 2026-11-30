@@ -1101,7 +1101,7 @@ def test_the_mutation_page_shows_the_newest_run_its_history_and_its_survivors(tm
     for mode in ("light", "dark"):
         ET.parse(out / f"tests-mutation-score-{mode}.svg")
     assert 'srcset="tests-mutation-score-dark.svg"' in page
-    runs = [line for line in page.splitlines() if line.startswith("| [2026") or line.startswith("| 2026")]
+    runs = [line for line in page.splitlines() if line.startswith(("| [2026", "| 2026"))]
     assert [r.split(" | ")[0] for r in runs] == [
         "| [2026-12-08](https://run/3)",
         "| [2026-12-01](https://run/2)",

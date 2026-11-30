@@ -519,7 +519,7 @@ def survey_2023(tmp_path, monkeypatch):
     store_silc(archive, 2023, 25.0, 25.0, 0.0)  # the survey's own split: calibration changes nothing
     monkeypatch.setattr(puf, "read", lambda archive, year: survey(year, n=50))
     monkeypatch.setattr(hbs_tables, "parse", lambda path, year: table(year))
-    monkeypatch.setattr(v2, "missing_items", lambda: {})
+    monkeypatch.setattr(v2, "missing_items", dict)
     return archive
 
 
@@ -628,7 +628,7 @@ def test_the_weights_run_writes_the_same_bytes_whatever_the_row_order(tmp_path, 
         store_silc(archive, 2023, 25.0, 25.0, 0.0)
         monkeypatch.setattr(puf, "read", lambda archive, year, s=s: s)
         monkeypatch.setattr(hbs_tables, "parse", lambda path, year: table(year))
-        monkeypatch.setattr(v2, "missing_items", lambda: {})
+        monkeypatch.setattr(v2, "missing_items", dict)
         built.append(weights.build(archive, 2023, replicates=20)[:6])
         weights.run(archive, [2023], replicates=20)
         written.append(
@@ -716,7 +716,7 @@ def test_the_2010_survey_gets_no_income_groups_and_no_income_limits(tmp_path, mo
     store_silc(archive, 2010, 25.0, 25.0, 0.0)
     monkeypatch.setattr(puf, "read", lambda archive, year: survey(year, n=50))
     monkeypatch.setattr(hbs_tables, "parse", lambda path, year: table(year))
-    monkeypatch.setattr(v2, "missing_items", lambda: {})
+    monkeypatch.setattr(v2, "missing_items", dict)
     monkeypatch.setitem(weights.ELSTAT_TYPE_UNUSABLE, 2010, "the made-up survey carries no ELSTAT type")
     report = weights.run(archive, [2010], replicates=20)[0]
     for name in ("hbs-weights-gr-2010", "hbs-groups-gr-2010"):

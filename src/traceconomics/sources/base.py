@@ -27,8 +27,6 @@ KEPT_HEADERS = ("content-type", "content-length", "content-disposition", "last-m
 class FetchError(Exception):
     """A download that failed after its retries, or that the host's robots.txt doesn't allow."""
 
-    pass
-
 
 @dataclass(frozen=True)
 class Response:

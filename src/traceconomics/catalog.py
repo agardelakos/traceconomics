@@ -16,8 +16,6 @@ from importlib import resources
 class CatalogError(Exception):
     """The reference data is inconsistent, or names an unknown dataset."""
 
-    pass
-
 
 @dataclass(frozen=True)
 class DatasetSpec:
