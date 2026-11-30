@@ -102,6 +102,7 @@ select = [
     "PERF",  # loops that build a list item by item, needless list() and .items() calls
     "RUF",  # Ruff's own checks: mutable class defaults, implicit Optional, unused noqa and more
     "A",  # names that hide a builtin (id, type, input, ...)
+    "PTH",  # pathlib rather than os.path and open()
 ]
 ignore = [
     # Characters that look like ASCII ones. The code and tests carry Greek text (the publishers'

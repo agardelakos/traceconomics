@@ -102,7 +102,7 @@ def run(
         else:
             plan.steps.append(f"folder: rename {old} -> {new}")
             if not dry_run:
-                os.rename(old, new)  # same drive: a rename, never a copy and delete
+                old.rename(new)  # same drive: a rename, never a copy and delete
 
     user = _username(old_text) if old_text else None
     if user:

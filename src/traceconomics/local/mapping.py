@@ -383,7 +383,7 @@ def write(table: pd.DataFrame, path: Path, header: list[str]) -> None:
 
     Shares are written with ten decimals.
     """
-    with open(path, "w", encoding="utf-8", newline="") as f:
+    with path.open("w", encoding="utf-8", newline="") as f:
         for line in header:
             f.write(f"# {line}\n")
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")

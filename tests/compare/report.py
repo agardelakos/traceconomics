@@ -189,7 +189,7 @@ def compare_section(pw: Results | None, se: Results | None) -> str:
 def write(text: str):
     target = os.environ.get("GITHUB_STEP_SUMMARY")
     if target:
-        with open(target, "a", encoding="utf-8", newline="\n") as f:
+        with Path(target).open("a", encoding="utf-8", newline="\n") as f:
             f.write(text)
     else:
         sys.stdout.write(text)

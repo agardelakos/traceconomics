@@ -109,7 +109,7 @@ def load(path: Path | None = None) -> Config:
 
 
 def _path(text: str, base_dir: Path) -> Path:
-    p = Path(os.path.expandvars(os.path.expanduser(text)))
+    p = Path(os.path.expandvars(os.path.expanduser(text)))  # noqa: PTH111  with no home folder known, this leaves `~`; Path.expanduser raises
     return p if p.is_absolute() else base_dir / p
 
 

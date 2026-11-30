@@ -46,7 +46,7 @@ class Response:
         msg = email.message.Message()
         msg["content-disposition"] = cd
         name = msg.get_filename()
-        return os.path.basename(name) if name else None
+        return os.path.basename(name) if name else None  # noqa: PTH119  a name the server sent: basename's rule ("a/" gives ""), not Path.name's
 
     def manifest(self) -> dict:
         """The status and headers, as kept in a snapshot's manifest."""
