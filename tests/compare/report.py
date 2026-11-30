@@ -109,7 +109,7 @@ def _bold(n: int) -> str:
 def selenium_section(r: Results | None) -> str:
     lines = ["## Browser tests (Selenium)", ""]
     if r is None:
-        return "\n".join(lines + ["No results: it didn't run (an earlier step failed).", ""])
+        return "\n".join([*lines, "No results: it didn't run (an earlier step failed).", ""])
     lines += [
         "| Passed | Failed | Skipped | Time |",
         "|---:|---:|---:|---:|",
@@ -146,7 +146,7 @@ def compare_section(pw: Results | None, se: Results | None) -> str:
     lines = ["## Playwright and Selenium, this run", ""]
     if pw is None or se is None:
         missing = " and ".join(n for n, r in (("Playwright", pw), ("Selenium", se)) if r is None)
-        return "\n".join(lines + [f"No comparison: no results from {missing}.", ""])
+        return "\n".join([*lines, f"No comparison: no results from {missing}.", ""])
     rows = [
         ("Passed", lambda r: str(r.count("passed"))),
         ("Failed", lambda r: _bold(r.count("failed"))),
@@ -189,7 +189,7 @@ def compare_section(pw: Results | None, se: Results | None) -> str:
 def write(text: str):
     target = os.environ.get("GITHUB_STEP_SUMMARY")
     if target:
-        with open(target, "a", encoding="utf-8", newline="\n") as f:
+        with Path(target).open("a", encoding="utf-8", newline="\n") as f:
             f.write(text)
     else:
         sys.stdout.write(text)

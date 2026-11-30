@@ -111,7 +111,7 @@ def value(data: Data, spec: dict) -> tuple[float, str | None]:
             raise KeyError("no values")
         period = max(series, key=lambda p: abs(series[p]))
         return abs(series[period]), None
-    period = (spec["m1"] if "m1" in spec else spec)["period"]
+    period = spec.get("m1", spec)["period"]
     if period not in series:
         raise KeyError(f"no value for {period}")
     v = series[period]

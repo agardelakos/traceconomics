@@ -107,7 +107,7 @@ def test_robots_txt_is_respected(server, waits, tmp_path):
     """
     url, script, log = server
     script["/robots.txt"] = [(200, {}, b"User-agent: *\nDisallow: /private/\n")]
-    with pytest.raises(FetchError, match="disallowed by robots.txt"):
+    with pytest.raises(FetchError, match=r"disallowed by robots\.txt"):
         HttpClient("t", pause_seconds=0).download(url + "/private/data", tmp_path / "f")
     assert [p for p, _ in log] == ["/robots.txt"]
 
@@ -129,7 +129,7 @@ def test_a_missing_robots_txt_allows_everything_but_a_broken_one_stops(server, w
         client.download(url + "/f", tmp_path / "f")
         assert (tmp_path / "f").read_bytes() == b"x"
     else:
-        with pytest.raises(FetchError, match="robots.txt"):
+        with pytest.raises(FetchError, match=r"robots\.txt"):
             client.download(url + "/f", tmp_path / "f")
         assert [p for p, _ in log] == ["/robots.txt"]
 
@@ -146,7 +146,7 @@ def test_an_unreachable_host_is_a_fetch_error(tmp_path, waits):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    with pytest.raises(FetchError, match="robots.txt"):
+    with pytest.raises(FetchError, match=r"robots\.txt"):
         HttpClient("t", pause_seconds=0).download(f"http://127.0.0.1:{port}/f", tmp_path / "f")
 
 

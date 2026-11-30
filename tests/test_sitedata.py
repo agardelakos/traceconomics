@@ -150,7 +150,7 @@ def test_generate_goes_back_to_the_default_state_even_on_failure(tmp_path, monke
     monkeypatch.setattr(sitedata, "blocks", broken)
     with pytest.raises(RuntimeError, match="made to fail"):
         sitedata.generate(tmp_path / "out", tmp_path / "work", log=lambda *a: None, state="january", values="b")
-    assert (sitedata.LAST, sitedata.LAST_MONTH, sitedata.SURVEYS) == (2026, 9, range(2008, 2025))
+    assert (sitedata.LAST, sitedata.LAST_MONTH, sitedata.SURVEYS) == (2026, 9, range(2008, 2025))  # noqa: SIM300  upper-case names are the values under test
     assert (sitedata.SALT, sitedata.SCALE) == ("", 1.0)
 
 
@@ -242,4 +242,4 @@ def test_each_state_takes_its_branch_of_the_income_panel(state, tmp_path):
     else:
         assert ours["top_cutoffs_pps"] is None and ours["pps_reason"] == "no_factor"
         assert eurostat["income_year"] < ours["income_year"]
-    assert sitedata.SILC_LAST == sitedata.STATES[sitedata.DEFAULT_STATE]["silc_last"]
+    assert sitedata.SILC_LAST == sitedata.STATES[sitedata.DEFAULT_STATE]["silc_last"]  # noqa: SIM300  the constant is the value under test

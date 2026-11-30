@@ -372,7 +372,7 @@ def income_limits_file(store_con) -> dict:
     require(silc, missing_silc)
 
     def whole(x):
-        return None if x is None else int(round(x))
+        return None if x is None else round(x)
 
     newest = max(ours)
     mine = ours[newest]
@@ -441,9 +441,10 @@ def household_types_file(store_con) -> dict:
 
 def checksums(root: Path) -> Path:
     """Write `SHA256SUMS` in `root`, one line per file below it in path order, and return its path."""
-    lines = []
-    for path in sorted(p for p in root.rglob("*") if p.is_file() and p.name != "SHA256SUMS"):
-        lines.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(root).as_posix()}")
+    lines = [
+        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(root).as_posix()}"
+        for path in sorted(p for p in root.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
+    ]
     out = root / "SHA256SUMS"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return out
@@ -520,7 +521,7 @@ def export(
             written += downloads(con, setting, root / "downloads" / s)
         settings.append({**setting, "slug": s, "default": setting == combinations.DEFAULT})
         log(f"{s}: series {size // 1024} KB compressed")
-    first, series_list, used = next(
+    _first, series_list, used = next(
         combinations.iterate(
             store_con, archive, only=[combinations.DEFAULT], groups=calculator.PRESETS, blocks=blocks, baskets=baskets
         )

@@ -1254,7 +1254,7 @@ def test_a_file_corrected_in_place_is_archived_and_built_but_is_no_release(tmp_p
     And an email reports the check, not as an alert
     And no release day was confirmed by it
     """
-    c, beats, builds = _follow_ups(tmp_path, monkeypatch)
+    c, _beats, builds = _follow_ups(tmp_path, monkeypatch)
     c = checking(c)
     job.run(c, now=at(2026, 10, 18, 14))
     confirmed = job.load_state(c.archive_dir).get("release_confirmed")
@@ -1338,7 +1338,7 @@ def test_a_failed_daily_check_alerts_and_tries_the_page_again(tmp_path, fake_htt
     And no build starts, and no run becomes due
     And the next day's check asks for the CPI page again, but not for the survey's page
     """
-    c, beats, builds = _follow_ups(tmp_path, monkeypatch)
+    c, _beats, builds = _follow_ups(tmp_path, monkeypatch)
     c = checking(c)
     job.run(c, now=at(2026, 10, 18, 14))
     page = fake_http.files.pop(CPI_PAGE)

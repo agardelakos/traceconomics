@@ -79,7 +79,7 @@ def environment() -> dict[str, str]:
 
 def _put(url: str, body: bytes, timeout: float) -> None:
     req = urllib.request.Request(url, data=body, method="PUT", headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (our own https link)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # our own https link
         resp.read()
 
 

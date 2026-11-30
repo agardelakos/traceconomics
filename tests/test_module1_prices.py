@@ -20,7 +20,7 @@ def store(rows):
     con.execute("""CREATE TABLE observations (dataset VARCHAR, archive_dataset VARCHAR, key VARCHAR, unit VARCHAR,
                    freq VARCHAR, coicop18 VARCHAR, ref_period VARCHAR, value DOUBLE, status VARCHAR,
                    published_at TIMESTAMP, retrieved_at TIMESTAMP)""")
-    t = datetime(2026, 10, 1)
+    t = datetime(2026, 10, 1)  # noqa: DTZ001  naive UTC, as the store's TIMESTAMP columns hold it
     con.executemany(
         "INSERT INTO observations VALUES ('elstat:cpi07', ?, ?, 'I20', 'M', ?, ?, ?, 'final', ?, ?)",
         [(f, f"c={c}", c, p, v, t, t) for f, c, p, v in rows],

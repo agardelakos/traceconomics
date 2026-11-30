@@ -11,13 +11,13 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import cases as cases_mod  # noqa: E402
-import collect  # noqa: E402
-import history  # noqa: E402
-import validate  # noqa: E402
-import vm_pull  # noqa: E402
+import cases as cases_mod
+import collect
+import history
+import validate
+import vm_pull
 
-import wiki  # noqa: E402
+import wiki
 
 pytestmark = pytest.mark.repository
 
@@ -33,17 +33,17 @@ The reason for the rule, kept as notes.
 
 
 def case(**kw):
-    base = dict(
-        id="PY-ENG-001",
-        suite="pytest",
-        title="t",
-        file="tests/test_x.py",
-        line=1,
-        node="tests/test_x.py::test_a",
-        given=["g"],
-        when=["w"],
-        then=["t"],
-    )
+    base = {
+        "id": "PY-ENG-001",
+        "suite": "pytest",
+        "title": "t",
+        "file": "tests/test_x.py",
+        "line": 1,
+        "node": "tests/test_x.py::test_a",
+        "given": ["g"],
+        "when": ["w"],
+        "then": ["t"],
+    }
     base.update(kw)
     return cases_mod.Case(**base)
 
@@ -272,7 +272,7 @@ def test_a_copied_id_is_a_duplicate_not_an_outline():
     a, b = case(title="a"), case(title="b", node="tests/test_x.py::test_b")
     assert ("duplicate-id", True) in rules(cat(*collect.merge_outlines([a, b])))
     # Playwright tests under one ID with different steps: a copied test, not a loop.
-    pw = dict(suite="playwright", id="PW-CALC-001", file="site/tests/ui/c.ui.ts")
+    pw = {"suite": "playwright", "id": "PW-CALC-001", "file": "site/tests/ui/c.ui.ts"}
     x, y = case(title="x", **pw), case(title="y", then=["other"], **pw)
     assert ("duplicate-id", True) in rules(cat(*collect.merge_outlines([x, y])))
     assert len(collect.merge_outlines([case(title="en: a", **pw), case(title="el: a", **pw)])) == 1
@@ -1101,7 +1101,7 @@ def test_the_mutation_page_shows_the_newest_run_its_history_and_its_survivors(tm
     for mode in ("light", "dark"):
         ET.parse(out / f"tests-mutation-score-{mode}.svg")
     assert 'srcset="tests-mutation-score-dark.svg"' in page
-    runs = [line for line in page.splitlines() if line.startswith("| [2026") or line.startswith("| 2026")]
+    runs = [line for line in page.splitlines() if line.startswith(("| [2026", "| 2026"))]
     assert [r.split(" | ")[0] for r in runs] == [
         "| [2026-12-08](https://run/3)",
         "| [2026-12-01](https://run/2)",

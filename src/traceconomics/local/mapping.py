@@ -194,7 +194,7 @@ def ras(
         report["components"] += 1
         report["iterations"] = max(report["iterations"], it + 1)
         report["max_col_error"] = max(report["max_col_error"], misfit)
-        report["misfit"].update({code: misfit for code in r_codes})
+        report["misfit"].update(dict.fromkeys(r_codes, misfit))
         cells.append(pd.Series(x, index=pd.MultiIndex.from_arrays([part.v1.to_numpy(), part.v2.to_numpy()])))
     return (pd.concat(cells) if cells else pd.Series(dtype=float)), report
 
@@ -383,7 +383,7 @@ def write(table: pd.DataFrame, path: Path, header: list[str]) -> None:
 
     Shares are written with ten decimals.
     """
-    with open(path, "w", encoding="utf-8", newline="") as f:
+    with path.open("w", encoding="utf-8", newline="") as f:
         for line in header:
             f.write(f"# {line}\n")
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")

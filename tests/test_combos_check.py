@@ -90,7 +90,7 @@ def test_the_identities_hold_on_outputs_written_by_the_real_code(built):
         "availability table": True,
         "default against the earlier build": True,
     }
-    detail = dict((name, text) for name, _, text in results)
+    detail = {name: text for name, _, text in results}
     assert detail["availability table"] == f"{len(SETTINGS) * len(GROUPS)} series, all listed"
 
 

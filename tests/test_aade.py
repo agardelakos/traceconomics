@@ -86,5 +86,5 @@ def test_a_figure_that_is_not_a_number_is_refused(tmp_path):
     ws.append(["2.ΔΗΛΩΘΕΝ ΕΙΣΟΔΗΜΑ", "n/a"])
     path = tmp_path / "bad.xlsx"
     wb.save(path)
-    with pytest.raises(FormatError, match="ΔΗΛΩΘΕΝ ΕΙΣΟΔΗΜΑ.*'n/a', not a number"):
+    with pytest.raises(FormatError, match=r"ΔΗΛΩΘΕΝ ΕΙΣΟΔΗΜΑ.*'n/a', not a number"):
         parse.rows(path)

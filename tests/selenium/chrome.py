@@ -28,7 +28,7 @@ def paths() -> dict[str, str]:
     """Paths to the pinned Chrome ("browser_path") and its driver ("driver_path")."""
     cache_dir = Path(os.environ.get("SE_CACHE_PATH", Path.home() / ".cache" / "selenium"))
     cache_dir.mkdir(parents=True, exist_ok=True)
-    with open(cache_dir / "traceconomics-tests.lock", "w") as lock:
+    with (cache_dir / "traceconomics-tests.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)  # released when the file closes
         found = SeleniumManager().binary_paths(["--browser", "chrome", "--browser-version", CHROME_VERSION])
     for key in ("driver_path", "browser_path"):

@@ -77,7 +77,7 @@ def _write_atomic(path: Path, data: bytes) -> None:
         f.write(data)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    tmp.replace(path)
 
 
 def _append_line(path: Path, record: dict) -> None:
@@ -222,11 +222,11 @@ class Archive:
         folder = self._new_folder(source, dataset, retrieved_at)
         payload = folder / f"payload{ext}"
         if move:
-            os.replace(tmp_file, payload)
+            tmp_file.replace(payload)
         else:
             part = payload.with_name(payload.name + ".part")
             shutil.copyfile(tmp_file, part)
-            os.replace(part, payload)
+            part.replace(payload)
         manifest = {
             "source": source,
             "dataset": dataset,

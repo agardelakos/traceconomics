@@ -44,7 +44,7 @@ ENV_KEYS = {"platform", "browser", "data", "runner"}
 
 
 def fetch(url: str, limit: int = MAX_BYTES) -> bytes:
-    with urllib.request.urlopen(url, timeout=60) as r:  # noqa: S310 (an https link we were given)
+    with urllib.request.urlopen(url, timeout=60) as r:  # an https link we were given
         body = r.read(limit + 1)
     if len(body) > limit:
         raise ValueError("too large")

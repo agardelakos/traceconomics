@@ -76,7 +76,7 @@ def test_calculator_weights_are_summed_by_the_index_that_prices_them():
     Then 012 has no weight of its own
     And 011's weight is the sum of the two classes' weights
     """
-    series, b = presets()
+    series, _b = presets()
     s = series[0]
     s.used[2020].price_with["012"] = "011"
     per = calculator.preset_weights(s, {2020})["2020"]

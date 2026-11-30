@@ -85,13 +85,13 @@ def survey(year=2010, n=10, food=1.0, repairs=0.0):
 def table(year=2010, by="income"):
     """A published table 1.03 for the survey: its bands' hospital averages and all households' purchases."""
     groups = BANDS if by == "income" else SIZES
-    t = Table103(year, [ALL, *groups], households={ALL: 10.0} | {g: 2.0 for g in groups})
+    t = Table103(year, [ALL, *groups], households={ALL: 10.0} | dict.fromkeys(groups, 2.0))
     s = survey(year)
     for code in ("00", "01", "011", "0111", "01111"):
         col = s.purchases["01111"] if code != "00" else s.purchases[["01", "04", "07"]].sum(axis=1)
         t.purchases[code] = {ALL: round(float(col.mean() / 12), 4)}
     t.purchases["07242"] = {ALL: 5.0}
-    t.purchases[hc.HOSPITAL_OLD] = HOSPITAL if by == "income" else {g: 25.0 for g in SIZES}
+    t.purchases[hc.HOSPITAL_OLD] = HOSPITAL if by == "income" else dict.fromkeys(SIZES, 25.0)
     return t
 
 
@@ -305,7 +305,7 @@ def test_v2_compares_every_year_and_the_bands_where_they_can_be_rebuilt(files, m
     assert first.uncovered == pytest.approx(5.0 / table().purchases["00"][ALL])
     assert (first.compared, first.matched, [e[0] for e in first.excused], first.mismatches) == (6, 5, ["07242"], [])
     monkeypatch.setattr(v2, "archived_tables", lambda archive: {})
-    with pytest.raises(FileNotFoundError, match="no archived table 1.03 for 2010"):
+    with pytest.raises(FileNotFoundError, match=r"no archived table 1\.03 for 2010"):
         v2.run(None, [2010])
 
 
@@ -472,16 +472,25 @@ def test_the_cpi_weights_are_compared_with_our_mapped_shares_a_year_or_two_befor
     for year, bump in ((2018, 0.0), (2019, 6.0)):
         for code, w in ours.items():
             rows.append(
-                dict(
-                    dataset="elstat:cpi07",
-                    key=f"A,PM,{code}",
-                    unit="PM",
-                    coicop18=code,
-                    ref_period=str(year),
-                    value=w + (bump if code == "01" else 0.0),
-                )
+                {
+                    "dataset": "elstat:cpi07",
+                    "key": f"A,PM,{code}",
+                    "unit": "PM",
+                    "coicop18": code,
+                    "ref_period": str(year),
+                    "value": w + (bump if code == "01" else 0.0),
+                }
             )
-    rows.append(dict(dataset="elstat:cpi07", key="A,PM,011", unit="PM", coicop18="011", ref_period="2018", value=1.0))
+    rows.append(
+        {
+            "dataset": "elstat:cpi07",
+            "key": "A,PM,011",
+            "unit": "PM",
+            "coicop18": "011",
+            "ref_period": "2018",
+            "value": 1.0,
+        }
+    )
     report = mc.cpi_report(None, store(rows))
     assert report.cpi_year.tolist() == [2018, 2019]
     assert report["survey t-1"].tolist() == [0.0, 2.0] and report["survey t-2"].tolist() == [0.0, 2.0]
@@ -510,7 +519,7 @@ def survey_2023(tmp_path, monkeypatch):
     store_silc(archive, 2023, 25.0, 25.0, 0.0)  # the survey's own split: calibration changes nothing
     monkeypatch.setattr(puf, "read", lambda archive, year: survey(year, n=50))
     monkeypatch.setattr(hbs_tables, "parse", lambda path, year: table(year))
-    monkeypatch.setattr(v2, "missing_items", lambda: {})
+    monkeypatch.setattr(v2, "missing_items", dict)
     return archive
 
 
@@ -619,7 +628,7 @@ def test_the_weights_run_writes_the_same_bytes_whatever_the_row_order(tmp_path, 
         store_silc(archive, 2023, 25.0, 25.0, 0.0)
         monkeypatch.setattr(puf, "read", lambda archive, year, s=s: s)
         monkeypatch.setattr(hbs_tables, "parse", lambda path, year: table(year))
-        monkeypatch.setattr(v2, "missing_items", lambda: {})
+        monkeypatch.setattr(v2, "missing_items", dict)
         built.append(weights.build(archive, 2023, replicates=20)[:6])
         weights.run(archive, [2023], replicates=20)
         written.append(
@@ -707,7 +716,7 @@ def test_the_2010_survey_gets_no_income_groups_and_no_income_limits(tmp_path, mo
     store_silc(archive, 2010, 25.0, 25.0, 0.0)
     monkeypatch.setattr(puf, "read", lambda archive, year: survey(year, n=50))
     monkeypatch.setattr(hbs_tables, "parse", lambda path, year: table(year))
-    monkeypatch.setattr(v2, "missing_items", lambda: {})
+    monkeypatch.setattr(v2, "missing_items", dict)
     monkeypatch.setitem(weights.ELSTAT_TYPE_UNUSABLE, 2010, "the made-up survey carries no ELSTAT type")
     report = weights.run(archive, [2010], replicates=20)[0]
     for name in ("hbs-weights-gr-2010", "hbs-groups-gr-2010"):
@@ -900,7 +909,7 @@ def test_the_mapping_tables_are_rebuilt_from_their_sources(tmp_path, monkeypatch
 
     package = mapping.load(mapping.V1_TO_2018)
     archive = Archive(tmp_path / "archive")
-    links = list(package[["from_code", "to_code"]].itertuples(index=False, name=None)) + [("011", "011")]
+    links = [*package[["from_code", "to_code"]].itertuples(index=False, name=None), ("011", "011")]
     archive.store_bytes(
         "eu-vocabularies",
         "ecoicop2-ecoicop1-correspondence",

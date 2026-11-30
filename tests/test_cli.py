@@ -13,6 +13,7 @@ import json
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 from clitools import no_store, run, setup  # noqa: F401 - fixtures
@@ -305,7 +306,7 @@ def test_status_shows_runs_release_days_and_files_waiting_for_backup(setup, run)
     Archive(setup.cfg.archive_dir).append_run(
         {"started": "2026-11-01T12:00:00Z", "result": "ok", "reason": "due", "stored": 1}
     )
-    tomorrow = date.today() + timedelta(days=1)
+    tomorrow = datetime.now(ZoneInfo(setup.cfg.timezone)).date() + timedelta(days=1)
     job.save_state(
         setup.cfg.archive_dir,
         {"last_good_run": "2026-11-01", "release_dates": {"elstat": [tomorrow.isoformat(), "2000-01-01"]}},
@@ -322,6 +323,26 @@ def test_status_shows_runs_release_days_and_files_waiting_for_backup(setup, run)
     mark = out.split("Backup recorded at ")[1].split(" (UTC)")[0]
     code, out = run("status")
     assert f"Files waiting for backup since {mark}: 0" in out
+
+
+def test_status_counts_release_days_in_the_jobs_time_zone(setup, run, monkeypatch):
+    """PY-CLI-057: status counts release days in the job's time zone, not the machine's
+
+    Given release days on 2026-12-01 and 2026-12-09, and the job's time zone Europe/Athens
+    When status is run at 2026-12-01 22:30 UTC, already 2026-12-02 in Athens
+    Then the next release day is 2026-12-09 alone: the first one is over where the job counts days
+    """
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 1, 22, 30, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(cli, "datetime", Clock)
+    job.save_state(setup.cfg.archive_dir, {"release_dates": {"elstat": ["2026-12-01", "2026-12-09"]}})
+    code, out = run("status")
+    assert code == 0
+    assert "Next release days: 2026-12-09\n" in out
 
 
 def test_status_says_when_nothing_is_known(run):
@@ -505,9 +526,14 @@ def test_release_promote_retest_and_status(setup, run, monkeypatch):
     monkeypatch.setattr(
         release,
         "promote",
-        lambda cfg, id, to: {"id": id, "to": to, "url": "https://staging.example", "confirmed": "2026-11-07T12:00:00Z"},
+        lambda cfg, build_id, to: {
+            "id": build_id,
+            "to": to,
+            "url": "https://staging.example",
+            "confirmed": "2026-11-07T12:00:00Z",
+        },
     )
-    monkeypatch.setattr(release, "retest", lambda cfg, id, path: _record("ok"))
+    monkeypatch.setattr(release, "retest", lambda cfg, build_id, path: _record("ok"))
     monkeypatch.setattr(
         release,
         "status",

@@ -15,7 +15,7 @@ import coverage
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "coverage"))
-import code_map  # noqa: E402
+import code_map
 
 pytestmark = pytest.mark.repository
 

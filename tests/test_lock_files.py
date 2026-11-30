@@ -39,7 +39,7 @@ def problems(root: Path = ROOT) -> list[str]:
     The Selenium browser tests and mutation testing each have a lock of their own (with the dev
     extra), so their dependencies never enter the others.
     """
-    with open(root / "pyproject.toml", "rb") as f:
+    with (root / "pyproject.toml").open("rb") as f:
         project = tomllib.load(f)["project"]
     base = pins(project["dependencies"])
     out = []

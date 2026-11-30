@@ -15,13 +15,13 @@ import pytest
 from sensors import tracked_files
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import checks_page  # noqa: E402
-import rules_page  # noqa: E402
-import wiki_blocks  # noqa: E402
-from cases import renamed  # noqa: E402
-from code_map_pages import SITE  # noqa: E402
-from code_reference import packages  # noqa: E402
-from rules_page import SUITE_PAGES, declared_ids  # noqa: E402
+import checks_page
+import rules_page
+import wiki_blocks
+from cases import renamed
+from code_map_pages import SITE
+from code_reference import packages
+from rules_page import SUITE_PAGES, declared_ids
 
 pytestmark = pytest.mark.repository
 
@@ -175,11 +175,11 @@ def whole_areas_typed(text: str) -> list[str]:
 
 def figure_problems(pages: dict[str, str], listed: dict[str, dict[str, str]]) -> list[str]:
     """Where the typed numbers and the list disagree: unlisted, listed but gone, without a reason."""
-    wrong = []
-    for name in sorted(set(listed) - set(pages)):
-        wrong.append(f"{name}: listed, but no such page")
-    for name in sorted(set(listed) & wiki_blocks.FIGURES_EXEMPT):
-        wrong.append(f"{name}: listed, but the ratchet leaves this page out")
+    wrong = [f"{name}: listed, but no such page" for name in sorted(set(listed) - set(pages))]
+    wrong += [
+        f"{name}: listed, but the ratchet leaves this page out"
+        for name in sorted(set(listed) & wiki_blocks.FIGURES_EXEMPT)
+    ]
     for name, text in sorted(pages.items()):
         if name in wiki_blocks.FIGURES_EXEMPT:
             continue

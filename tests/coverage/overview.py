@@ -48,7 +48,7 @@ def split(total: int, covered: dict[str, int]) -> tuple[int, dict[str, int]]:
     parts with the largest remainders (ties to the lower layer), so they sum to the total exactly.
     """
     if total <= 0:
-        return 0, {k: 0 for k in covered}
+        return 0, dict.fromkeys(covered, 0)
     tenths = 1000 * sum(covered.values()) // total
     parts = {k: 1000 * v // total for k, v in covered.items()}
     missing = tenths - sum(parts.values())

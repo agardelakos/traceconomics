@@ -643,9 +643,11 @@ def _write_sums(folder: Path, parts: list[str]) -> None:
     """SHA256SUMS of everything the build produced, in the format `sha256sum -c` reads."""
     lines = []
     for part in parts:
-        for p in sorted((folder / part).rglob("*")):
-            if p.is_file():
-                lines.append(f"{sha256_file(p)}  {p.relative_to(folder).as_posix()}")
+        lines.extend(
+            f"{sha256_file(p)}  {p.relative_to(folder).as_posix()}"
+            for p in sorted((folder / part).rglob("*"))
+            if p.is_file()
+        )
     (folder / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -703,7 +705,7 @@ def _timing(record: dict) -> list[str]:
     lines = [f"Released by the publisher {released}; build ready after {duration(_seconds(released, record['ready']))}"]
     if "live" in record:
         lines[0] += f", live after {duration(record['live']['seconds'])}"
-    return lines + [""]
+    return [*lines, ""]
 
 
 def render(record: dict) -> str:

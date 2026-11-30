@@ -43,9 +43,9 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # run with `python -I`: its folder isn't on the path
-import code_charts as charts  # noqa: E402
-from cases import renamed as renamed_ids  # noqa: E402
-from code_map_pages import EQUIVALENT, engine_fingerprint, equivalent_reason  # noqa: E402
+import code_charts as charts
+from cases import renamed as renamed_ids
+from code_map_pages import EQUIVALENT, engine_fingerprint, equivalent_reason
 
 ROOT = Path(__file__).resolve().parents[2]  # the repository, for the engine's source and the reasons
 
@@ -316,9 +316,9 @@ def page_overview(repo, catalog, obsolete, runs, mutation=None, mapping=None) ->
     )
     out.append("## Newest run of each kind\n")
     out.append(RUNS_HEAD)
-    for t in TRIGGER_NAME:
-        if runs.get(t):
-            out.append(run_line(repo, runs[t][-1]).replace("| ", f"| {TRIGGER_NAME[t]}: ", 1))
+    out.extend(
+        run_line(repo, runs[t][-1]).replace("| ", f"| {TRIGGER_NAME[t]}: ", 1) for t in TRIGGER_NAME if runs.get(t)
+    )
     if not any(runs.values()):
         out.append("| No run recorded yet | | | | | | | | |")
     out.append("\n## Cases per suite\n")

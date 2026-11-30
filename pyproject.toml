@@ -94,7 +94,23 @@ force-exclude = true
 [tool.ruff.lint]
 # Ruff's defaults (pyflakes, pycodestyle errors) plus import order, likely bugs and upgrades to the
 # Python this project runs. Add rules one at a time, each in its own change.
-select = ["E4", "E7", "E9", "F", "I", "B", "UP", "TID251"]
+select = [
+    "E4", "E7", "E9", "F", "I", "B", "UP", "TID251",
+    "C4",  # comprehensions and collection calls written the plain way
+    "PIE",  # needless pass, duplicate keys, redundant prefixes and spreads
+    "SIM",  # simpler forms of the same conditions and blocks
+    "PERF",  # loops that build a list item by item, needless list() and .items() calls
+    "RUF",  # Ruff's own checks: mutable class defaults, implicit Optional, unused noqa and more
+    "A",  # names that hide a builtin (id, type, input, ...)
+    "PTH",  # pathlib rather than os.path and open()
+    "BLE",  # `except Exception` only where any failure must be caught, with the reason on the line
+    "DTZ",  # datetimes without a time zone, unless the line says why naive is meant
+]
+ignore = [
+    # Characters that look like ASCII ones. The code and tests carry Greek text (the publishers'
+    # labels, matched as printed) and typographic signs (×, –, −, ›) on purpose.
+    "RUF001", "RUF002", "RUF003",
+]
 
 [tool.ruff.lint.per-file-ignores]
 # These files import shared pytest fixtures (from tests/clitools.py); a test takes a fixture by

@@ -249,7 +249,7 @@ def test_reliability_tiers(n, tier):
 def banded_table(year, groups, households, food):
     return Table103(
         year=year,
-        groups=[ALL] + groups,
+        groups=[ALL, *groups],
         households=households,
         purchases={"0111": food},
         labels={"0111": "Bread and cereals"},
@@ -681,7 +681,7 @@ def test_types_table_stops_when_far_from_elstats_type():
     from traceconomics.local import weights
 
     s, g = _single_adults(0)
-    with pytest.raises(FormatError, match="agree with ELSTAT's on 0.0%"):
+    with pytest.raises(FormatError, match=r"agree with ELSTAT's on 0\.0%"):
         weights.types_table(s, g, 2015, "v")
 
 

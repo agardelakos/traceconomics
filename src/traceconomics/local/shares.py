@@ -109,8 +109,10 @@ def memberships(groups: pd.DataFrame, groupings=GROUPINGS) -> list[tuple[str, st
     out = []
     for grouping in groupings:
         labels = groups[grouping]
-        for group in sorted(labels.dropna().unique()):
-            out.append((grouping, group, (labels == group).fillna(False).to_numpy(bool)))
+        out.extend(
+            (grouping, group, (labels == group).fillna(False).to_numpy(bool))
+            for group in sorted(labels.dropna().unique())
+        )
     return out
 
 

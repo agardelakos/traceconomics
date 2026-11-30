@@ -38,7 +38,7 @@ def test_a_connection_to_another_host_is_refused(monkeypatch):
     And the sensor records the attempt, and its message names the rule
     """
     sensor = NetworkSensor(monkeypatch)
-    with pytest.raises(NetworkBlocked, match="AGENTS.md"):
+    with pytest.raises(NetworkBlocked, match=r"AGENTS\.md"):
         socket.create_connection(("192.0.2.1", 80), timeout=0.1)
     with socket.socket() as s, pytest.raises(NetworkBlocked):
         s.connect(("192.0.2.1", 80))
@@ -54,9 +54,9 @@ def test_a_swallowed_refusal_still_fails_the_test(monkeypatch):
     Then the sensor still holds the attempt, so the test fails at teardown
     """
     sensor = NetworkSensor(monkeypatch)
-    try:
+    try:  # noqa: SIM105  written out as the code under test would write it
         urllib.request.urlopen("http://example.invalid/", timeout=0.1)
-    except Exception:  # the point: code under test may swallow everything
+    except Exception:  # noqa: BLE001  the point: code under test may swallow everything
         pass
     assert sensor.attempts == ["name lookup of 'example.invalid'"]
     assert sensor.problem() is not None
@@ -228,7 +228,7 @@ def test_a_new_skip_fails_until_it_is_listed(tmp_path):
     assert found[1].startswith("tests/test_a.py: 1 × pytest.mark.skip, the list has 0")
     assert found[2].startswith("tests/test_gone.py: 0 × pytest.mark.xfail, the list has 1: lower the count")
     assert sensors.skip_problems(
-        counts, listed[:1] + [{"path": "tests/test_a.py", "kind": "pytest.mark.skip", "count": 1}]
+        counts, [*listed[:1], {"path": "tests/test_a.py", "kind": "pytest.mark.skip", "count": 1}]
     ) == [found[0]]
 
 

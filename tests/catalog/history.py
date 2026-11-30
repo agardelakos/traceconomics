@@ -197,7 +197,7 @@ def check_record(r: dict) -> list[str]:
     if not re.fullmatch(r"[0-9a-f]{7,40}", str(r.get("commit") or "")):
         problems.append("no commit")
     try:
-        datetime.strptime(r.get("started") or "", "%Y-%m-%dT%H:%M:%SZ")
+        datetime.strptime(r.get("started") or "", "%Y-%m-%dT%H:%M:%SZ")  # noqa: DTZ007  checks the format alone; the Z is matched as text
     except ValueError:
         problems.append("no start time")
     if not isinstance(r.get("cases"), dict) or not isinstance(r.get("suites"), dict):

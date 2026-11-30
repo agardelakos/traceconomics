@@ -119,7 +119,7 @@ TEMPLATE = """<?xml version="1.0" encoding="UTF-16"?>
 
 def task_xml(config: Config, python: Path) -> str:
     """The Windows Task Scheduler definition that runs the archive job daily at the configured time."""
-    start = f"{date.today().isoformat()}T{config.run_after.strftime('%H:%M')}:00"
+    start = f"{date.today().isoformat()}T{config.run_after.strftime('%H:%M')}:00"  # noqa: DTZ011  Task Scheduler reads a start without an offset as the machine's local time
     return TEMPLATE.format(
         start=start,
         command=escape(str(python)),
@@ -213,7 +213,16 @@ def systemd_units(
     """The service and timer files, by file name."""
     from traceconomics.job import RELEASE_TIME  # the job imports every source: loaded only here
 
-    where = dict(uid=uid, gid=gid, home=home, repo=repo, venv=venv, node=node, env_file=env_file, image=image)
+    where = {
+        "uid": uid,
+        "gid": gid,
+        "home": home,
+        "repo": repo,
+        "venv": venv,
+        "node": node,
+        "env_file": env_file,
+        "image": image,
+    }
     cmd = container_command(**where)
     poll = container_command(**where, args=("poll",))
     last = (config.run_after.hour * 60 + config.run_after.minute - 1) // 60  # the last hour before the run
@@ -256,15 +265,15 @@ def write_units(
     import os
 
     home = Path.home()
-    where = dict(
-        uid=os.getuid(),
-        gid=os.getgid(),
-        home=home,
-        repo=Path(__file__).resolve().parents[2],
-        venv=Path(sys.prefix),
-        node=node or home / "traceconomics-node",
-        env_file=env_file or default_config_path().with_name("env"),
-    )
+    where = {
+        "uid": os.getuid(),
+        "gid": os.getgid(),
+        "home": home,
+        "repo": Path(__file__).resolve().parents[2],
+        "venv": Path(sys.prefix),
+        "node": node or home / "traceconomics-node",
+        "env_file": env_file or default_config_path().with_name("env"),
+    }
     if config.image:
         where["image"] = config.image
     out.mkdir(parents=True, exist_ok=True)

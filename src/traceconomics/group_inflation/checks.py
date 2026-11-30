@@ -78,11 +78,12 @@ def v3(con, archive, spending: str = "purchases") -> list[V3Row]:
         con, "all", "all", spending=spending, blocks=blocks, baskets=baskets, rule=elstat_rule, first_year=FIRST_L1
     )
     l2 = index.build(con, "all", "all", spending=spending, blocks=blocks, baskets=baskets, rule=rule_n)
-    official: dict[str, float] = {}
-    for year, block in blocks.items():
-        for period, v in block.get("TOTAL", {}).items():
-            if period[:4] == str(year):
-                official[period] = v
+    official: dict[str, float] = {
+        period: v
+        for year, block in blocks.items()
+        for period, v in block.get("TOTAL", {}).items()
+        if period[:4] == str(year)
+    }
     rows = []
     for y in range(FIRST_L1 + 1, max(blocks) + 1):
         o = annual_average_rate(official, y)
@@ -143,7 +144,7 @@ def v6(con, archive, first_year: int = 2016, last_year: int = 2025) -> V6Result:
         for y in years
     }
     series = index.Series("EA", "all", "hicp", [], used, chained)
-    ours = ribe(series, {y: prices for y in years})
+    ours = ribe(series, dict.fromkeys(years, prices))
 
     rec = archive.latest("eurostat", "prc_hicp_ctrb")
     require(rec is not None, "no archived prc_hicp_ctrb; import it first")

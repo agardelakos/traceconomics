@@ -153,7 +153,7 @@ def render(doc: str) -> str:
         indent = len(line) - len(line.lstrip())
         # A block starts only after a blank line, as in Markdown: an indented line right under text
         # is that text wrapping (a list item's continuation), not code.
-        if line.strip() and indent >= INDENT and (code or previous_blank) or code and not line.strip():
+        if (line.strip() and indent >= INDENT and (code or previous_blank)) or (code and not line.strip()):
             code.append(line[INDENT:] if indent >= INDENT else "")
         else:
             flush()
@@ -210,11 +210,11 @@ def page_package(page: str, modules: list[Module], repo: str, commit: str, mappe
             out.append(
                 f"- {label} ([source]({source_link(repo, commit, m.path, mem.line)})): {inline(first_line(mem.doc))}"
             )
-            for meth in mem.members:
-                out.append(
-                    f"  - `{meth.name}{meth.signature}` ([source]({source_link(repo, commit, m.path, meth.line)})): "
-                    f"{inline(first_line(meth.doc))}"
-                )
+            out.extend(
+                f"  - `{meth.name}{meth.signature}` ([source]({source_link(repo, commit, m.path, meth.line)})): "
+                f"{inline(first_line(meth.doc))}"
+                for meth in mem.members
+            )
         if m.members:
             out.append("")
     return "\n".join(out).rstrip() + "\n"

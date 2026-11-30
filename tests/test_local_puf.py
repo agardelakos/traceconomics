@@ -89,7 +89,7 @@ def households(era: str) -> tuple[str, str]:
                 ma04, extra = hh, []
             else:
                 ma04, extra = f"{hh}{person:02d}", []
-            people.append(sep.join([ma04, str(age), relation, act] + extra))
+            people.append(sep.join([ma04, str(age), relation, act, *extra]))
     return "\n".join(rows) + "\n", "\n".join(people) + "\n"
 
 
@@ -169,7 +169,7 @@ def test_total_that_isnt_purchases_plus_non_monetary_is_refused(tmp_path):
     When it is read
     Then a FormatError saying the total "isn't purchases" plus the rest is raised
     """
-    hh, pp = households("2016")
+    hh, _pp = households("2016")
     hh = hh.replace(";150,00;", ";151,00;", 1)
     with pytest.raises(FormatError, match="isn't purchases"):
         puf.read(archived(tmp_path, 2016, "2016", "7z", hh_text=hh), 2016)
@@ -182,7 +182,7 @@ def test_person_without_a_household_is_refused(tmp_path):
     When it is read
     Then a FormatError about the person link is raised
     """
-    hh, pp = households("2016")
+    _hh, pp = households("2016")
     pp += "99999901;30;1;1\n"
     with pytest.raises(FormatError, match="person-link"):
         puf.read(archived(tmp_path, 2016, "2016", "7z", p_text=pp), 2016)
@@ -206,7 +206,7 @@ def test_unknown_activity_code_is_refused(tmp_path):
     When it is read
     Then a FormatError about the ME01 codes is raised
     """
-    hh, pp = households("2016")
+    _hh, pp = households("2016")
     pp = pp.replace(";45;1;1\n", ";45;1;Z1\n", 1)  # a 2020 code in an older file
     with pytest.raises(FormatError, match="ME01 codes"):
         puf.read(archived(tmp_path, 2016, "2016", "7z", p_text=pp), 2016)

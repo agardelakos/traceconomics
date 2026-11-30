@@ -92,8 +92,6 @@ class Config:
 class ConfigError(Exception):
     """The config file is missing, or a field is missing or invalid."""
 
-    pass
-
 
 def load(path: Path | None = None) -> Config:
     """Read the config from `path`, else the file named by the environment, else the default path.
@@ -111,7 +109,7 @@ def load(path: Path | None = None) -> Config:
 
 
 def _path(text: str, base_dir: Path) -> Path:
-    p = Path(os.path.expandvars(os.path.expanduser(text)))
+    p = Path(os.path.expandvars(os.path.expanduser(text)))  # noqa: PTH111  with no home folder known, this leaves `~`; Path.expanduser raises
     return p if p.is_absolute() else base_dir / p
 
 

@@ -160,7 +160,7 @@ def fetch_day(
     rows = []
     for g in groups:
         dims = g.get("dimensions") or {}
-        row = {k: v for k, v in dims.items()}
+        row = dict(dims.items())
         row.update(feed.counts(g))
         row["sample_interval"] = (g.get("avg") or {}).get("sampleInterval", 1)
         rows.append(row)

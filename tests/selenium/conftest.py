@@ -171,7 +171,7 @@ def _save_failure(item, site: Site, console: list[dict]):
         d.save_screenshot(str(out / "screenshot.png"))
         (out / "page.html").write_text(d.page_source, encoding="utf-8", newline="\n")
         (out / "url.txt").write_text(d.current_url + "\n", encoding="utf-8", newline="\n")
-    except Exception as e:  # a broken page must not hide the test's own failure
+    except Exception as e:  # noqa: BLE001  a broken page must not hide the test's own failure
         (out / "capture-error.txt").write_text(repr(e) + "\n", encoding="utf-8", newline="\n")
     (out / "console.json").write_text(
         json.dumps(console, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"

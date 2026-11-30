@@ -430,7 +430,7 @@ def limits_table(
             "grouping": LIMITS_GROUPING,
             "group": [f"{prefix}{k}" for k in range(1, parts)],
             "unit": LIMIT_UNIT,
-            "limit": [int(round(float(x))) for x in point],
+            "limit": [round(float(x)) for x in point],
             "se": se if se is not None else np.nan,
             "se_design": design.status,
             "source_version": source_version,
@@ -516,14 +516,14 @@ def run(archive: Archive, years: list[int], replicates: int = bootstrap.REPLICAT
                 "rent": results[4],
                 "spending_check": results[5],
                 "spending_differs": int((spending_check.result == "differs").sum()),
-                "rent_paid_eur": int(round(float(rent.set_index("tenure").loc["all", "rent_paid_eur"]))),
+                "rent_paid_eur": round(float(rent.set_index("tenure").loc["all", "rent_paid_eur"])),
                 "limits_eur": [int(x) for x in limits["limit"]],
                 "rows": len(weights),
                 "tenure_factors": provenance["tenure_factors"],
                 "se_design": weights.se_design.iloc[0],
                 "uncovered": round(float(group_table.uncovered_purchases_share.iloc[0]), 4),
                 "leaves_suppressed": int((leaf.reliability == "suppressed").sum()),
-                "leaves": int(len(leaf)),
+                "leaves": len(leaf),
             }
         )
     return report

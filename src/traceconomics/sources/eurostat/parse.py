@@ -129,7 +129,7 @@ def parse(con: duckdb.DuckDBPyConnection, path: Path, spec: DatasetSpec, table: 
 def _columns(first: str, periods: list[str]) -> str:
     # Every column as text; the period headers keep the trailing space Eurostat writes, so
     # name them as read and trim later.
-    names = [first] + periods
+    names = [first, *periods]
     return "{" + ", ".join(f"'{n}': 'VARCHAR'" for n in names) + "}"
 
 

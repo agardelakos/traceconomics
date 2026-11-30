@@ -43,7 +43,7 @@ PARSERS = {
     "elstat-cpi07": elstat_parse.PARSER_VERSION,
     "elstat-cpi05": elstat_table05.PARSER_VERSION,
     "aade-pit": aade_parse.PARSER_VERSION,
-    **{fmt: oet_local.PARSER_VERSION for fmt in oet_local.FORMATS},
+    **dict.fromkeys(oet_local.FORMATS, oet_local.PARSER_VERSION),
 }
 COMMON_HEAD = ["dataset", "archive_dataset", "key"]
 COMMON_TAIL = [
@@ -97,7 +97,7 @@ def _write_atomic(path: Path, text: str) -> None:
         f.write(text)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    os.replace(tmp, path)  # noqa: PTH105  the durability test watches this call through os.replace
 
 
 class Store:
@@ -354,7 +354,7 @@ def _ingest(con, spec: DatasetSpec, snap: Snapshot, folder: Path, seq: int, vers
         con.execute(
             f"COPY (SELECT * FROM out ORDER BY key, ref_period) TO '{tmp.as_posix()}' (FORMAT parquet, COMPRESSION zstd)"
         )
-        os.replace(tmp, folder / part)
+        tmp.replace(folder / part)
     for t in ("new", "cur", "out"):
         con.execute(f"DROP TABLE IF EXISTS {t}")
     return added, withdrawn, part
@@ -378,5 +378,5 @@ def _write_labels(con, archive: Archive, store: Store, spec: DatasetSpec) -> Non
     path = store.labels / f"{folder_name(spec)}.parquet"
     tmp = path.with_name(path.name + ".part")
     con.execute(f"COPY lab TO '{tmp.as_posix()}' (FORMAT parquet)")
-    os.replace(tmp, path)
+    tmp.replace(path)
     con.execute("DROP TABLE lab")

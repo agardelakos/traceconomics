@@ -110,7 +110,7 @@ def test_v1_table_methods_and_shares():
     )  # no weights at all
     w1 = pd.Series({"01110": 5.0, "02000": 4.0, "02100": 1.0})
     w2 = pd.Series({"01110": 5.0, "02001": 3.0, "02002": 2.0, "03001": 1.0, "03002": 3.0})
-    table, report = mapping.build_v1_to_2018(lk, w1, w2)
+    table, _report = mapping.build_v1_to_2018(lk, w1, w2)
     by = table.set_index(["from_code", "to_code"])
     assert by.loc[("01110", "01110"), "method"] == "single link"
     assert by.loc[("02000", "02001"), "share"] == pytest.approx(0.75)  # 3 of A's 4; B fills y's 1

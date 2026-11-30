@@ -52,7 +52,7 @@ SURVEYS = range(2008, 2025)
 # so the year after our newest household survey gives our limits a PPS version and a comparison
 # with Eurostat's (the Groups page's income panel); without it, neither.
 SILC_LAST = 2025
-PUBLISHED = datetime(2026, 10, 1)
+PUBLISHED = datetime(2026, 10, 1)  # noqa: DTZ001  naive UTC, as the store's TIMESTAMP columns hold it
 
 # The states real data pass through, each a full data set. The values above are the default's.
 STATES = {
@@ -126,7 +126,7 @@ def use_state(name: str) -> None:
     HICP_LAST_MONTH = HICP_LAST[1]
     SURVEYS = state["surveys"]
     SILC_LAST = state["silc_last"]
-    PUBLISHED = datetime(*state["published"])
+    PUBLISHED = datetime(*state["published"])  # noqa: DTZ001  naive UTC, as the store's TIMESTAMP columns hold it
 
 
 # A small COICOP 2018 tree (compact codes, as the store holds them): division -> group -> leaves.
@@ -290,7 +290,7 @@ def _write_dataset(store: Path, dataset: str, dims: list[str], rows) -> None:
         )
     part = folder / "rows.csv"
     part.write_text(text.getvalue(), encoding="utf-8", newline="\n")
-    types = {c: "VARCHAR" for c in COLUMNS[:3] + dims + COLUMNS[3:]}
+    types = dict.fromkeys(COLUMNS[:3] + dims + COLUMNS[3:], "VARCHAR")
     types.update(published_at="TIMESTAMP", retrieved_at="TIMESTAMP", value="DOUBLE")
     con = duckdb.connect()
     con.execute(

@@ -5,6 +5,7 @@ import tomllib
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -70,7 +71,7 @@ def test_config_example_parses():
 class FakeSMTP:
     """Stands in for smtplib.SMTP and SMTP_SSL: records what the sender asks of the server."""
 
-    sent: list = []
+    sent: ClassVar[list] = []
 
     def __init__(self, host, port, **kw):
         self.calls = [("connect", type(self).__name__, host, port, "context" in kw)]

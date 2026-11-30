@@ -189,7 +189,7 @@ def _cell(s: str) -> str:
 def _md_tables(text: str) -> list[list[dict[str, str]]]:
     """Markdown tables as lists of {lower-case header: cell}."""
     tables, rows, header = [], [], None
-    for line in text.splitlines() + [""]:
+    for line in [*text.splitlines(), ""]:
         if line.startswith("|"):
             cells = [_cell(c) for c in line.strip().strip("|").split("|")]
             if header is None:

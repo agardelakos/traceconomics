@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import code_reference  # noqa: E402
+import code_reference
 
 pytestmark = pytest.mark.repository
 
@@ -220,8 +220,7 @@ def test_the_real_pages_name_no_decision_local_path_or_email(tmp_path):
     for name, data in pages(tmp_path).items():
         for i, line in enumerate(data.decode("utf-8").splitlines(), 1):
             for kind, pattern in (("decision", DECISION), ("local path", LOCAL_PATH), ("email", EMAIL)):
-                for hit in pattern.findall(line):
-                    found.append(f"{name}:{i}: {kind}: {hit}")
+                found.extend(f"{name}:{i}: {kind}: {hit}" for hit in pattern.findall(line))
     assert not found, "\n".join(found)
 
 
