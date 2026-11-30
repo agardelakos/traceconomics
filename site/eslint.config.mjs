@@ -22,6 +22,8 @@ export default [
   {
     // Types come from tsconfig.json, which covers the .ts, .mjs and .astro files alike; for .astro
     // files the Astro parser hands the frontmatter and the template's expressions to TypeScript's.
+    // `astro:content`'s types are generated, not kept in the repository: `npm run lint` runs
+    // `astro sync` first, or every read of a content collection would be typed `any`.
     languageOptions: {
       parserOptions: {
         projectService: true,
