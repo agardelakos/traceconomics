@@ -85,7 +85,7 @@ def test_old_item_numbers_are_never_matched_to_subclasses():
         for c, v in (("0722", [130.0]), ("07222", [100.0]), ("07221", [131.0]))
     }
     prev = {"0722": {"2009-12": 100.0}}
-    block, lost = originals.to_2018(t, levels, prev, 2010)
+    block, _lost = originals.to_2018(t, levels, prev, 2010)
     assert block["07222"]["2010-06"] == pytest.approx(130.0)  # COICOP 2018 07222 (petrol): the class
     assert block["0722"]["2009-12"] == 100.0
     assert "07222" in [c for c in block if len(c) == 5]

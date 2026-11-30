@@ -43,8 +43,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # run with `python -I`: its folder isn't on the path
-import code_charts as charts  # noqa: E402
-from code_reference import (  # noqa: E402
+import code_charts as charts
+from code_reference import (
     SIDEBAR_NAMES,
     Module,
     _replace,
@@ -429,7 +429,7 @@ def compare_suites(cov: Coverage, front: dict) -> list[str]:
     """Where Playwright and Selenium run different code, by folder; the lines are on Code-map-site."""
     out = ["### Playwright and Selenium compared\n"]
     if not cov.front.get("selenium"):
-        return out + ["Not measured in this run: the Selenium suite ran without coverage.\n"]
+        return [*out, "Not measured in this run: the Selenium suite ran without coverage.\n"]
     out.append(
         "The two browser suites test the same pages. Lines one of them runs and the other doesn't, by "
         f"folder; each file's lines are on [Front end (site)](Code-map-{SITE}#playwright-and-selenium-compared).\n"
@@ -442,7 +442,7 @@ def compare_suites(cov: Coverage, front: dict) -> list[str]:
         pw = sum(count(e["playwright_only"]) for _, e in files)
         sel = sum(count(e["selenium_only"]) for _, e in files)
         out.append(f"| {area} | {front[area]['lines']:,} | {pw:,} | {sel:,} |")
-    return out + [""]
+    return [*out, ""]
 
 
 def count(ranges: list[list[int]] | None) -> int:
@@ -555,7 +555,7 @@ def chart_files(pages: dict[str, list[Module]], cov: Coverage) -> dict[str, str]
     areas = site_areas(cov.front) if cov.front else {}
     front = {a: summed([e for _, e in fs], SITE_STATUSES) for a, fs in areas.items()}
     if front:
-        rows += [("#", "Front end (site)")] + list(front.items())
+        rows += [("#", "Front end (site)"), *front.items()]
     counts = [(lab, {k: e.get(k, 0) for k in charts.STATUS_ORDER} if lab != "#" else e) for lab, e in rows]
     out |= charts.pair(
         "code-map-overview",

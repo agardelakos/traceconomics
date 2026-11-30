@@ -9,4 +9,4 @@ each year is linked at December of the previous year.
 from traceconomics.engine.chain import ChainResult, chain
 from traceconomics.engine.rates import annual_average_rate, annual_rate, monthly_rate, rebase
 
-__all__ = ["ChainResult", "chain", "annual_rate", "monthly_rate", "annual_average_rate", "rebase"]
+__all__ = ["ChainResult", "annual_average_rate", "annual_rate", "chain", "monthly_rate", "rebase"]

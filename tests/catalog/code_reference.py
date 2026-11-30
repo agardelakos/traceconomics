@@ -153,7 +153,7 @@ def render(doc: str) -> str:
         indent = len(line) - len(line.lstrip())
         # A block starts only after a blank line, as in Markdown: an indented line right under text
         # is that text wrapping (a list item's continuation), not code.
-        if line.strip() and indent >= INDENT and (code or previous_blank) or code and not line.strip():
+        if (line.strip() and indent >= INDENT and (code or previous_blank)) or (code and not line.strip()):
             code.append(line[INDENT:] if indent >= INDENT else "")
         else:
             flush()

@@ -82,7 +82,7 @@ def test_duplicate_or_missing_columns_are_refused(tmp_path):
     """
     p = tmp_path / "w.csv"
     lines = WEIGHTS.splitlines()
-    p.write_text("\n".join(lines + [lines[-1]]), encoding="utf-8")
+    p.write_text("\n".join([*lines, lines[-1]]), encoding="utf-8")
     with pytest.raises(FormatError, match="duplicate"):
         list(oet_local.rows(p, "oet-weights"))
     p.write_text(GROUPS.replace("people_weighted", "people"), encoding="utf-8")

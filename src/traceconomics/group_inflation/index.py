@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from traceconomics.checks import require
 from traceconomics.engine import ChainResult, chain, rebase
 from traceconomics.engine.rates import annual_average_rate, annual_rate, monthly_rate
-from traceconomics.group_inflation.prices import cpi_blocks  # noqa: F401  (re-exported for callers)
+from traceconomics.group_inflation.prices import cpi_blocks  # also re-exported for callers
 from traceconomics.group_inflation.schedule import RULES, Entry, held_for_rule, with_stand_ins
 from traceconomics.group_inflation.weights_used import (
     CODED_2018_FROM,

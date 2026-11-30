@@ -127,7 +127,7 @@ def test_slider_changes_the_result_and_reset_restores_it(site):
     site.wait(lambda _: len(site.all("#calculator [data-role=sliders] input[type=range]")) > 1, "no sliders were built")
     sliders = site.all("#calculator [data-role=sliders] input[type=range]")
     before = [s.get_attribute("value") for s in sliders]
-    period, rate = _rate("B/Q1")
+    _period, rate = _rate("B/Q1")
     first = sliders[0]
     first.send_keys(Keys.ARROW_RIGHT * 50)  # +5 points of spending
     site.visible("#calculator [data-role=rescaled]")

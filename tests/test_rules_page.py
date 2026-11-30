@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import rules_page  # noqa: E402 - found through the path set just above
-from sensors import private_text  # noqa: E402
+import rules_page  # found through the path set just above
+from sensors import private_text
 
 pytestmark = pytest.mark.repository
 

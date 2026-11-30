@@ -40,7 +40,7 @@ class DatasetSpec:
         """Whether an archived dataset is one this store dataset is built from (its `archive` list)."""
         for pattern in self.archive:
             src, _, name = pattern.partition("/")
-            if src == source and (name.endswith("*") and dataset.startswith(name[:-1]) or name == dataset):
+            if src == source and ((name.endswith("*") and dataset.startswith(name[:-1])) or name == dataset):
                 return True
         return False
 

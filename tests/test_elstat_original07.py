@@ -101,9 +101,9 @@ def test_the_layout_rules_of_the_original_files(monkeypatch):
 @pytest.mark.parametrize(
     "title, rows, message",
     [
-        ("ΠΙΝΑΚΑΣ VII. ΔΤΚ έτους 2009", _items(151) + [_item("", "ΓΕΝΙΚΟΣ ΔΕΙΚΤΗΣ")], "no base year in the title"),
+        ("ΠΙΝΑΚΑΣ VII. ΔΤΚ έτους 2009", [*_items(151), _item("", "ΓΕΝΙΚΟΣ ΔΕΙΚΤΗΣ")], "no base year in the title"),
         ("ΔΤΚ έτους 2009 (2009=100)", _items(151), "no overall index row"),
-        ("ΔΤΚ έτους 2009 (2009=100)", _items(10) + [_item("", "ΓΕΝΙΚΟΣ ΔΕΙΚΤΗΣ")], "only 11 rows"),
+        ("ΔΤΚ έτους 2009 (2009=100)", [*_items(10), _item("", "ΓΕΝΙΚΟΣ ΔΕΙΚΤΗΣ")], "only 11 rows"),
     ],
 )
 def test_a_file_that_isnt_a_whole_table_is_refused(monkeypatch, title, rows, message):

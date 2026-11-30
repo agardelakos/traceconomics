@@ -14,13 +14,14 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import ClassVar
 
 BLANK = "/__blank__"
 BLANK_PAGE = b'<!DOCTYPE html><html lang="en"><head><title>blank</title><link rel="icon" href="data:,"></head></html>'
 
 
 class _Handler(SimpleHTTPRequestHandler):
-    extensions_map = {
+    extensions_map: ClassVar[dict[str, str]] = {
         **SimpleHTTPRequestHandler.extensions_map,
         ".js": "text/javascript",
         ".mjs": "text/javascript",

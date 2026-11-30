@@ -305,7 +305,7 @@ def test_v2_compares_every_year_and_the_bands_where_they_can_be_rebuilt(files, m
     assert first.uncovered == pytest.approx(5.0 / table().purchases["00"][ALL])
     assert (first.compared, first.matched, [e[0] for e in first.excused], first.mismatches) == (6, 5, ["07242"], [])
     monkeypatch.setattr(v2, "archived_tables", lambda archive: {})
-    with pytest.raises(FileNotFoundError, match="no archived table 1.03 for 2010"):
+    with pytest.raises(FileNotFoundError, match=r"no archived table 1\.03 for 2010"):
         v2.run(None, [2010])
 
 
@@ -909,7 +909,7 @@ def test_the_mapping_tables_are_rebuilt_from_their_sources(tmp_path, monkeypatch
 
     package = mapping.load(mapping.V1_TO_2018)
     archive = Archive(tmp_path / "archive")
-    links = list(package[["from_code", "to_code"]].itertuples(index=False, name=None)) + [("011", "011")]
+    links = [*package[["from_code", "to_code"]].itertuples(index=False, name=None), ("011", "011")]
     archive.store_bytes(
         "eu-vocabularies",
         "ecoicop2-ecoicop1-correspondence",

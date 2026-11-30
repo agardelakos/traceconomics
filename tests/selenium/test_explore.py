@@ -151,7 +151,7 @@ def test_table_rows_match_the_series(site):
 # --- the address --------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("option", SETTING_KEYS + ["grouping"])
+@pytest.mark.parametrize("option", [*SETTING_KEYS, "grouping"])
 def test_each_option_changes_the_address_and_back(site, option):
     """SEL-EXPL-003: each option goes into the address and out again
 
@@ -530,7 +530,7 @@ def test_data_that_fails_to_load_says_so_and_retry_tries_again(site):
 
     The browser logs the refused requests, so this test allows console errors.
     """
-    site.driver.execute_cdp_cmd("Network.setBlockedURLs", {"urls": BLOCKED + ["*/series/*.json"]})
+    site.driver.execute_cdp_cmd("Network.setBlockedURLs", {"urls": [*BLOCKED, "*/series/*.json"]})
     try:
         site.open(PAGE.format(lang="en"))
         alert = site.visible("#explore [role=alert]")

@@ -96,7 +96,7 @@ def test_touch_opens_and_tap_elsewhere_closes(phone):
     And it closes again
     """
     phone.open(PAGE)
-    button, pop, link = _term(phone)
+    button, pop, _link = _term(phone)
     phone.js("arguments[0].scrollIntoView({block: 'center'})", button)
     button.click()
     phone.wait(lambda _: phone.popover_open(pop), "a tap did not open the explanation")

@@ -19,7 +19,7 @@ def store(rows):
     t = datetime(2026, 10, 1)
     con.executemany(
         f"INSERT INTO observations VALUES ({', '.join('?' * len(COLUMNS))}, 'final', ?, ?)",
-        [tuple(r.get(c) for c in COLUMNS) + (t, t) for r in rows],
+        [(*(r.get(c) for c in COLUMNS), t, t) for r in rows],
     )
     return con
 

@@ -48,8 +48,8 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # run with `python -I`: its folder isn't on the path
-from code_reference import first_line, inline  # noqa: E402
-from rules_page import SUITE_PAGES, declared_ids  # noqa: E402
+from code_reference import first_line, inline
+from rules_page import SUITE_PAGES, declared_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 WIKI = ROOT / "wiki"

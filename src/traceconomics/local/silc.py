@@ -216,7 +216,7 @@ def run(archive: Archive, only: list[int] | None = None) -> list[dict]:
                 "renters_households": round(
                     float(s.loc["renter", "households_weighted"] / s.loc["all", "households_weighted"]), 4
                 ),
-                "rent_paid_eur": int(round(float(s.loc["all", "rent_paid_eur"]))),
+                "rent_paid_eur": round(float(s.loc["all", "rent_paid_eur"])),
             }
         )
     return report

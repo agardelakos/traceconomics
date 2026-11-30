@@ -11,13 +11,13 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import cases as cases_mod  # noqa: E402
-import collect  # noqa: E402
-import history  # noqa: E402
-import validate  # noqa: E402
-import vm_pull  # noqa: E402
+import cases as cases_mod
+import collect
+import history
+import validate
+import vm_pull
 
-import wiki  # noqa: E402
+import wiki
 
 pytestmark = pytest.mark.repository
 

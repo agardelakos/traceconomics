@@ -15,13 +15,13 @@ import pytest
 from sensors import tracked_files
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import checks_page  # noqa: E402
-import rules_page  # noqa: E402
-import wiki_blocks  # noqa: E402
-from cases import renamed  # noqa: E402
-from code_map_pages import SITE  # noqa: E402
-from code_reference import packages  # noqa: E402
-from rules_page import SUITE_PAGES, declared_ids  # noqa: E402
+import checks_page
+import rules_page
+import wiki_blocks
+from cases import renamed
+from code_map_pages import SITE
+from code_reference import packages
+from rules_page import SUITE_PAGES, declared_ids
 
 pytestmark = pytest.mark.repository
 

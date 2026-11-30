@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "evals"))
-import evals  # noqa: E402 - found through the path set just above
-import page  # noqa: E402
-from sensors import private_text  # noqa: E402
+import evals  # found through the path set just above
+import page
+from sensors import private_text
 
 pytestmark = pytest.mark.repository
 

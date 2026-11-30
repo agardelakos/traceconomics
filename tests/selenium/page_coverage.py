@@ -21,6 +21,7 @@ import json
 import os
 import re
 import shutil
+from typing import ClassVar
 
 from helpers import DIST
 from selenium.webdriver.remote.webdriver import WebDriver
@@ -34,7 +35,7 @@ OURS = "/_astro/"  # the site's own scripts, as the Playwright fixture keeps the
 class Recorder:
     """One Chrome's profiler: started for a test, taken before each navigation and click, saved after."""
 
-    recording: dict[str, Recorder] = {}  # by the driver's session
+    recording: ClassVar[dict[str, Recorder]] = {}  # by the driver's session
 
     def __init__(self, driver: WebDriver, name: str):
         self.driver, self.name = driver, name

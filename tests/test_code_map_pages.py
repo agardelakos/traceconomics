@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import code_map_pages  # noqa: E402
-from test_code_reference import COMMIT, REPO, ROOT, made_up  # noqa: E402
+import code_map_pages
+from test_code_reference import COMMIT, REPO, ROOT, made_up
 
 pytestmark = pytest.mark.repository
 

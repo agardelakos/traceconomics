@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "catalog"))
-import code_reference  # noqa: E402
+import code_reference
 
 pytestmark = pytest.mark.repository
 

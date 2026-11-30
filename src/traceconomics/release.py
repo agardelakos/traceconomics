@@ -705,7 +705,7 @@ def _timing(record: dict) -> list[str]:
     lines = [f"Released by the publisher {released}; build ready after {duration(_seconds(released, record['ready']))}"]
     if "live" in record:
         lines[0] += f", live after {duration(record['live']['seconds'])}"
-    return lines + [""]
+    return [*lines, ""]
 
 
 def render(record: dict) -> str:

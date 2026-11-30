@@ -49,7 +49,7 @@ def test_v1_cpi_reads_the_newest_english_table_of_each_year(tmp_path, fixture_by
         fixture_bytes,
     )
     _put(archive, "doc-4", "elstat_cpi07_2011_el.xls", "something_else.xls", (2026, 10, 1), fixture_bytes)
-    checked, earlier, disagreements, files = v1_cpi.run_archive(archive)
+    checked, earlier, _disagreements, files = v1_cpi.run_archive(archive)
     assert files == {
         2025: archive.root / archive.latest("elstat", "doc-9")["path"],
         2026: archive.root / archive.latest("elstat", "doc-2")["path"],

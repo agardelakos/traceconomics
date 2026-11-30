@@ -43,9 +43,9 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # run with `python -I`: its folder isn't on the path
-import code_charts as charts  # noqa: E402
-from cases import renamed as renamed_ids  # noqa: E402
-from code_map_pages import EQUIVALENT, engine_fingerprint, equivalent_reason  # noqa: E402
+import code_charts as charts
+from cases import renamed as renamed_ids
+from code_map_pages import EQUIVALENT, engine_fingerprint, equivalent_reason
 
 ROOT = Path(__file__).resolve().parents[2]  # the repository, for the engine's source and the reasons
 
