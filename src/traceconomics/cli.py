@@ -477,12 +477,17 @@ def _check_v6(cfg) -> int:
     con = connect(cfg.store_memory_limit, cfg.store_threads)
     open_views(con, cfg.store_dir)
     r = checks.v6(con, Archive(cfg.archive_dir))
-    period, h, ours, official = r.worst  # type: ignore[misc]  # None when nothing was compared: fails here
-    ok = r.compared > 0 and abs(round(ours, 2) - official) <= 0.0100001
     print(
         "V6: our contributions code against Eurostat's contributions to euro-area inflation "
         "(12 divisions, 2016-2025, two decimals)"
     )
+    # Nothing compared (no worst difference) is a failure, not a pass.
+    if r.worst is None:
+        print(f"{r.exact}/{r.compared} equal; nothing compared")
+        print("V6 FAILED (nothing compared).")
+        return 1
+    period, h, ours, official = r.worst
+    ok = r.compared > 0 and abs(round(ours, 2) - official) <= 0.0100001
     print(
         f"{r.exact}/{r.compared} equal; largest difference {abs(round(ours, 2) - official):.2f} pp "
         f"({period}, division {h}: ours {ours:.4f}, Eurostat {official:.2f})"
@@ -836,8 +841,13 @@ def _dispatch(args, cfg) -> int:
                 f"{benchmarks.MONTHLY_PP} pp, annual averages within {benchmarks.ANNUAL_LIMIT_PP} pp)"
             )
             for r in benchmarks.v4_bruegel(con, Archive(cfg.archive_dir)):
+                # No month compared (no worst month) is a failure, not a pass.
+                if r.worst_month is None:
+                    ok = False
+                    print(f"{r.name}: FAIL; {r.months} months, none compared")
+                    continue
                 ok = ok and r.passed
-                p, a, b = r.worst_month  # type: ignore[misc]  # None when no month was compared: fails here
+                p, a, b = r.worst_month
                 print(
                     f"{r.name}: {'PASS' if r.passed else 'FAIL'}; {r.months} months, largest gap {abs(a - b):.2f} pp ({p}); "
                     "annual averages "
