@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "363c5b784dcf3c945cf6ee9caa7d472e67ffb53e",
- "generated": "2026-11-29T10:29:53Z",
+ "commit": "da384a8c9ee5904e33d1e3a8779204efb7f7d877",
+ "generated": "2026-11-30T11:54:14Z",
  "missing": [],
  "cases": [
   {
@@ -580,7 +580,7 @@
    "suite": "playwright",
    "title": "the overview says why, gives three numbers and leads to each part of the topic",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 31,
+   "line": 41,
    "node": "site/tests/ui/consistency.ui.ts › the overview says why, gives three numbers and leads to each part of the topic (en)",
    "given": [
     "the consistency topic's overview for Greece, in English or Greek"
@@ -610,7 +610,7 @@
    "suite": "playwright",
    "title": "a check's page lists each difference with its cause and offers every period as CSV",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 76,
+   "line": 86,
    "node": "site/tests/ui/consistency.ui.ts › a check's page lists each difference with its cause and offers every period as CSV",
    "given": [
     "the page of the check of the CPI's rates against its own index"
@@ -640,7 +640,7 @@
    "suite": "playwright",
    "title": "a finding's page tells what happened, links back to its check and lists its sources",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 128,
+   "line": 138,
    "node": "site/tests/ui/consistency.ui.ts › a finding's page tells what happened, links back to its check and lists its sources",
    "given": [
     "the June 2001 finding's page, reached from its check"
@@ -666,7 +666,7 @@
    "suite": "playwright",
    "title": "a question across sources lines up each source's value by year, reached from the Groups page",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 154,
+   "line": 164,
    "node": "site/tests/ui/consistency.ui.ts › a question across sources lines up each source's value by year, reached from the Groups page",
    "given": [
     "the Groups page for Greece, whose two income limits are for the same year"
@@ -692,7 +692,7 @@
    "suite": "playwright",
    "title": "the home page's country card and the data page lead to the topic and its files",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 198,
+   "line": 210,
    "node": "site/tests/ui/consistency.ui.ts › the home page's country card and the data page lead to the topic and its files",
    "given": [
     "the home page and Greece's data page"
@@ -718,7 +718,7 @@
    "suite": "playwright",
    "title": "a question across several sources gives each source's value by year, its definition, and AADE's figures as published",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 223,
+   "line": 235,
    "node": "site/tests/ui/consistency.ui.ts › a question across several sources gives each source's value by year, its definition, and AADE's figures as published",
    "given": [
     "the rent-paid question's page for Greece"
@@ -745,7 +745,7 @@
    "suite": "playwright",
    "title": "a question's chart draws every source's values, to scale, without joining years apart",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 280,
+   "line": 290,
    "node": "site/tests/ui/consistency.ui.ts › a question's chart draws every source's values, to scale, without joining years apart",
    "given": [
     "the renters question's page for Greece"
@@ -772,7 +772,7 @@
    "suite": "playwright",
    "title": "the Groups page leads from tenure and household types to their pages in the consistency topic",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 320,
+   "line": 330,
    "node": "site/tests/ui/consistency.ui.ts › the Groups page leads from tenure and household types to their pages in the consistency topic",
    "given": [
     "the Groups page for Greece, and checks.json with the renters and rent-weight questions and the household-types check"
@@ -798,7 +798,7 @@
    "suite": "playwright",
    "title": "a check whose causes aren't all known says what is open, where it is written up, and asks for ideas",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 357,
+   "line": 367,
    "node": "site/tests/ui/consistency.ui.ts › a check whose causes aren't all known says what is open, where it is written up, and asks for ideas",
    "given": [
     "the spending table check, whose differences have no known cause and link to a finding"
@@ -824,7 +824,7 @@
    "suite": "playwright",
    "title": "the questions page gives each question as a card: its title, a short teaser and a chip per source",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 380,
+   "line": 390,
    "node": "site/tests/ui/consistency.ui.ts › the questions page gives each question as a card: its title, a short teaser and a chip per source",
    "given": [
     "the \"Same question, different sources\" page for Greece and the questions in checks.json"
@@ -849,7 +849,7 @@
    "suite": "playwright",
    "title": "inside a section, the bar's third row lists the section's pages by short name and marks the one being read",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 418,
+   "line": 428,
    "node": "site/tests/ui/consistency.ui.ts › inside a section, the bar's third row lists the section's pages by short name and marks the one being read",
    "given": [
     "a check's page, a finding of that check, and a question's page, with the checks and questions in checks.json"
@@ -876,7 +876,7 @@
    "suite": "playwright",
    "title": "on a phone, the bar's third row opens scrolled to the page being read",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 461,
+   "line": 471,
    "node": "site/tests/ui/consistency.ui.ts › on a phone, the bar's third row opens scrolled to the page being read",
    "given": [
     "a phone-sized screen",
@@ -902,7 +902,7 @@
    "suite": "playwright",
    "title": "each status's chip has its own colour, and a consistent check's chip carries a tick",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 491,
+   "line": 501,
    "node": "site/tests/ui/consistency.ui.ts › each status's chip has its own colour, and a consistent check's chip carries a tick",
    "given": [
     "the consistency topic's Checks page, with consistent, explained and unexplained checks"
@@ -927,7 +927,7 @@
    "suite": "playwright",
    "title": "the Checks page's status buttons show one status's checks at a time",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 521,
+   "line": 531,
    "node": "site/tests/ui/consistency.ui.ts › the Checks page's status buttons show one status's checks at a time",
    "given": [
     "the consistency topic's Checks page, with explained, unexplained and consistent checks and none partly explained"
@@ -954,7 +954,7 @@
    "suite": "playwright",
    "title": "the Checks page gives every check as a card, explained first",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 573,
+   "line": 583,
    "node": "site/tests/ui/consistency.ui.ts › the Checks page gives every check as a card, explained first",
    "given": [
     "the consistency topic's Checks page for Greece, in English, and the checks in checks.json"
@@ -980,7 +980,7 @@
    "suite": "playwright",
    "title": "the topic's page across countries gives its question and a card per country",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 618,
+   "line": 628,
    "node": "site/tests/ui/consistency.ui.ts › the topic's page across countries gives its question and a card per country",
    "given": [
     "the consistency topic's page across countries, and the checks in Greece's checks.json"
@@ -1005,7 +1005,7 @@
    "suite": "playwright",
    "title": "the Method page explains the checks, invites ideas, and lists its sources",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 646,
+   "line": 656,
    "node": "site/tests/ui/consistency.ui.ts › the Method page explains the checks, invites ideas, and lists its sources",
    "given": [
     "the consistency topic's Method page for Greece"
@@ -1032,7 +1032,7 @@
    "suite": "playwright",
    "title": "the household-types check names each difference by year and type and leads to its finding",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 675,
+   "line": 685,
    "node": "site/tests/ui/consistency.ui.ts › the household-types check names each difference by year and type and leads to its finding",
    "given": [
     "the household-types check's page for Greece, whose year with an unusable ELSTAT type differs, and its differences in checks.json"
@@ -1057,7 +1057,7 @@
    "suite": "playwright",
    "title": "the spending check spans years, names each differing item, and its finding opens",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 705,
+   "line": 715,
    "node": "site/tests/ui/consistency.ui.ts › the spending check spans years, names each differing item, and its finding opens",
    "given": [
     "the spending table check's page for Greece and its differences in checks.json"
@@ -1083,7 +1083,7 @@
    "suite": "playwright",
    "title": "the data page describes the topic's files for search engines, naming every publisher",
    "file": "site/tests/ui/consistency.ui.ts",
-   "line": 746,
+   "line": 756,
    "node": "site/tests/ui/consistency.ui.ts › the data page describes the topic's files for search engines, naming every publisher",
    "given": [
     "Greece's data page, the topic's checks.json and the bibliography"
@@ -1738,7 +1738,7 @@
    "suite": "playwright",
    "title": "shows the form (not the no-script note) and asks for an income first",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 47,
+   "line": 48,
    "node": "site/tests/ui/groups.ui.ts › shows the form (not the no-script note) and asks for an income first",
    "given": [
     "the Groups page"
@@ -1764,7 +1764,7 @@
    "suite": "playwright",
    "title": "the household type follows Eurostat's dependent-child rule",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 77,
+   "line": 78,
    "node": "site/tests/ui/groups.ui.ts › 3 aged 14 or over (0 dependent), 0 children: A_GE3",
    "given": [
     "the group finder"
@@ -1794,7 +1794,7 @@
    "suite": "playwright",
    "title": "places a yearly income in its fifth, and says how big the household counts",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 103,
+   "line": 104,
    "node": "site/tests/ui/groups.ui.ts › places a yearly income in its fifth, and says how big the household counts",
    "given": [
     "the group finder, for two people aged 14 or over and one child"
@@ -1820,7 +1820,7 @@
    "suite": "playwright",
    "title": "a monthly amount counts as a twelfth of the year",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 135,
+   "line": 136,
    "node": "site/tests/ui/groups.ui.ts › a monthly amount counts as a twelfth of the year",
    "given": [
     "the group finder, for one adult"
@@ -1844,7 +1844,7 @@
    "suite": "playwright",
    "title": "an income just past a limit says it could be either group",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 155,
+   "line": 156,
    "node": "site/tests/ui/groups.ui.ts › an income just past a limit says it could be either group",
    "given": [
     "the group finder, for one adult"
@@ -1868,7 +1868,7 @@
    "suite": "playwright",
    "title": "home and main income add their groups; the links carry the groups, never the income",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 176,
+   "line": 177,
    "node": "site/tests/ui/groups.ui.ts › home and main income add their groups; the links carry the groups, never the income",
    "given": [
     "the group finder, for one adult"
@@ -1896,7 +1896,7 @@
    "suite": "playwright",
    "title": "without an income, the household type, home and main-income groups",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 229,
+   "line": 230,
    "node": "site/tests/ui/groups.ui.ts › without an income, the household type, home and main-income groups",
    "given": [
     "the group finder, with no income entered"
@@ -1921,7 +1921,7 @@
    "suite": "playwright",
    "title": "an entry that isn't a positive income is ignored",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 248,
+   "line": 249,
    "node": "site/tests/ui/groups.ui.ts › \"abc\" is not an income, and is ignored",
    "given": [
     "the group finder"
@@ -1951,7 +1951,7 @@
    "suite": "playwright",
    "title": "out-of-range household numbers are kept within bounds for the sums",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 267,
+   "line": 268,
    "node": "site/tests/ui/groups.ui.ts › out-of-range household numbers are kept within bounds for the sums",
    "given": [
     "the group finder"
@@ -1975,7 +1975,7 @@
    "suite": "playwright",
    "title": "the start buttons open the calculator from that group",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 285,
+   "line": 286,
    "node": "site/tests/ui/groups.ui.ts › the start buttons open the calculator from that group",
    "given": [
     "the group finder, with renting picked"
@@ -1999,7 +1999,7 @@
    "suite": "playwright",
    "title": "each household type shows its ranges and its size",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 330,
+   "line": 331,
    "node": "site/tests/ui/groups.ui.ts › each household type shows its ranges and its size",
    "given": [
     "the income panel"
@@ -2024,7 +2024,7 @@
    "suite": "playwright",
    "title": "Other opens the boxes for any household",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 356,
+   "line": 357,
    "node": "site/tests/ui/groups.ui.ts › Other opens the boxes for any household",
    "given": [
     "the income panel, with the boxes for any other household hidden"
@@ -2050,7 +2050,7 @@
    "suite": "playwright",
    "title": "purchasing power standards replace euros",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 381,
+   "line": 382,
    "node": "site/tests/ui/groups.ui.ts › purchasing power standards replace euros",
    "given": [
     "the income panel, for one adult, built from our limits with a conversion to purchasing power standards"
@@ -2074,7 +2074,7 @@
    "suite": "playwright",
    "title": "without a conversion, purchasing power standards are greyed with the reason",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 401,
+   "line": 402,
    "node": "site/tests/ui/groups.ui.ts › without a conversion, purchasing power standards are greyed with the reason",
    "given": [
     "the income panel, built from our limits with no conversion to purchasing power standards yet"
@@ -2099,7 +2099,7 @@
    "suite": "playwright",
    "title": "Eurostat's limits are one click away, in both units",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 421,
+   "line": 422,
    "node": "site/tests/ui/groups.ui.ts › Eurostat's limits are one click away, in both units",
    "given": [
     "the income panel, for one adult, showing our limits"
@@ -2126,7 +2126,7 @@
    "suite": "playwright",
    "title": "our limits say how they are made",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 443,
+   "line": 444,
    "node": "site/tests/ui/groups.ui.ts › our limits say how they are made",
    "given": [
     "the Groups page"
@@ -2151,7 +2151,7 @@
    "suite": "playwright",
    "title": "for the same income year, a note says how far Eurostat's limits are from ours",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 472,
+   "line": 471,
    "node": "site/tests/ui/groups.ui.ts › for the same income year, a note says how far Eurostat's limits are from ours",
    "given": [
     "the Groups page, built from our limits and Eurostat's for the same income year"
@@ -2175,7 +2175,7 @@
    "suite": "playwright",
    "title": "for different income years, the limits are not compared",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 504,
+   "line": 503,
    "node": "site/tests/ui/groups.ui.ts › for different income years, the limits are not compared",
    "given": [
     "the Groups page, built from our limits and Eurostat's for different income years"
@@ -2200,7 +2200,7 @@
    "suite": "playwright",
    "title": "each type's share of households and its surveyed households, from the file",
    "file": "site/tests/ui/groups.ui.ts",
-   "line": 536,
+   "line": 535,
    "node": "site/tests/ui/groups.ui.ts › each type's share of households and its surveyed households, from the file",
    "given": [
     "the Groups page"
@@ -3105,7 +3105,7 @@
    "suite": "playwright",
    "title": "the theme setting, which needs a script, stays hidden",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 11,
+   "line": 12,
    "node": "site/tests/ui/noscript.ui.ts › the theme setting, which needs a script, stays hidden",
    "given": [
     "a browser with scripts turned off"
@@ -3129,7 +3129,7 @@
    "suite": "playwright",
    "title": "the header's quick lists still open",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 25,
+   "line": 26,
    "node": "site/tests/ui/noscript.ui.ts › the header's quick lists still open",
    "given": [
     "a browser with scripts turned off",
@@ -3154,7 +3154,7 @@
    "suite": "playwright",
    "title": "a term's explanation still opens, with its link",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 42,
+   "line": 43,
    "node": "site/tests/ui/noscript.ui.ts › a term's explanation still opens, with its link",
    "given": [
     "a browser with scripts turned off",
@@ -3180,7 +3180,7 @@
    "suite": "playwright",
    "title": "the Groups page says the finder needs a script, and shows the income table",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 60,
+   "line": 61,
    "node": "site/tests/ui/noscript.ui.ts › the Groups page says the finder needs a script, and shows the income table",
    "given": [
     "a browser with scripts turned off"
@@ -3206,7 +3206,7 @@
    "suite": "playwright",
    "title": "a page that needs a script says so and links to the data files",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 97,
+   "line": 100,
    "node": "site/tests/ui/noscript.ui.ts › explore says it needs a script and links to the data files",
    "given": [
     "a browser with scripts turned off"
@@ -3235,7 +3235,7 @@
    "suite": "playwright",
    "title": "the topic page still shows its figures",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 125,
+   "line": 128,
    "node": "site/tests/ui/noscript.ui.ts › the topic page still shows its figures",
    "given": [
     "a browser with scripts turned off"
@@ -6235,7 +6235,7 @@
    "suite": "pytest",
    "title": "--version prints the package version",
    "file": "tests/test_cli.py",
-   "line": 36,
+   "line": 37,
    "node": "tests/test_cli.py::test_version_prints_the_package_version",
    "given": [
     "the command line"
@@ -6260,7 +6260,7 @@
    "suite": "pytest",
    "title": "a missing config file stops the command with a usage error",
    "file": "tests/test_cli.py",
-   "line": 50,
+   "line": 51,
    "node": "tests/test_cli.py::test_a_missing_config_file_stops_with_a_usage_error",
    "given": [
     "a config path where no file exists"
@@ -6285,7 +6285,7 @@
    "suite": "pytest",
    "title": "the config file given on the command line is passed on to the steps a run starts",
    "file": "tests/test_cli.py",
-   "line": 66,
+   "line": 67,
    "node": "tests/test_cli.py::test_the_config_given_is_passed_on_to_later_steps",
    "given": [
     "a config file passed with --config"
@@ -6309,7 +6309,7 @@
    "suite": "pytest",
    "title": "a run that finds another run's lock is skipped, not failed",
    "file": "tests/test_cli.py",
-   "line": 82,
+   "line": 83,
    "node": "tests/test_cli.py::test_a_run_that_finds_the_lock_taken_is_skipped",
    "given": [
     "another run holding the store's lock"
@@ -6334,7 +6334,7 @@
    "suite": "pytest",
    "title": "a crash is reported through the alert channel and fails the run",
    "file": "tests/test_cli.py",
-   "line": 95,
+   "line": 96,
    "node": "tests/test_cli.py::test_a_crash_is_reported_and_fails_the_run",
    "given": [
     "a configuration without email settings",
@@ -6361,7 +6361,7 @@
    "suite": "pytest",
    "title": "migrate-local runs before any config exists and fails on a problem",
    "file": "tests/test_cli.py",
-   "line": 120,
+   "line": 121,
    "node": "tests/test_cli.py::test_migrate_local_runs_without_a_config_and_reports_problems",
    "given": [
     "no config file anywhere",
@@ -6388,7 +6388,7 @@
    "suite": "pytest",
    "title": "archive prints the job's result and fails unless the run went well",
    "file": "tests/test_cli.py",
-   "line": 154,
+   "line": 155,
    "node": "tests/test_cli.py::test_archive_prints_the_run_and_fails_unless_it_went_well",
    "given": [
     "an archive job that ends with a given result"
@@ -6419,7 +6419,7 @@
    "suite": "pytest",
    "title": "poll prints what the release-day poll saw, and fails only when the run it started failed",
    "file": "tests/test_cli.py",
-   "line": 176,
+   "line": 177,
    "node": "tests/test_cli.py::test_poll_prints_what_it_saw_and_fails_only_if_its_run_did",
    "given": [
     "a poll that found nothing awaited, found nothing out yet, or started a run that went well or failed"
@@ -6449,7 +6449,7 @@
    "suite": "pytest",
    "title": "fetch-history reads the years and the pause, and fails unless the fetch went well",
    "file": "tests/test_cli.py",
-   "line": 199,
+   "line": 200,
    "node": "tests/test_cli.py::test_fetch_history_passes_the_years_and_pause",
    "given": [
     "a history fetch that ends with a given result"
@@ -6479,7 +6479,7 @@
    "suite": "pytest",
    "title": "import stores a file downloaded by hand, once",
    "file": "tests/test_cli.py",
-   "line": 221,
+   "line": 222,
    "node": "tests/test_cli.py::test_import_stores_a_file_downloaded_by_hand",
    "given": [
     "a file \"hbs-2025.zip\" downloaded by hand on 2026-01-02"
@@ -6506,7 +6506,7 @@
    "suite": "pytest",
    "title": "seed reports what it stored, and fails on a bad checksum",
    "file": "tests/test_cli.py",
-   "line": 241,
+   "line": 242,
    "node": "tests/test_cli.py::test_seed_reports_each_file_and_fails_on_a_bad_checksum",
    "given": [
     "a research folder whose manifest lists one matching file and one changed file"
@@ -6533,7 +6533,7 @@
    "suite": "pytest",
    "title": "seed as a dry run lists what it would store and stores nothing",
    "file": "tests/test_cli.py",
-   "line": 259,
+   "line": 260,
    "node": "tests/test_cli.py::test_seed_dry_run_lists_without_storing",
    "given": [
     "a research folder whose manifest lists one matching file"
@@ -6559,7 +6559,7 @@
    "suite": "pytest",
    "title": "status shows the last runs, the next release days and the files waiting for backup",
    "file": "tests/test_cli.py",
-   "line": 292,
+   "line": 293,
    "node": "tests/test_cli.py::test_status_shows_runs_release_days_and_files_waiting_for_backup",
    "given": [
     "an archive with one stored file, one recorded run, a last good run and a release day tomorrow"
@@ -6583,11 +6583,35 @@
    "layer": "integration"
   },
   {
+   "id": "PY-CLI-057",
+   "suite": "pytest",
+   "title": "status counts release days in the job's time zone, not the machine's",
+   "file": "tests/test_cli.py",
+   "line": 328,
+   "node": "tests/test_cli.py::test_status_counts_release_days_in_the_jobs_time_zone",
+   "given": [
+    "release days on 2026-12-01 and 2026-12-09, and the job's time zone Europe/Athens"
+   ],
+   "when": [
+    "status is run at 2026-12-01 22:30 UTC, already 2026-12-02 in Athens"
+   ],
+   "then": [
+    "the next release day is 2026-12-09 alone: the first one is over where the job counts days"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-CLI-012",
    "suite": "pytest",
    "title": "status on a new archive says what isn't known yet",
    "file": "tests/test_cli.py",
-   "line": 327,
+   "line": 348,
    "node": "tests/test_cli.py::test_status_says_when_nothing_is_known",
    "given": [
     "an empty archive with no saved state"
@@ -6612,7 +6636,7 @@
    "suite": "pytest",
    "title": "notify-test sends a test message through the configured channel",
    "file": "tests/test_cli.py",
-   "line": 340,
+   "line": 361,
    "node": "tests/test_cli.py::test_notify_test_writes_a_test_message",
    "given": [
     "a configuration without email settings"
@@ -6638,7 +6662,7 @@
    "suite": "pytest",
    "title": "backup plan counts every file to send and lists the first fifty",
    "file": "tests/test_cli.py",
-   "line": 358,
+   "line": 379,
    "node": "tests/test_cli.py::test_backup_plan_lists_at_most_fifty_files",
    "given": [
     "60 archive files not yet backed up"
@@ -6663,7 +6687,7 @@
    "suite": "pytest",
    "title": "backup sync prints its result and fails unless it sent the files or is switched off",
    "file": "tests/test_cli.py",
-   "line": 373,
+   "line": 394,
    "node": "tests/test_cli.py::test_backup_sync_fails_unless_it_sent_or_is_off",
    "given": [
     "a backup upload that ends with a given result"
@@ -6692,7 +6716,7 @@
    "suite": "pytest",
    "title": "analytics export for one day runs each feed and reports a feed's failure",
    "file": "tests/test_cli.py",
-   "line": 387,
+   "line": 408,
    "node": "tests/test_cli.py::test_analytics_for_one_day_runs_each_feed_and_reports_a_failure",
    "given": [
     "a visits feed that copies its day and a downloads feed whose request fails"
@@ -6718,7 +6742,7 @@
    "suite": "pytest",
    "title": "analytics export without a day copies from the bookmark and saves the moved bookmark",
    "file": "tests/test_cli.py",
-   "line": 411,
+   "line": 432,
    "node": "tests/test_cli.py::test_analytics_without_a_day_follows_the_bookmark_and_saves_it",
    "given": [
     "a visits feed whose export moves its bookmark"
@@ -6744,7 +6768,7 @@
    "suite": "pytest",
    "title": "release build prints the build's report and fails if the build failed",
    "file": "tests/test_cli.py",
-   "line": 448,
+   "line": 469,
    "node": "tests/test_cli.py::test_release_build_prints_its_report",
    "given": [
     "a release build that ends with a given result"
@@ -6773,7 +6797,7 @@
    "suite": "pytest",
    "title": "release promote and retest refuse to guess the build or the target",
    "file": "tests/test_cli.py",
-   "line": 465,
+   "line": 486,
    "node": "tests/test_cli.py::test_release_promote_and_retest_need_a_build_and_a_target",
    "given": [
     "no build is named, or a promote names no target"
@@ -6803,7 +6827,7 @@
    "suite": "pytest",
    "title": "release promote, retest and status print what they did",
    "file": "tests/test_cli.py",
-   "line": 494,
+   "line": 515,
    "node": "tests/test_cli.py::test_release_promote_retest_and_status",
    "given": [
     "a build that promotes and retests cleanly, and two builds on disk"
@@ -6831,7 +6855,7 @@
    "suite": "pytest",
    "title": "schedule units needs a folder, then writes the units and the shell command there",
    "file": "tests/test_cli.py",
-   "line": 533,
+   "line": 559,
    "node": "tests/test_cli.py::test_schedule_units_needs_a_folder_and_writes_the_units_there",
    "given": [
     "a Linux machine"
@@ -6858,7 +6882,7 @@
    "suite": "pytest",
    "title": "schedule install, remove and show report on the Windows task",
    "file": "tests/test_cli.py",
-   "line": 554,
+   "line": 580,
    "node": "tests/test_cli.py::test_schedule_install_remove_and_show_on_windows",
    "given": [
     "a Windows task scheduler that installs, removes and shows the task"
@@ -6884,7 +6908,7 @@
    "suite": "pytest",
    "title": "schedule install on Linux stops and points to the systemd units",
    "file": "tests/test_cli.py",
-   "line": 571,
+   "line": 597,
    "node": "tests/test_cli.py::test_schedule_install_on_linux_points_to_the_units",
    "given": [
     "a Linux machine"
@@ -6908,7 +6932,7 @@
    "suite": "pytest",
    "title": "store refuses a dataset it doesn't know",
    "file": "tests/test_cli.py",
-   "line": 586,
+   "line": 612,
    "node": "tests/test_cli.py::test_store_refuses_an_unknown_dataset",
    "given": [
     "a dataset name that isn't in the catalog"
@@ -6933,7 +6957,7 @@
    "suite": "pytest",
    "title": "store update reads the chosen dataset's archived snapshot into the store",
    "file": "tests/test_cli.py",
-   "line": 599,
+   "line": 625,
    "node": "tests/test_cli.py::test_store_update_reads_an_archived_dataset",
    "given": [
     "an archive holding one snapshot of Eurostat's HICP monthly indices"
@@ -6959,7 +6983,7 @@
    "suite": "pytest",
    "title": "check v1 says which file to archive first",
    "file": "tests/test_cli.py",
-   "line": 623,
+   "line": 649,
    "node": "tests/test_cli.py::test_check_v1_needs_the_archived_files",
    "given": [
     "an empty archive"
@@ -6984,7 +7008,7 @@
    "suite": "pytest",
    "title": "check v1 rebuilds Greece's HICP from the archived Eurostat files",
    "file": "tests/test_cli.py",
-   "line": 635,
+   "line": 661,
    "node": "tests/test_cli.py::test_check_v1_rebuilds_the_archived_hicp",
    "given": [
     "an archive holding the committed Greek extracts of the HICP indices and item weights"
@@ -7012,7 +7036,7 @@
    "suite": "pytest",
    "title": "check v1-cpi reports missing years, the strict check and the earlier report-only years",
    "file": "tests/test_cli.py",
-   "line": 665,
+   "line": 691,
    "node": "tests/test_cli.py::test_check_v1_cpi_reports_missing_years_and_the_earlier_period",
    "given": [
     "archived table 07 files for 2011, 2012 and 2014, and a strict check that passes or fails"
@@ -7041,7 +7065,7 @@
    "suite": "pytest",
    "title": "check v1-cpi fails when the store holds a month the check didn't reach",
    "file": "tests/test_cli.py",
-   "line": 686,
+   "line": 712,
    "node": "tests/test_cli.py::test_check_v1_cpi_fails_when_the_store_holds_a_newer_month",
    "given": [
     "a strict check that passes up to 2026-01",
@@ -7072,7 +7096,7 @@
    "suite": "pytest",
    "title": "check v1 fails when the store holds a month beyond the archived HICP file",
    "file": "tests/test_cli.py",
-   "line": 721,
+   "line": 747,
    "node": "tests/test_cli.py::test_check_v1_fails_when_the_store_holds_a_newer_month",
    "given": [
     "an archive holding the committed Greek extracts of the HICP indices and item weights",
@@ -7098,7 +7122,7 @@
    "suite": "pytest",
    "title": "check v1 reads the store's newest month and passes when it checked up to it",
    "file": "tests/test_cli.py",
-   "line": 754,
+   "line": 780,
    "node": "tests/test_cli.py::test_check_v1_compares_its_months_with_a_real_store",
    "given": [
     "an archive holding the committed Greek extracts of the HICP indices and item weights",
@@ -7124,7 +7148,7 @@
    "suite": "pytest",
    "title": "check v1 measures the store's newest month on division 01, not on the flash's all-items index",
    "file": "tests/test_cli.py",
-   "line": 781,
+   "line": 807,
    "node": "tests/test_cli.py::test_check_v1_measures_the_store_on_the_full_release_not_the_flash",
    "given": [
     "a store built from an archived HICP table whose all-items index reaches 2026-10, as after Eurostat's flash",
@@ -7150,7 +7174,7 @@
    "suite": "pytest",
    "title": "check v3 prints each year and flags a large weights effect that has no explanation",
    "file": "tests/test_cli.py",
-   "line": 811,
+   "line": 837,
    "node": "tests/test_cli.py::test_check_v3_flags_years_that_need_an_explanation",
    "given": [
     "V3 rows for a year with a small weights effect and a year with a large unexplained one"
@@ -7176,7 +7200,7 @@
    "suite": "pytest",
    "title": "check v6 passes when the largest difference is within rounding",
    "file": "tests/test_cli.py",
-   "line": 835,
+   "line": 861,
    "node": "tests/test_cli.py::test_check_v6_passes_within_rounding_only",
    "given": [
     "a V6 result whose worst contribution, rounded to two decimals, is 0.00 or 0.02 pp off Eurostat's"
@@ -7204,7 +7228,7 @@
    "suite": "pytest",
    "title": "check v4 fails on a Bruegel gap and reports KEPE without a verdict",
    "file": "tests/test_cli.py",
-   "line": 856,
+   "line": 882,
    "node": "tests/test_cli.py::test_check_v4_fails_on_bruegel_and_reports_kepe",
    "given": [
     "a Bruegel rebuild that fails, with one provisional year, and a KEPE rebuild"
@@ -7231,7 +7255,7 @@
    "suite": "pytest",
    "title": "check v5 prints each setting's gap for Bruegel and KEPE",
    "file": "tests/test_cli.py",
-   "line": 895,
+   "line": 921,
    "node": "tests/test_cli.py::test_check_v5_prints_each_setting_gap",
    "given": [
     "attribution rows for Bruegel and KEPE over two years"
@@ -7256,7 +7280,7 @@
    "suite": "pytest",
    "title": "check combos prints the identities and each option's effect, and fails on a broken identity",
    "file": "tests/test_cli.py",
-   "line": 914,
+   "line": 940,
    "node": "tests/test_cli.py::test_check_combos_prints_the_identities_and_the_option_effects",
    "given": [
     "group-inflation outputs whose identities hold, or break once",
@@ -7286,7 +7310,7 @@
    "suite": "pytest",
    "title": "check seam and check prices print their reports",
    "file": "tests/test_cli.py",
-   "line": 976,
+   "line": 1002,
    "node": "tests/test_cli.py::test_check_seam_and_prices_are_reports",
    "given": [
     "a seam result for one group and a price comparison for one year"
@@ -7312,7 +7336,7 @@
    "suite": "pytest",
    "title": "export writes the skeleton or the site's data and lists what it wrote",
    "file": "tests/test_cli.py",
-   "line": 1000,
+   "line": 1026,
    "node": "tests/test_cli.py::test_export_skeleton_and_site",
    "given": [
     "a skeleton export that writes one file and a site export that writes three"
@@ -7339,7 +7363,7 @@
    "suite": "pytest",
    "title": "group-inflation run computes the chosen settings and writes their files",
    "file": "tests/test_cli.py",
-   "line": 1029,
+   "line": 1055,
    "node": "tests/test_cli.py::test_group_inflation_run_writes_the_default_setting",
    "given": [
     "the made-up store and prices of the site's browser tests"
@@ -7366,7 +7390,7 @@
    "suite": "pytest",
    "title": "consistency run prints each check's count and writes the results",
    "file": "tests/test_cli.py",
-   "line": 1065,
+   "line": 1091,
    "node": "tests/test_cli.py::test_consistency_run_prints_each_check_and_writes_its_files",
    "given": [
     "the made-up store of the site's browser tests, and one check of three months with one difference to rounding",
@@ -7393,7 +7417,7 @@
    "suite": "pytest",
    "title": "release decide prints whether a passing build would go live by itself, and why not",
    "file": "tests/test_cli.py",
-   "line": 1099,
+   "line": 1125,
    "node": "tests/test_cli.py::test_release_decide_prints_the_verdict_and_its_reasons",
    "given": [
     "a passing build on disk whose decision is to hold for two reasons",
@@ -7419,7 +7443,7 @@
    "suite": "pytest",
    "title": "check figures says how many figures it recomputes and names each problem, failing on any",
    "file": "tests/test_cli.py",
-   "line": 1127,
+   "line": 1153,
    "node": "tests/test_cli.py::test_check_figures_prints_each_problem_and_fails_on_any",
    "given": [
     "an allow-list with one past figure the data recompute and one resting on a named dataset"
@@ -7445,7 +7469,7 @@
    "suite": "pytest",
    "title": "weights run and silc run refuse to start while another run holds the job's lock",
    "file": "tests/test_cli.py",
-   "line": 1181,
+   "line": 1207,
    "node": "tests/test_cli.py::test_a_survey_run_refuses_beside_another_run",
    "given": [
     "the daily run holding the job's lock in the archive"
@@ -7474,7 +7498,7 @@
    "suite": "pytest",
    "title": "weights run refuses to start while a release build runs",
    "file": "tests/test_cli.py",
-   "line": 1201,
+   "line": 1227,
    "node": "tests/test_cli.py::test_a_survey_run_refuses_while_a_release_build_runs",
    "given": [
     "a release build holding the release builds' lock, and the job's lock free"
@@ -7500,7 +7524,7 @@
    "suite": "pytest",
    "title": "weights run and silc run hold the job's lock, under their own name, while they work",
    "file": "tests/test_cli.py",
-   "line": 1221,
+   "line": 1247,
    "node": "tests/test_cli.py::test_a_survey_run_holds_the_jobs_lock_while_it_works",
    "given": [
     "no other run and no release build"
@@ -7529,7 +7553,7 @@
    "suite": "pytest",
    "title": "a run that waited for the lock, gave up and alerted fails; a plain skip passes",
    "file": "tests/test_cli.py",
-   "line": 1240,
+   "line": 1266,
    "node": "tests/test_cli.py::test_a_run_that_gave_up_waiting_for_the_lock_fails",
    "given": [
     "an archive run that finds the lock held, either skipping at once or giving up after a wait and an alert"
@@ -8291,7 +8315,7 @@
    "suite": "pytest",
    "title": "The command line refuses a commit that isn't a hash, and writes the pages with one",
    "file": "tests/test_code_reference.py",
-   "line": 228,
+   "line": 227,
    "node": "tests/test_code_reference.py::test_the_command_line_needs_a_commit_hash",
    "given": [
     "the generator run from the command line"
@@ -8316,7 +8340,7 @@
    "suite": "pytest",
    "title": "The code reference shows no coverage; with a stored code map, each page links to its map page",
    "file": "tests/test_code_reference.py",
-   "line": 246,
+   "line": 245,
    "node": "tests/test_code_reference.py::test_the_reference_shows_no_coverage_and_links_to_the_map",
    "given": [
     "the made-up package, and a store holding a code map"
@@ -14833,7 +14857,7 @@
    "suite": "pytest",
    "title": "the weights run archives a year's weights, groups, limits, household types, rent and spending check, once",
    "file": "tests/test_local_checks.py",
-   "line": 517,
+   "line": 526,
    "node": "tests/test_local_checks.py::test_the_weights_run_archives_six_tables_once",
    "given": [
     "an archive with the 2023 survey (50 one-person households, incomes 6,000 to 64,800 euros a year) and its table 1.03"
@@ -14863,7 +14887,7 @@
    "suite": "pytest",
    "title": "the weights run gives the same numbers, to the last bit, whatever order the survey file lists its households in",
    "file": "tests/test_local_checks.py",
-   "line": 569,
+   "line": 578,
    "node": "tests/test_local_checks.py::test_the_weights_run_writes_the_same_bytes_whatever_the_row_order",
    "given": [
     "a made-up 2023 survey of 50 households with irregular weights and spending, so the order of additions shows in the last bits",
@@ -14889,7 +14913,7 @@
    "suite": "pytest",
    "title": "the weights run calibrates the households' weights to EU-SILC's tenure split, except in the comparison tables",
    "file": "tests/test_local_checks.py",
-   "line": 642,
+   "line": 651,
    "node": "tests/test_local_checks.py::test_the_weights_run_calibrates_to_eu_silcs_tenure_split",
    "given": [
     "the archive above, but EU-SILC 2023 with 60% of households renting and 40% owning (the survey: half and half)"
@@ -14916,7 +14940,7 @@
    "suite": "pytest",
    "title": "the weights run builds no income-ranked groups and no income limits from the 2010 survey",
    "file": "tests/test_local_checks.py",
-   "line": 682,
+   "line": 691,
    "node": "tests/test_local_checks.py::test_the_2010_survey_gets_no_income_groups_and_no_income_limits",
    "given": [
     "an archive with the 2010 survey (made up, 50 households), its table 1.03 and EU-SILC 2010"
@@ -14942,7 +14966,7 @@
    "suite": "pytest",
    "title": "a year whose household types disagree with ELSTAT's stops the weights run",
    "file": "tests/test_local_checks.py",
-   "line": 722,
+   "line": 731,
    "node": "tests/test_local_checks.py::test_household_types_that_disagree_with_elstats_stop_the_run",
    "given": [
     "the made-up survey for 2019, a year whose ELSTAT type column should be usable, but which carries none"
@@ -14967,7 +14991,7 @@
    "suite": "pytest",
    "title": "the income limits get standard errors from the bootstrap when replicates are asked for",
    "file": "tests/test_local_checks.py",
-   "line": 741,
+   "line": 750,
    "node": "tests/test_local_checks.py::test_the_income_limits_get_standard_errors_from_the_bootstrap",
    "given": [
     "the made-up survey of 50 households for 2023"
@@ -14992,7 +15016,7 @@
    "suite": "pytest",
    "title": "the bands run archives a standard error for every rate of every series and of the gap",
    "file": "tests/test_local_checks.py",
-   "line": 813,
+   "line": 822,
    "node": "tests/test_local_checks.py::test_the_bands_run_archives_a_standard_error_for_every_rate",
    "given": [
     "made-up surveys of 50 households for 2016-2018, each with its full sampling design",
@@ -15022,7 +15046,7 @@
    "suite": "pytest",
    "title": "index years fed by a survey published without its sampling design get no band",
    "file": "tests/test_local_checks.py",
-   "line": 849,
+   "line": 858,
    "node": "tests/test_local_checks.py::test_years_fed_by_a_survey_without_its_design_get_no_band",
    "given": [
     "made-up surveys for 2016-2018, the 2017 one read from a file without primary sampling units"
@@ -15048,7 +15072,7 @@
    "suite": "pytest",
    "title": "the mapping tables are rebuilt from the correspondence, the HICP weights and the surveys",
    "file": "tests/test_local_checks.py",
-   "line": 884,
+   "line": 893,
    "node": "tests/test_local_checks.py::test_the_mapping_tables_are_rebuilt_from_their_sources",
    "given": [
     "an archived correspondence holding every link of the package's ECOICOP v1 -> COICOP 2018 table, plus a class-level link",
@@ -15079,7 +15103,7 @@
    "suite": "pytest",
    "title": "a correspondence file without its columns or with too few subclass links is refused",
    "file": "tests/test_local_checks.py",
-   "line": 963,
+   "line": 972,
    "node": "tests/test_local_checks.py::test_a_correspondence_file_that_isnt_one_is_refused",
    "given": [
     "a CSV without the srcNot column, and one with only two subclass links"
@@ -17155,7 +17179,7 @@
    "suite": "pytest",
    "title": "V6 rebuilds Eurostat's euro-area contributions and names the largest difference",
    "file": "tests/test_module1_checks.py",
-   "line": 78,
+   "line": 79,
    "node": "tests/test_module1_checks.py::test_v6_rebuilds_eurostats_contributions_and_names_the_worst",
    "given": [
     "euro-area division indices where food rises 10% in January 2016 and drink stays flat, with equal weights",
@@ -17184,7 +17208,7 @@
    "suite": "pytest",
    "title": "V6 refuses to run without Eurostat's archived contributions",
    "file": "tests/test_module1_checks.py",
-   "line": 100,
+   "line": 101,
    "node": "tests/test_module1_checks.py::test_v6_needs_the_archived_contributions",
    "given": [
     "euro-area indices and weights in the store but no archived prc_hicp_ctrb"
@@ -17208,7 +17232,7 @@
    "suite": "pytest",
    "title": "V-prices measures, per year, how far the CPI's and the HICP's item rates are apart",
    "file": "tests/test_module1_checks.py",
-   "line": 114,
+   "line": 115,
    "node": "tests/test_module1_checks.py::test_v_prices_measures_the_gap_between_cpi_and_hicp_item_rates",
    "given": [
     "CPI and HICP item indices for 2019 and 2020: item 01111 rises 2% in the CPI and 2.05% in the HICP, item 0112 2% and 2.5%",
@@ -17236,7 +17260,7 @@
    "suite": "pytest",
    "title": "V3 compares the official CPI with our two rungs year by year",
    "file": "tests/test_module1_checks.py",
-   "line": 174,
+   "line": 175,
    "node": "tests/test_module1_checks.py::test_v3_compares_the_official_cpi_with_both_rungs_year_by_year",
    "given": [
     "an official CPI flat in 2012 and 1% higher every month of 2013 and 2014",
@@ -17264,7 +17288,7 @@
    "suite": "pytest",
    "title": "the seam prices each group's 2010 basket with the original and the re-issued prices",
    "file": "tests/test_module1_checks.py",
-   "line": 213,
+   "line": 214,
    "node": "tests/test_module1_checks.py::test_seam_prices_2010_both_ways_with_the_same_weights",
    "given": [
     "one group whose 2010 weights are half food, half drink",
@@ -19097,7 +19121,7 @@
    "suite": "pytest",
    "title": "without email settings a report goes to the outbox",
    "file": "tests/test_notify_schedule.py",
-   "line": 20,
+   "line": 21,
    "node": "tests/test_notify_schedule.py::test_notify_without_email_writes_outbox",
    "given": [
     "a configuration with no email settings"
@@ -19122,7 +19146,7 @@
    "suite": "pytest",
    "title": "the Windows scheduled task runs the archive job daily at 13:00, and catches up",
    "file": "tests/test_notify_schedule.py",
-   "line": 33,
+   "line": 34,
    "node": "tests/test_notify_schedule.py::test_the_windows_task_runs_the_archive_job_daily_at_13_and_catches_up",
    "given": [
     "a default configuration and a Windows Python interpreter"
@@ -19150,7 +19174,7 @@
    "suite": "pytest",
    "title": "the example configuration parses",
    "file": "tests/test_notify_schedule.py",
-   "line": 53,
+   "line": 54,
    "node": "tests/test_notify_schedule.py::test_config_example_parses",
    "given": [
     "the repository's config.example.toml"
@@ -19176,7 +19200,7 @@
    "suite": "pytest",
    "title": "a report is emailed over STARTTLS or SSL, as configured",
    "file": "tests/test_notify_schedule.py",
-   "line": 125,
+   "line": 126,
    "node": "tests/test_notify_schedule.py::test_a_report_is_emailed_with_the_configured_security",
    "given": [
     "email settings with STARTTLS on port 587, or SSL on port 465",
@@ -19208,7 +19232,7 @@
    "suite": "pytest",
    "title": "a report whose email fails is saved in the outbox with the reason",
    "file": "tests/test_notify_schedule.py",
-   "line": 148,
+   "line": 149,
    "node": "tests/test_notify_schedule.py::test_a_failed_email_falls_back_to_the_outbox_with_the_reason",
    "given": [
     "email settings and no SMTP password anywhere",
@@ -19236,7 +19260,7 @@
    "suite": "pytest",
    "title": "the SMTP password comes from the environment first, then the credential store",
    "file": "tests/test_notify_schedule.py",
-   "line": 170,
+   "line": 171,
    "node": "tests/test_notify_schedule.py::test_the_smtp_password_comes_from_the_environment_then_the_keyring",
    "given": [
     "a credential store holding a password for the user \"bot\""
@@ -19264,7 +19288,7 @@
    "suite": "pytest",
    "title": "two reports with the same subject in the same second get separate outbox files",
    "file": "tests/test_notify_schedule.py",
-   "line": 201,
+   "line": 202,
    "node": "tests/test_notify_schedule.py::test_two_reports_in_the_same_second_get_two_outbox_files",
    "given": [
     "a configuration without email settings and a clock stopped at one second"
@@ -19289,7 +19313,7 @@
    "suite": "pytest",
    "title": "the Windows task is installed, removed and shown with schtasks",
    "file": "tests/test_notify_schedule.py",
-   "line": 236,
+   "line": 237,
    "node": "tests/test_notify_schedule.py::test_the_windows_task_is_installed_removed_and_shown_with_schtasks",
    "given": [
     "a Windows machine whose Python has a windowless pythonw.exe beside it"
@@ -19316,7 +19340,7 @@
    "suite": "pytest",
    "title": "without pythonw.exe the task runs the current interpreter",
    "file": "tests/test_notify_schedule.py",
-   "line": 261,
+   "line": 262,
    "node": "tests/test_notify_schedule.py::test_without_pythonw_the_task_runs_the_current_interpreter",
    "given": [
     "a Python with no pythonw.exe beside it"
