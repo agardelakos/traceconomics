@@ -468,3 +468,36 @@ def test_text_from_sources_stays_text(tmp_path):
         "| Stylelint (the site's CSS) | extends `stylelint-config-recommended`. "
         "The recommended rules, then the site's own. |"
     ) in page
+
+
+def test_mypy_is_listed_with_its_strict_modules(tmp_path):
+    """PY-CHECKS-013: mypy appears in the code style table once configured, with its strict modules
+
+    Given a made-up repository with no mypy settings
+    And a second one with mypy settings and a strict override for two modules
+    When the page is generated for each
+    Then the first page's code style table has no mypy row
+    And the second's mypy row names the checked folder, the two strict modules and the Python version
+    """
+    checks_page.generate(tmp_path / "plain", REPO, root=made_up(tmp_path / "a"))
+    assert "| mypy" not in (tmp_path / "plain" / "Checks.md").read_text(encoding="utf-8")
+    pyproject = textwrap.dedent(FILES["pyproject.toml"]) + textwrap.dedent("""
+        [tool.mypy]
+        files = ["src"]
+        python_version = "3.14"
+
+        [[tool.mypy.overrides]]
+        module = ["traceconomics.checks", "traceconomics.engine.*"]
+        disallow_untyped_defs = true
+
+        [[tool.mypy.overrides]]
+        module = ["xlrd"]
+        ignore_missing_imports = true
+        """)
+    root = made_up(tmp_path / "b", **{"pyproject.toml": pyproject})
+    checks_page.generate(tmp_path / "wiki", REPO, root=root)
+    page = (tmp_path / "wiki" / "Checks.md").read_text(encoding="utf-8")
+    assert (
+        "| mypy (Python types) | type checker over `src`; strict in 2 modules and packages (the list only grows): "
+        "`checks`, `engine.*`; Python 3.14 | "
+    ) in page

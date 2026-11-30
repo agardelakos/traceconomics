@@ -162,9 +162,30 @@ def file_types(patterns: list[str]) -> list[str]:
     return sorted(out)
 
 
+def strict_modules(mypy: dict) -> list[str]:
+    """The modules mypy checks in strict mode: those of the override that requires annotations."""
+    for o in mypy.get("overrides", []):
+        if o.get("disallow_untyped_defs"):
+            return [o["module"]] if isinstance(o["module"], str) else list(o["module"])
+    return []
+
+
+def mypy_settings(mypy: dict) -> str:
+    """mypy's settings in a few words: what it checks, the strict modules, the Python version."""
+    files = ", ".join(f"`{f}`" for f in mypy.get("files", []))
+    strict = strict_modules(mypy)
+    names = ", ".join(f"`{m.removeprefix('traceconomics.')}`" for m in strict)
+    return (
+        f"type checker over {files}"
+        + (f"; strict in {len(strict)} modules and packages (the list only grows): {names}" if strict else "")
+        + f"; Python {mypy['python_version']}"
+    )
+
+
 def style(root: Path = ROOT) -> list[tuple[str, str, str]]:
     """The formatters and linters: (tool, its settings in a few words, its configuration file)."""
-    py = tomllib.loads((root / PYPROJECT).read_text(encoding="utf-8"))["tool"]["ruff"]
+    tool = tomllib.loads((root / PYPROJECT).read_text(encoding="utf-8"))["tool"]
+    py = tool["ruff"]
     rules = ", ".join(f"`{r}`" for r in py["lint"]["select"])
     out = [
         (
@@ -173,6 +194,8 @@ def style(root: Path = ROOT) -> list[tuple[str, str, str]]:
             PYPROJECT.as_posix(),
         )
     ]
+    if "mypy" in tool:
+        out.append(("mypy (Python types)", mypy_settings(tool["mypy"]), PYPROJECT.as_posix()))
     pr = json.loads((root / PRETTIER).read_text(encoding="utf-8"))
     plugins = ", ".join(f"`{p}`" for p in pr.get("plugins", []))
     # What Prettier reaches is the file patterns its check script passes, not its configuration.
