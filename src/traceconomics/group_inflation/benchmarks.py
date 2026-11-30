@@ -138,12 +138,11 @@ def v4_bruegel(con, archive, geo: str = "GR") -> list[V4Result]:
     """
     ours = bruegel_rebuild(con, archive)
     theirs = bruegel_published(archive)
-    official = {
-        p: v
-        for p, v in as_of(con, "eurostat:prc_hicp_midx", where=f"geo = '{geo}' AND unit = 'I15' AND coicop = 'TOTAL'")
+    official = dict(
+        as_of(con, "eurostat:prc_hicp_midx", where=f"geo = '{geo}' AND unit = 'I15' AND coicop = 'TOTAL'")
         .project("ref_period, value")
         .fetchall()
-    }
+    )
     provisional = sorted(
         p
         for p, v in theirs["HICP"].items()

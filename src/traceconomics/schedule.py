@@ -213,7 +213,16 @@ def systemd_units(
     """The service and timer files, by file name."""
     from traceconomics.job import RELEASE_TIME  # the job imports every source: loaded only here
 
-    where = dict(uid=uid, gid=gid, home=home, repo=repo, venv=venv, node=node, env_file=env_file, image=image)
+    where = {
+        "uid": uid,
+        "gid": gid,
+        "home": home,
+        "repo": repo,
+        "venv": venv,
+        "node": node,
+        "env_file": env_file,
+        "image": image,
+    }
     cmd = container_command(**where)
     poll = container_command(**where, args=("poll",))
     last = (config.run_after.hour * 60 + config.run_after.minute - 1) // 60  # the last hour before the run
@@ -256,15 +265,15 @@ def write_units(
     import os
 
     home = Path.home()
-    where = dict(
-        uid=os.getuid(),
-        gid=os.getgid(),
-        home=home,
-        repo=Path(__file__).resolve().parents[2],
-        venv=Path(sys.prefix),
-        node=node or home / "traceconomics-node",
-        env_file=env_file or default_config_path().with_name("env"),
-    )
+    where = {
+        "uid": os.getuid(),
+        "gid": os.getgid(),
+        "home": home,
+        "repo": Path(__file__).resolve().parents[2],
+        "venv": Path(sys.prefix),
+        "node": node or home / "traceconomics-node",
+        "env_file": env_file or default_config_path().with_name("env"),
+    }
     if config.image:
         where["image"] = config.image
     out.mkdir(parents=True, exist_ok=True)

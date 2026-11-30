@@ -117,7 +117,7 @@ class CalendarPage:
 def _calendar_rows(page: bytes) -> CalendarPage:
     entries, unreadable = [], []
     for row in htmltext.table_rows(page):
-        cells = {cls: text for cls, text in row}
+        cells = dict(row)
         day, name = cells.get("contentDay"), cells.get("contentIndicator")
         if not day or not name:
             continue

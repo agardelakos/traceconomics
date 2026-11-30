@@ -290,7 +290,7 @@ def _write_dataset(store: Path, dataset: str, dims: list[str], rows) -> None:
         )
     part = folder / "rows.csv"
     part.write_text(text.getvalue(), encoding="utf-8", newline="\n")
-    types = {c: "VARCHAR" for c in COLUMNS[:3] + dims + COLUMNS[3:]}
+    types = dict.fromkeys(COLUMNS[:3] + dims + COLUMNS[3:], "VARCHAR")
     types.update(published_at="TIMESTAMP", retrieved_at="TIMESTAMP", value="DOUBLE")
     con = duckdb.connect()
     con.execute(

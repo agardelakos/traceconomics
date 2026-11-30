@@ -173,15 +173,15 @@ def test_the_poll_timer_fires_every_5_minutes_from_the_release_to_the_run():
     Then the poll timer fires every 5 minutes in the hours from 12:00 up to the run, Europe/Athens, without catching up
     And the poll service runs the same container as the archive job, with the command poll
     """
-    where = dict(
-        uid=1001,
-        gid=1001,
-        home=Path("/home/u"),
-        repo=Path("/home/u/traceconomics"),
-        venv=Path("/home/u/traceconomics-venv"),
-        node=Path("/home/u/traceconomics-node"),
-        env_file=Path("/home/u/.config/traceconomics/env"),
-    )
+    where = {
+        "uid": 1001,
+        "gid": 1001,
+        "home": Path("/home/u"),
+        "repo": Path("/home/u/traceconomics"),
+        "venv": Path("/home/u/traceconomics-venv"),
+        "node": Path("/home/u/traceconomics-node"),
+        "env_file": Path("/home/u/.config/traceconomics/env"),
+    }
     units = schedule.systemd_units(Config(archive_dir=Path("/a"), user_agent="t", run_after=time(13, 0)), **where)
     timer = units["traceconomics-poll.timer"]
     assert "OnCalendar=*-*-* 12:00/5:00 Europe/Athens" in timer and "Persistent=false" in timer
@@ -236,15 +236,15 @@ def test_the_shell_command_runs_the_same_container_as_the_timer():
     And its last line runs docker and passes its arguments to the traceconomics module
     And that command matches the timer's command, less its "archive" argument
     """
-    where = dict(
-        uid=1001,
-        gid=1001,
-        home=Path("/home/u"),
-        repo=Path("/home/u/traceconomics"),
-        venv=Path("/home/u/traceconomics-venv"),
-        node=Path("/home/u/traceconomics-node"),
-        env_file=Path("/home/u/.config/traceconomics/env"),
-    )
+    where = {
+        "uid": 1001,
+        "gid": 1001,
+        "home": Path("/home/u"),
+        "repo": Path("/home/u/traceconomics"),
+        "venv": Path("/home/u/traceconomics-venv"),
+        "node": Path("/home/u/traceconomics-node"),
+        "env_file": Path("/home/u/.config/traceconomics/env"),
+    }
     script = schedule.shell_command(**where)
     service = schedule.systemd_units(Config(archive_dir=Path("/a"), user_agent="t"), **where)[
         "traceconomics-archive.service"

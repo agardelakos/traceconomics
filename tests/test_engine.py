@@ -10,7 +10,7 @@ pytestmark = pytest.mark.unit
 
 
 def flat(value, *periods):
-    return {p: value for p in periods}
+    return dict.fromkeys(periods, value)
 
 
 # -- the tree -----------------------------------------------------------------

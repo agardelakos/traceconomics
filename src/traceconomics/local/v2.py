@@ -183,7 +183,7 @@ def bands(survey: Survey, table: Table103, by: str) -> pd.Series:
         index = np.searchsorted(edges, value, side="left")
     elif by == "size":
         require(
-            [n for n in numbers] == [[k] for k in range(1, len(labels) + 1)],
+            list(numbers) == [[k] for k in range(1, len(labels) + 1)],
             f"{survey.year}: unexpected size bands {labels}",
         )
         size = household_size(survey).reindex(survey.households.hh)["size"].to_numpy()

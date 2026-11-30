@@ -85,13 +85,13 @@ def survey(year=2010, n=10, food=1.0, repairs=0.0):
 def table(year=2010, by="income"):
     """A published table 1.03 for the survey: its bands' hospital averages and all households' purchases."""
     groups = BANDS if by == "income" else SIZES
-    t = Table103(year, [ALL, *groups], households={ALL: 10.0} | {g: 2.0 for g in groups})
+    t = Table103(year, [ALL, *groups], households={ALL: 10.0} | dict.fromkeys(groups, 2.0))
     s = survey(year)
     for code in ("00", "01", "011", "0111", "01111"):
         col = s.purchases["01111"] if code != "00" else s.purchases[["01", "04", "07"]].sum(axis=1)
         t.purchases[code] = {ALL: round(float(col.mean() / 12), 4)}
     t.purchases["07242"] = {ALL: 5.0}
-    t.purchases[hc.HOSPITAL_OLD] = HOSPITAL if by == "income" else {g: 25.0 for g in SIZES}
+    t.purchases[hc.HOSPITAL_OLD] = HOSPITAL if by == "income" else dict.fromkeys(SIZES, 25.0)
     return t
 
 
@@ -472,16 +472,25 @@ def test_the_cpi_weights_are_compared_with_our_mapped_shares_a_year_or_two_befor
     for year, bump in ((2018, 0.0), (2019, 6.0)):
         for code, w in ours.items():
             rows.append(
-                dict(
-                    dataset="elstat:cpi07",
-                    key=f"A,PM,{code}",
-                    unit="PM",
-                    coicop18=code,
-                    ref_period=str(year),
-                    value=w + (bump if code == "01" else 0.0),
-                )
+                {
+                    "dataset": "elstat:cpi07",
+                    "key": f"A,PM,{code}",
+                    "unit": "PM",
+                    "coicop18": code,
+                    "ref_period": str(year),
+                    "value": w + (bump if code == "01" else 0.0),
+                }
             )
-    rows.append(dict(dataset="elstat:cpi07", key="A,PM,011", unit="PM", coicop18="011", ref_period="2018", value=1.0))
+    rows.append(
+        {
+            "dataset": "elstat:cpi07",
+            "key": "A,PM,011",
+            "unit": "PM",
+            "coicop18": "011",
+            "ref_period": "2018",
+            "value": 1.0,
+        }
+    )
     report = mc.cpi_report(None, store(rows))
     assert report.cpi_year.tolist() == [2018, 2019]
     assert report["survey t-1"].tolist() == [0.0, 2.0] and report["survey t-2"].tolist() == [0.0, 2.0]

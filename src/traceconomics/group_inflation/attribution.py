@@ -81,7 +81,7 @@ def v5_bruegel(con, archive) -> dict[str, dict[int, float]]:
             target = code if code in prices_v1 else code[:2]
             if target in prices_v1:
                 w[target] = w.get(target, 0.0) + v
-        r = chain({y: w for y in range(2019, 2025)}, prices_v1, first_year=2019, last_year=2024)
+        r = chain(dict.fromkeys(range(2019, 2025), w), prices_v1, first_year=2019, last_year=2024)
         chained[q] = r.index
     b1 = "B1 Bruegel weights, chained"
     out[b1] = {}

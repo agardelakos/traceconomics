@@ -107,15 +107,15 @@ def _prices(years=(2022, 2023, 2024)):
         for p in months(y):
             for code, rise in (("01", 1.08), ("011", 1.10), ("07", 1.05), ("TOTAL", 1.03)):
                 rows.append(
-                    dict(
-                        dataset="eurostat:prc_hicp_midx",
-                        key=f"M,I15,CP{code},GR",
-                        unit="I15",
-                        coicop=code,
-                        geo="GR",
-                        ref_period=p,
-                        value=100.0 * rise**k,
-                    )
+                    {
+                        "dataset": "eurostat:prc_hicp_midx",
+                        "key": f"M,I15,CP{code},GR",
+                        "unit": "I15",
+                        "coicop": code,
+                        "geo": "GR",
+                        "ref_period": p,
+                        "value": 100.0 * rise**k,
+                    }
                 )
     return rows
 
@@ -272,8 +272,8 @@ def test_v4_rebuilds_kepe_with_its_settings_and_both_unstated_choices(monkeypatc
 def _series(q1, q5):
     """Stand-ins for the series builder's results: Q1 and Q5 with constant annual averages."""
     return {
-        "Q1": SimpleNamespace(annual_average_rates=lambda: {y: q1 for y in range(2019, 2027)}),
-        "Q5": SimpleNamespace(annual_average_rates=lambda: {y: q5 for y in range(2019, 2027)}),
+        "Q1": SimpleNamespace(annual_average_rates=lambda: dict.fromkeys(range(2019, 2027), q1)),
+        "Q5": SimpleNamespace(annual_average_rates=lambda: dict.fromkeys(range(2019, 2027), q5)),
     }
 
 

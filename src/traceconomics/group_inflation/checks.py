@@ -144,7 +144,7 @@ def v6(con, archive, first_year: int = 2016, last_year: int = 2025) -> V6Result:
         for y in years
     }
     series = index.Series("EA", "all", "hicp", [], used, chained)
-    ours = ribe(series, {y: prices for y in years})
+    ours = ribe(series, dict.fromkeys(years, prices))
 
     rec = archive.latest("eurostat", "prc_hicp_ctrb")
     require(rec is not None, "no archived prc_hicp_ctrb; import it first")

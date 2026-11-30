@@ -26,38 +26,38 @@ def _v6_store():
     for p in ["2014-12", *months(2015, 2016)]:
         for code, value in (("01", 110.0 if p >= "2016-01" else 100.0), ("02", 100.0)):
             rows.append(
-                dict(
-                    dataset="eurostat:prc_hicp_midx",
-                    key=f"M,I15,CP{code},EA",
-                    unit="I15",
-                    coicop=code,
-                    geo="EA",
-                    ref_period=p,
-                    value=value,
-                )
+                {
+                    "dataset": "eurostat:prc_hicp_midx",
+                    "key": f"M,I15,CP{code},EA",
+                    "unit": "I15",
+                    "coicop": code,
+                    "geo": "EA",
+                    "ref_period": p,
+                    "value": value,
+                }
             )
         rows.append(
-            dict(
-                dataset="eurostat:prc_hicp_midx",
-                key="M,I15,CP01,DE",
-                unit="I15",
-                coicop="01",
-                geo="DE",
-                ref_period=p,
-                value=999.0,
-            )
+            {
+                "dataset": "eurostat:prc_hicp_midx",
+                "key": "M,I15,CP01,DE",
+                "unit": "I15",
+                "coicop": "01",
+                "geo": "DE",
+                "ref_period": p,
+                "value": 999.0,
+            }
         )
     for y in (2015, 2016):
         for code in ("01", "02"):
             rows.append(
-                dict(
-                    dataset="eurostat:prc_hicp_inw",
-                    key=f"A,CP{code},EA",
-                    coicop=code,
-                    geo="EA",
-                    ref_period=str(y),
-                    value=500.0,
-                )
+                {
+                    "dataset": "eurostat:prc_hicp_inw",
+                    "key": f"A,CP{code},EA",
+                    "coicop": code,
+                    "geo": "EA",
+                    "ref_period": str(y),
+                    "value": 500.0,
+                }
             )
     return store(rows)
 
@@ -127,38 +127,38 @@ def test_v_prices_measures_the_gap_between_cpi_and_hicp_item_rates():
         for y in (2019, 2020):
             for p in months(y):
                 rows.append(
-                    dict(
-                        dataset="elstat:cpi07",
-                        archive_dataset=f"elstat/doc-{y}",
-                        key=f"c={code}",
-                        unit="I20",
-                        freq="M",
-                        coicop18=code,
-                        ref_period=p,
-                        value=100.0 if y == 2019 else cpi,
-                    )
+                    {
+                        "dataset": "elstat:cpi07",
+                        "archive_dataset": f"elstat/doc-{y}",
+                        "key": f"c={code}",
+                        "unit": "I20",
+                        "freq": "M",
+                        "coicop18": code,
+                        "ref_period": p,
+                        "value": 100.0 if y == 2019 else cpi,
+                    }
                 )
                 rows.append(
-                    dict(
-                        dataset="eurostat:prc_hicp_minr",
-                        key=f"M,I25,{code},GR",
-                        unit="I25",
-                        geo="GR",
-                        coicop18=code,
-                        ref_period=p,
-                        value=100.0 if y == 2019 else hicp,
-                    )
+                    {
+                        "dataset": "eurostat:prc_hicp_minr",
+                        "key": f"M,I25,{code},GR",
+                        "unit": "I25",
+                        "geo": "GR",
+                        "coicop18": code,
+                        "ref_period": p,
+                        "value": 100.0 if y == 2019 else hicp,
+                    }
                 )
     rows += [
-        dict(
-            dataset="eurostat:prc_hicp_minr",
-            key="M,I25,0119,GR",
-            unit="I25",
-            geo="GR",
-            coicop18="0119",
-            ref_period=p,
-            value=100.0,
-        )
+        {
+            "dataset": "eurostat:prc_hicp_minr",
+            "key": "M,I25,0119,GR",
+            "unit": "I25",
+            "geo": "GR",
+            "coicop18": "0119",
+            "ref_period": p,
+            "value": 100.0,
+        }
         for p in months(2019, 2020)
     ]
     out = checks.v_prices(store(rows))
@@ -187,14 +187,14 @@ def test_v3_compares_the_official_cpi_with_both_rungs_year_by_year(monkeypatch):
         return {p: 100.0 * (1 + rate * (p >= "2013")) for p in months(2012, 2013)}
 
     official = {y: {"TOTAL": {p: 100.0 * (1 + 0.01 * (p >= "2013")) for p in months(y)}} for y in (2012, 2013, 2014)}
-    official[2014]["TOTAL"] = {p: 101.0 * 1.01 for p in months(2014)}
+    official[2014]["TOTAL"] = dict.fromkeys(months(2014), 101.0 * 1.01)
     built = []
 
     def build(con, grouping, group, *, spending, blocks, baskets, rule, first_year=None):
         built.append((rule is elstat_rule, first_year, spending))
         if rule is elstat_rule:
             return SimpleNamespace(index=level(0.015))
-        return SimpleNamespace(index=level(0.02) | {p: 102.0 * 1.02 for p in months(2014)})
+        return SimpleNamespace(index=level(0.02) | dict.fromkeys(months(2014), 102.0 * 1.02))
 
     monkeypatch.setattr(index, "price_blocks", lambda con, archive: official)
     monkeypatch.setattr(checks, "load_baskets", lambda con, spending: {})

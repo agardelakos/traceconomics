@@ -165,7 +165,7 @@ def test_the_charts_are_self_contained_svg_in_light_and_dark():
     x0 = 16 + 200  # the left padding and the label column
 
     def end(g):
-        return float([t for t in g.iterfind("s:text", ns)][-1].get("x")) - 6 - x0
+        return float(list(g.iterfind("s:text", ns))[-1].get("x")) - 6 - x0
 
     assert abs(end(store) - end(engine) / 2) < 0.5
     assert bars == charts.pair("code-map-x", lambda th: charts.bars(rows, "Lines per area", th))

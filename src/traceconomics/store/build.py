@@ -43,7 +43,7 @@ PARSERS = {
     "elstat-cpi07": elstat_parse.PARSER_VERSION,
     "elstat-cpi05": elstat_table05.PARSER_VERSION,
     "aade-pit": aade_parse.PARSER_VERSION,
-    **{fmt: oet_local.PARSER_VERSION for fmt in oet_local.FORMATS},
+    **dict.fromkeys(oet_local.FORMATS, oet_local.PARSER_VERSION),
 }
 COMMON_HEAD = ["dataset", "archive_dataset", "key"]
 COMMON_TAIL = [

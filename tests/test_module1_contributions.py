@@ -47,7 +47,7 @@ def test_contributions_add_up_to_the_annual_rate_every_month():
     b = blocks()
     s = index.build(None, "B", "Q1", blocks=b, baskets=baskets())
     c = ribe(s, b)
-    unrounded = {p: v for p, v in s.chained.index.items()}
+    unrounded = dict(s.chained.index.items())
     checked = 0
     for period, parts in c.items():
         rate = annual_rate(unrounded, period)

@@ -94,7 +94,10 @@ force-exclude = true
 [tool.ruff.lint]
 # Ruff's defaults (pyflakes, pycodestyle errors) plus import order, likely bugs and upgrades to the
 # Python this project runs. Add rules one at a time, each in its own change.
-select = ["E4", "E7", "E9", "F", "I", "B", "UP", "TID251"]
+select = [
+    "E4", "E7", "E9", "F", "I", "B", "UP", "TID251",
+    "C4",  # comprehensions and collection calls written the plain way
+]
 
 [tool.ruff.lint.per-file-ignores]
 # These files import shared pytest fixtures (from tests/clitools.py); a test takes a fixture by

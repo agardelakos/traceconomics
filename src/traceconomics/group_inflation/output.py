@@ -264,7 +264,7 @@ class Writer:
     def __init__(self, folder: Path):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
-        self._files, self._writers, self.counts = {}, {}, {name: 0 for name in TABLES}
+        self._files, self._writers, self.counts = {}, {}, dict.fromkeys(TABLES, 0)
         for name in TABLES:
             for kind, path in (("all", self.folder / f"{name}.all.csv.part"), ("default", self.folder / f"{name}.csv")):
                 f = path.open("w", newline="", encoding="utf-8")

@@ -63,15 +63,15 @@ def test_bands_run_prints_the_summary_and_the_default_gap_errors(run, monkeypatc
     from traceconomics.group_inflation import combinations
     from traceconomics.local import bands
 
-    default = dict(
-        spending="purchases",
-        imputed_rent="excluded",
-        price_source="cpi",
-        weights_timing="N",
-        tutoring="priced",
-        grouping="B",
-        unit="RCH_A_AVG_GAP",
-    )
+    default = {
+        "spending": "purchases",
+        "imputed_rent": "excluded",
+        "price_source": "cpi",
+        "weights_timing": "N",
+        "tutoring": "priced",
+        "grouping": "B",
+        "unit": "RCH_A_AVG_GAP",
+    }
     table = pd.DataFrame(
         [
             default | {"ref_period": "2023", "se": 0.4},

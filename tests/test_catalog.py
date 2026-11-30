@@ -33,17 +33,17 @@ The reason for the rule, kept as notes.
 
 
 def case(**kw):
-    base = dict(
-        id="PY-ENG-001",
-        suite="pytest",
-        title="t",
-        file="tests/test_x.py",
-        line=1,
-        node="tests/test_x.py::test_a",
-        given=["g"],
-        when=["w"],
-        then=["t"],
-    )
+    base = {
+        "id": "PY-ENG-001",
+        "suite": "pytest",
+        "title": "t",
+        "file": "tests/test_x.py",
+        "line": 1,
+        "node": "tests/test_x.py::test_a",
+        "given": ["g"],
+        "when": ["w"],
+        "then": ["t"],
+    }
     base.update(kw)
     return cases_mod.Case(**base)
 
@@ -272,7 +272,7 @@ def test_a_copied_id_is_a_duplicate_not_an_outline():
     a, b = case(title="a"), case(title="b", node="tests/test_x.py::test_b")
     assert ("duplicate-id", True) in rules(cat(*collect.merge_outlines([a, b])))
     # Playwright tests under one ID with different steps: a copied test, not a loop.
-    pw = dict(suite="playwright", id="PW-CALC-001", file="site/tests/ui/c.ui.ts")
+    pw = {"suite": "playwright", "id": "PW-CALC-001", "file": "site/tests/ui/c.ui.ts"}
     x, y = case(title="x", **pw), case(title="y", then=["other"], **pw)
     assert ("duplicate-id", True) in rules(cat(*collect.merge_outlines([x, y])))
     assert len(collect.merge_outlines([case(title="en: a", **pw), case(title="el: a", **pw)])) == 1

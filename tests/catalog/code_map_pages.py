@@ -404,7 +404,7 @@ def overview_map(pages: dict[str, list[Module]], cov: Coverage) -> list[str]:
     )
     out.append(status_table([(page_title(p).strip("`"), e) for p, e in back.items()], BACK_STATUSES, "Back end") + "\n")
     if front:
-        out.append(status_table([(a, e) for a, e in front.items()], SITE_STATUSES, "Front end") + "\n")
+        out.append(status_table(list(front.items()), SITE_STATUSES, "Front end") + "\n")
     out.append("### Which suites run each area\n")
     out.append(
         "A different count: each cell is the share of the area's lines that suite runs at all, so a line "

@@ -34,7 +34,7 @@ def test_bands_equal_the_spread_of_series_built_one_replicate_at_a_time():
     b = blocks()
     rng = np.random.default_rng(1)
     reps = 5
-    sets, baskets_by_rep = {}, [dict() for _ in range(reps)]
+    sets, baskets_by_rep = {}, [{} for _ in range(reps)]
     for h in range(2008, 2025):
         food = rng.uniform(0.3, 0.6, reps)
         shares = np.vstack([food, 1 - food])  # leaves x replicates
@@ -92,7 +92,7 @@ def test_bands_for_same_year_weights_and_tutoring_left_out_match_a_plain_loop():
     rng = np.random.default_rng(2)
     reps = 4
     leaves = ["01", "04", "10501"]
-    sets, by_rep = {}, [dict() for _ in range(reps)]
+    sets, by_rep = {}, [{} for _ in range(reps)]
     for h in range(2008, 2027):
         food, tut = rng.uniform(0.3, 0.6, reps), rng.uniform(0.01, 0.05, reps)
         shares = np.vstack([food, 1 - food - tut, tut])
