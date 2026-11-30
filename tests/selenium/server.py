@@ -48,7 +48,7 @@ class _Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def log_message(self, format, *args):
+    def log_message(self, format, *args):  # noqa: A002  the signature of the method it overrides
         pass  # quiet: the browser's own log is what the tests read
 
 

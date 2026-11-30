@@ -192,7 +192,7 @@ def tokens(prefix: str) -> str:
     return f"`{found[0][0]}` to `{found[-1][0]}` ({values})"
 
 
-def breakpoint(n: str) -> str:
+def breakpoint(n: str) -> str:  # noqa: A001  named after the wiki block it fills, like every block here
     """The n-th screen width Stylelint allows in a media query."""
     m = re.search(
         r"\"media-feature-name-value-allowed-list\":\s*\{\s*width:\s*\[([^\]]*)\]", _read("site/stylelint.config.mjs")

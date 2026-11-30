@@ -505,9 +505,14 @@ def test_release_promote_retest_and_status(setup, run, monkeypatch):
     monkeypatch.setattr(
         release,
         "promote",
-        lambda cfg, id, to: {"id": id, "to": to, "url": "https://staging.example", "confirmed": "2026-11-07T12:00:00Z"},
+        lambda cfg, build_id, to: {
+            "id": build_id,
+            "to": to,
+            "url": "https://staging.example",
+            "confirmed": "2026-11-07T12:00:00Z",
+        },
     )
-    monkeypatch.setattr(release, "retest", lambda cfg, id, path: _record("ok"))
+    monkeypatch.setattr(release, "retest", lambda cfg, build_id, path: _record("ok"))
     monkeypatch.setattr(
         release,
         "status",
