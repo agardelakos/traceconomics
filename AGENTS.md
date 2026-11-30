@@ -97,6 +97,7 @@ Code style (CI's `lint` job runs these in check mode; settings in `pyproject.tom
 
 ```sh
 .venv/bin/ruff format && .venv/bin/ruff check                  # Python
+.venv/bin/mypy                                                 # Python types (needs requirements-local.txt)
 cd site && npm run format && npm run lint                      # Prettier (code, Markdown, wiki, YAML), ESLint
 ```
 
@@ -127,6 +128,9 @@ Code:
 
 - Format and lint with the commands above before you finish; never format by hand or against the
   tools' settings. A rule switched off for one line names its reason on that line.
+- Type errors get a typed fix (an annotation, a narrowed value); `# type: ignore[code]` only with
+  its reason on the line. A module that passes mypy's strict flags joins the strict list in
+  `pyproject.toml`; none leaves it.
 - Standard library first (`urllib`, `html.parser`, `tomllib`, `smtplib`).
 - Write text files with `newline="\n"`.
 - Add `ORDER BY` to every query whose rows feed an output or a sum.
@@ -192,15 +196,15 @@ Site:
 
 Run the suites that cover your change and report each result exactly as it came out.
 
-| Change                                             | Run                                                                                     |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Python code or `src/traceconomics/data/`           | `pytest`                                                                                |
-| Lock files or `pyproject.toml`                     | `pytest` (includes `tests/test_lock_files.py`)                                          |
-| `src/traceconomics/export/` or `tests/sitedata.py` | `pytest`, then site data, `npm run check`, `npm run test:ui`                            |
-| Site code, content or i18n                         | `npm run check`, `npm run test:ui`                                                      |
-| `site/public/_headers` or CSP                      | the host tests above (Playwright)                                                       |
-| Browser tests only                                 | the suite you changed, in full                                                          |
-| Any change                                         | `ruff format --check`, `ruff check`; in `site/`, `npm run format:check`, `npm run lint` |
+| Change                                             | Run                                                                                             |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Python code or `src/traceconomics/data/`           | `pytest`                                                                                        |
+| Lock files or `pyproject.toml`                     | `pytest` (includes `tests/test_lock_files.py`)                                                  |
+| `src/traceconomics/export/` or `tests/sitedata.py` | `pytest`, then site data, `npm run check`, `npm run test:ui`                                    |
+| Site code, content or i18n                         | `npm run check`, `npm run test:ui`                                                              |
+| `site/public/_headers` or CSP                      | the host tests above (Playwright)                                                               |
+| Browser tests only                                 | the suite you changed, in full                                                                  |
+| Any change                                         | `ruff format --check`, `ruff check`, `mypy`; in `site/`, `npm run format:check`, `npm run lint` |
 
 - Done means every relevant suite passed locally, or you report which failed and why.
 - Report failures, skips and flaky results as they are; never retry until green and call it a pass.
