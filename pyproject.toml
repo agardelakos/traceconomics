@@ -22,10 +22,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.1.1", "coverage==7.17.0", "ruff==0.17.3"]
+dev = ["pytest==9.1.1", "coverage==7.17.0", "ruff==0.17.3", "mypy==2.4.1", "types-openpyxl==3.1.5.20261017"]
 # Only for the microdata code that runs on the owner's machine (src/traceconomics/local); never needed to
-# use the published data.
-local = ["pandas==3.0.6", "py7zr==1.1.4", "pyxlsb==1.0.10"]
+# use the published data. pandas-stubs is here, not in `dev`, because it pulls in numpy, and the `python`
+# CI job proves the package runs without numpy (it installs only the dev lock).
+local = ["pandas==3.0.6", "py7zr==1.1.4", "pyxlsb==1.0.10", "pandas-stubs==3.0.5.260914"]
 # Only for the Selenium browser tests in tests/selenium (run with `pytest tests/selenium --selenium`).
 selenium = ["selenium==4.51.0", "pytest-xdist==3.8.0"]
 # Only for mutation testing of src/traceconomics/engine (the hand-started workflow showcase.yml):
