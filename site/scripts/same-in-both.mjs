@@ -5,6 +5,18 @@ import path from "node:path";
 import { siteFigures } from "../src/lib/quoted-figures.mjs";
 import { pages, sameInBoth } from "../src/lib/same-in-both.mjs";
 
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(fs.readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
+
 const [a, b] = process.argv.slice(2);
 if (!a || !b) {
   console.error("usage: node scripts/same-in-both.mjs <dist-a> <dist-b>");
@@ -13,12 +25,9 @@ if (!a || !b) {
 const src = path.resolve(import.meta.dirname, "..", "src");
 // Typed in the text: listed and kinded by site check 11 already.
 const typed = siteFigures(src).flatMap((f) => [...f.en, ...f.el]);
-/** @type {unknown} */
-const allowList = JSON.parse(
-  fs.readFileSync(path.join(src, "i18n", "same-in-both-allow.json"), "utf-8"),
-);
-const allowed = /** @type {{ entries: { figure: string; reason: string }[] }} */ (allowList)
-  .entries;
+/** @type {{ entries: { figure: string; reason: string }[] }} */
+const allowList = readJson(path.join(src, "i18n", "same-in-both-allow.json"));
+const allowed = allowList.entries;
 const { found, unmatched } = sameInBoth(a, b, new Set([...typed, ...allowed.map((e) => e.figure)]));
 for (const { page, figures } of found) {
   console.error(`${page}: reads the same with other data: ${figures.join(", ")}`);

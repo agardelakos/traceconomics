@@ -29,12 +29,17 @@ import { loadTerms, matcher, norm } from "./glossary-terms.mjs";
  * @typedef {{ id: string, term: string }} Miss
  */
 
-// JSON.parse typed for the files this module reads. A JSDoc cast around the call would do the
-// same, but ESLint's type-aware rules don't see JSDoc casts.
-/** @type {(text: string) => Record<string, string>} */
-const parseStrings = JSON.parse;
-/** @type {(text: string) => { entries?: Miss[] }} */
-const parseAllowList = JSON.parse;
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(fs.readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
 
 // Frontmatter fields a reader sees. `forms` and `other` are left out: they hold the term itself
 // in both languages, so they would always match.
@@ -129,8 +134,10 @@ export function pagePairs(id, en, el) {
 export function loadPairs(srcDir) {
   /** @type {Pair[]} */
   const out = [];
-  const en = parseStrings(fs.readFileSync(path.join(srcDir, "i18n", "en.json"), "utf-8"));
-  const el = parseStrings(fs.readFileSync(path.join(srcDir, "i18n", "el.json"), "utf-8"));
+  /** @type {Record<string, string>} */
+  const en = readJson(path.join(srcDir, "i18n", "en.json"));
+  /** @type {Record<string, string>} */
+  const el = readJson(path.join(srcDir, "i18n", "el.json"));
   for (const k of Object.keys(en).sort())
     if (typeof el[k] === "string") out.push({ id: `i18n:${k}`, en: en[k], el: el[k] });
   const content = path.join(srcDir, "content");
@@ -222,6 +229,7 @@ export function compare(found, allowed) {
  * @param {string} file
  */
 export function loadAllowList(file) {
-  const data = parseAllowList(fs.readFileSync(file, "utf-8"));
+  /** @type {{ entries?: Miss[] }} */
+  const data = readJson(file);
   return data.entries ?? [];
 }

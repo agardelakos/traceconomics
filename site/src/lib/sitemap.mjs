@@ -7,10 +7,17 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// JSON.parse typed for src/i18n/languages.json. A JSDoc cast around the call would do the same,
-// but ESLint's type-aware rules don't see JSDoc casts.
-/** @type {(text: string) => { offered: string[] }} */
-const parseLanguages = JSON.parse;
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string | URL} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
 
 /**
  * The sitemap's text for these page paths ("en/data/gr/" and so on) on this site.
@@ -46,7 +53,8 @@ export function sitemap() {
       ) => {
         if (!site) throw new Error("sitemap: no `site` in the Astro config");
         const languages = new URL("../i18n/languages.json", import.meta.url);
-        const { offered } = parseLanguages(readFileSync(languages, "utf-8"));
+        /** @type {{ offered: string[] }} */
+        const { offered } = readJson(languages);
         const out = fileURLToPath(new URL("sitemap.xml", dir));
         writeFileSync(
           out,

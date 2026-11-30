@@ -27,10 +27,17 @@ import { loadPairs, visible } from "./twin-terms.mjs";
  * @typedef {{ id: string, kind: string, en?: string[], el?: string[] }} Entry
  */
 
-// JSON.parse typed for the allow-list. A JSDoc cast around the call would do the same, but
-// ESLint's type-aware rules don't see JSDoc casts.
-/** @type {(text: string) => { entries?: Entry[] }} */
-const parseAllowList = JSON.parse;
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(fs.readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
 
 /** The kinds of figure a sentence may quote, and why each is safe to type. */
 export const KINDS = {
@@ -115,7 +122,9 @@ export function compare(found, allowed) {
  * @param {string} file
  */
 export function loadAllowList(file) {
-  return parseAllowList(fs.readFileSync(file, "utf-8")).entries ?? [];
+  /** @type {{ entries?: Entry[] }} */
+  const data = readJson(file);
+  return data.entries ?? [];
 }
 
 /**

@@ -41,6 +41,18 @@ import yaml from "js-yaml";
  * }} PluginContext
  */
 
+/**
+ * A JSON file's content, of the type its caller declares (JSON.parse can't know it).
+ * @template T
+ * @param {string} file
+ * @returns {T}
+ */
+function readJson(file) {
+  /** @type {unknown} */
+  const value = JSON.parse(fs.readFileSync(file, "utf-8"));
+  return /** @type {T} */ (value);
+}
+
 const LANGS = ["el", "en"];
 const SKIP = new Set([
   "a",
@@ -246,17 +258,13 @@ export function glossaryTerms({
   const glossaryDir = path.join(contentDir, "glossary");
   /** @type {Map<string, { terms: Term[], more: string }>} */
   const cache = new Map();
-  // JSON.parse typed for the interface strings' file. A JSDoc cast around the call would do the
-  // same, but ESLint's type-aware rules don't see JSDoc casts.
-  /** @type {(text: string) => Record<string, string>} */
-  const parseStrings = JSON.parse;
   /** @returns {{ terms: Term[], more: string }} */
   const forLang = (/** @type {string} */ lang) => {
     if (!cache.has(lang)) {
       // The link text, from the same strings as the GlossaryTerm component.
-      const more = parseStrings(fs.readFileSync(path.join(i18nDir, `${lang}.json`), "utf-8"))[
-        "glossary.more"
-      ];
+      /** @type {Record<string, string>} */
+      const strings = readJson(path.join(i18nDir, `${lang}.json`));
+      const more = strings["glossary.more"];
       cache.set(lang, { terms: loadTerms(glossaryDir, lang), more });
     }
     return /** @type {{ terms: Term[], more: string }} */ (cache.get(lang));
