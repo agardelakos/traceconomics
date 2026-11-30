@@ -29,7 +29,7 @@ const MAX_GROUPS = 6;
 const DEFAULT_GROUPS = ["Q1", "Q5", "all/all"];
 
 export function start(root: HTMLElement): void {
-  const cfg: Config = JSON.parse(root.dataset.config ?? "{}");
+  const cfg = JSON.parse(root.dataset.config ?? "{}") as Config;
   const L = cfg.lang;
   const t = (key: string, vars: Record<string, string | number> = {}) => {
     const text = cfg.strings[key];
@@ -101,7 +101,7 @@ export function start(root: HTMLElement): void {
     input.addEventListener("change", () => {
       if (input.checked) {
         options[input.name] = input.value;
-        render();
+        void render();
       }
     });
   }
@@ -111,31 +111,31 @@ export function start(root: HTMLElement): void {
       if (groups.includes(g)) {
         if (groups.length > 1) groups = groups.filter((x) => x !== g);
       } else if (groups.length < MAX_GROUPS) groups = [...groups, g];
-      render();
+      void render();
     });
   }
   const measureSel = $<HTMLSelectElement>("measure");
   measureSel.value = measure;
   measureSel.addEventListener("change", () => {
     measure = measureSel.value as Measure;
-    render();
+    void render();
   });
   const gapToggle = $<HTMLInputElement>("gap-toggle");
   gapToggle.addEventListener("change", () => {
     showGap = gapToggle.checked;
-    render();
+    void render();
   });
   const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-view]"));
   for (const b of viewButtons)
     b.addEventListener("click", () => {
       view = b.dataset.view as View;
-      render();
+      void render();
     });
   // The data points are a fold; the table is built only while it is open.
   const tableFold = $<HTMLDetailsElement>("table-fold");
   tableFold.addEventListener("toggle", () => {
     tableOpen = tableFold.open;
-    render();
+    void render();
   });
 
   // Full screen: the chart alone (title, summary, chart, gap panel, legend, notes), for a reader
@@ -146,7 +146,7 @@ export function start(root: HTMLElement): void {
   if (document.fullscreenEnabled && block.requestFullscreen) {
     fullscreen.hidden = false;
     fullscreen.addEventListener("click", () => {
-      if (document.fullscreenElement) document.exitFullscreen();
+      if (document.fullscreenElement) void document.exitFullscreen();
       else
         block.requestFullscreen().catch(() => {
           /* refused: the page stays as it is */
@@ -160,7 +160,7 @@ export function start(root: HTMLElement): void {
       fullscreen.title = label;
     });
   }
-  $<HTMLButtonElement>("retry").addEventListener("click", () => render());
+  $<HTMLButtonElement>("retry").addEventListener("click", () => void render());
   // The script runs: the line for readers without one goes (the chart and loading show in render()).
   $("noscript").hidden = true;
 
@@ -290,7 +290,7 @@ export function start(root: HTMLElement): void {
     if (mine !== seq) return;
     $("loading").hidden = true;
     draw(data);
-    contributions();
+    void contributions();
   }
 
   function axisOf(start: string, end: string): string[] {
@@ -316,7 +316,7 @@ export function start(root: HTMLElement): void {
       label: shortName(g),
       color: cfg.colors[g],
       dash: cfg.dash[g] || undefined,
-      values: data.groups[dataKey(g)][field] as (number | null)[],
+      values: data.groups[dataKey(g)][field],
     }));
     const flag = data.flags[0];
     const flagTo =
@@ -676,5 +676,5 @@ export function start(root: HTMLElement): void {
     fold(folded);
   });
 
-  render();
+  void render();
 }
