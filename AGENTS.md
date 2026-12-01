@@ -137,6 +137,10 @@ Code:
 - Sum products of floats through `local/fixed_sums.py`, never a matrix product (`@`, `dot`,
   `einsum`): the BLAS library picks its order of additions per processor, so machines would differ
   in the last digit (`tests/test_fixed_order.py`).
+- Sum floats that feed a survey table through `local/fixed_sums.py` too, never a pandas reduction
+  (`Series.sum`, `DataFrame.sum(axis=1)`, `groupby(...).sum()`): pandas picks its own order of
+  additions and changed it in 3.1, so an upgrade would move the last digit
+  (`tests/test_local_sum_order.py`).
 - Write Parquet only through `group_inflation.output.parquet_connection()`.
 - Translate a source's country codes only in `data/geo.toml`; use ISO 3166-1 alpha-2 everywhere else.
 - Write the reason for a rule in a comment next to it.

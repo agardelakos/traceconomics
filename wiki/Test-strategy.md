@@ -14,7 +14,8 @@ contributors.
    wrong series.
 2. **A publisher's file read wrongly.** Layouts change without notice; a silent misread is worse
    than a crash.
-3. **Non-reproducible outputs.** The same archive must give the same bytes on every machine.
+3. **Non-reproducible outputs.** The same archive must give the same bytes on every machine, and
+   after every dependency upgrade.
 4. **A broken or inaccessible site.** Interactive parts that fail, pages that break the Content
    Security Policy, accessibility regressions, privacy promises not kept.
 5. **Microdata leaking.** Survey microdata must never reach a published file, a sync or a test.
@@ -68,6 +69,15 @@ runs them in a job of their own, with the extra installed, while the main pytest
 installs neither pandas nor numpy: one job proves the microdata code works, the other that code
 outside `local/` doesn't depend on them. The local-only rule has its own tests: every publishing or syncing step
 must refuse microdata datasets.
+
+**Reproducible sums.** Every sum of floats that feeds a survey table adds its terms in a stated
+order (`local/fixed_sums.py`), never in an order a library picks: a BLAS matrix product picks it per
+processor, and pandas picks its own and has changed it between releases. Tests compare each such
+sum, bit for bit, with plain Python adding in the stated order, on made-up numbers whose total
+depends on that order (`tests/test_local_fixed_sums.py`, `tests/test_local_sum_order.py`). A
+repository test refuses any matrix product in the package (`tests/test_fixed_order.py`). So a
+dependency upgrade that would move a published number's last digit fails on its own pull request,
+not on the server.
 
 ### Code style: what each tool catches
 

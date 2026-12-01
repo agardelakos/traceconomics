@@ -108,7 +108,10 @@ rules keep it so:
   digits of a floating-point sum);
 - sums of products go through `local/fixed_sums.py`, which adds the terms one by one in a stated
   order, never through a matrix product: the BLAS library behind one picks its order of additions
-  for the processor and the thread count (survey households are added in household-id order);
+  for the processor and the thread count (survey households are added in household-id order). So
+  does every other float sum that feeds a survey table (a household's total spending, a parent
+  code's spending, weighted counts), never a pandas reduction: pandas picks its own order and
+  has changed it between releases, which would let a library upgrade move the last digit;
 - text is written with `\n` line endings;
 - Parquet is written through `group_inflation.output.parquet_connection()`, which uses one thread: DuckDB's
   row groups otherwise follow its per-thread chunks, so machines with different core counts would

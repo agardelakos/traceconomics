@@ -42,7 +42,7 @@ import numpy as np
 import pandas as pd
 
 from traceconomics.checks import require
-from traceconomics.local.fixed_sums import weighted_sums
+from traceconomics.local.fixed_sums import row_totals, weighted_sums
 from traceconomics.local.puf import Survey
 from traceconomics.mapping_tables import FIELDS, OLD_TO_V1, V1_TO_2018, read
 
@@ -82,7 +82,12 @@ def with_parents(leaf_frame: pd.DataFrame) -> pd.DataFrame:
     for k in (4, 3, 2):
         for parent in sorted({c[:k] for c in leaf_frame.columns if len(c) > k}):
             if parent not in cols:
-                cols[parent] = leaf_frame[[c for c in leaf_frame.columns if c.startswith(parent)]].sum(axis=1)
+                # The subclasses added left to right in sorted order (not pandas' `sum`, whose order
+                # of additions pandas chooses and has changed between releases).
+                under = sorted(c for c in leaf_frame.columns if c.startswith(parent))
+                cols[parent] = pd.Series(
+                    row_totals(leaf_frame[under].to_numpy(float), f"parent {parent}"), index=leaf_frame.index
+                )
     return pd.DataFrame(cols)[sorted(cols)]
 
 

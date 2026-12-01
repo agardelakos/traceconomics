@@ -35,6 +35,7 @@ import pandas as pd
 from traceconomics.archive.store import Archive
 from traceconomics.checks import require, require_not_none
 from traceconomics.local import bootstrap, puf
+from traceconomics.local.fixed_sums import row_totals, total
 from traceconomics.local.groups import household_size
 from traceconomics.local.puf import Survey
 from traceconomics.local.shares import leaves
@@ -120,7 +121,12 @@ def cv_check(survey: Survey, published: dict[str, float], replicates: int = boot
     divisions = [c for c in cast(Iterable[str], survey.purchases) if len(c) == 2 and c != "00"]  # codes: text
     rows, tolerance = [], {}
     for code, pub in sorted(published.items()):
-        x = (survey.purchases[divisions].sum(axis=1) if code == "00" else survey.purchases[code]).to_numpy(float)
+        # The divisions added left to right per household (`fixed_sums`), not by pandas' `sum`.
+        x = (
+            row_totals(survey.purchases[divisions].to_numpy(float), "purchases 00")
+            if code == "00"
+            else survey.purchases[code].to_numpy(float)
+        )
         mean = (x * w).sum() / w.sum()
         means = (x[:, None] * rw).sum(axis=0) / rw.sum(axis=0)
         rows.append((code, pub, round(float(means.std(ddof=1) / mean * 100), 2)))
@@ -147,7 +153,8 @@ def uncovered(
     PUF has no trace of who bought what it leaves out.
     """
     missing = missing_items() if missing is None else missing
-    w = survey.households.weight
+    # Every sum below adds households first to last (`fixed_sums`): pandas' `sum` picks its own order.
+    w = survey.households.weight.to_numpy(float)
     gaps = {}
     for code, years in missing.items():
         if survey.year not in years:
@@ -155,7 +162,11 @@ def uncovered(
         published = require_not_none(
             table.purchases.get(code, {}).get(ALL), f"{survey.year}: listed missing item {code} isn't in table 1.03"
         )
-        ours = float((survey.purchases[code] * w).sum() / w.sum() / 12) if code in survey.purchases else 0.0
+        ours = (
+            total(survey.purchases[code].to_numpy(float) * w, f"purchases {code}") / total(w, "weights") / 12
+            if code in survey.purchases
+            else 0.0
+        )
         gaps[code] = published - ours
     # The table's total purchases for all households: the code expects a number (as before).
     return sum(gaps.values()) / cast(float, table.purchases["00"][ALL]), gaps
@@ -208,9 +219,10 @@ def compare(
     """Compare one column of the table: all households, or one band given its member households."""
     missing = missing_items() if missing is None else missing
     keep = np.ones(len(survey.households), bool) if members is None else members.to_numpy(bool)
-    w = survey.households.weight[keep]
+    # Every sum below adds households first to last (`fixed_sums`): pandas' `sum` picks its own order.
+    w = survey.households.weight.to_numpy(float)[keep]
     bought = survey.purchases[keep]
-    total_w = w.sum()
+    total_w = total(w, "weights")
     # The table's household count for the column: the code expects a number (as before).
     households_published = cast(float, table.households[group])
     r = V2Result(
@@ -227,9 +239,9 @@ def compare(
             # 2014 carry their own total, HE00, and every file its division totals; neither is
             # always that sum.)
             finest = leaves(bought.columns)
-            ours = float(sum((bought[c] * w).sum() for c in finest) / total_w / 12)
+            ours = sum(total(bought[c].to_numpy(float) * w, f"purchases {c}") for c in finest) / total_w / 12
         elif code in bought:
-            ours = float((bought[code] * w).sum() / total_w / 12)
+            ours = total(bought[code].to_numpy(float) * w, f"purchases {code}") / total_w / 12
         else:
             ours = None
         r.compared += 1

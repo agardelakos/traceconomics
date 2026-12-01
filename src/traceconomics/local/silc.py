@@ -44,6 +44,7 @@ from traceconomics import unpack
 from traceconomics.archive.store import Archive
 from traceconomics.checks import require, require_not_none
 from traceconomics.local.csv_table import to_csv
+from traceconomics.local.fixed_sums import group_totals
 from traceconomics.local.survey_tables import PUF_SOURCE, SILC, SILC_PUF, SOURCE as OUT_SOURCE, silc_fingerprint
 
 SOURCE = PUF_SOURCE
@@ -147,7 +148,10 @@ def table(sheets: dict[str, pd.DataFrame], year: int, source_version: str) -> pd
     # People: each person's weight, summed by the tenure of their household.
     people = pd.Series(_number(r.RB050, f"{year} RB050"), index=r.RB040.astype(str).str.strip())
     require(people.index.isin(hid).all(), f"{year}: people in R_FILE whose household isn't in H_FILE")
-    by_household = people.groupby(level=0).sum().reindex(hid).fillna(0).to_numpy(float)
+    # Each household's people added in the file's row order (`fixed_sums`), not by pandas' `groupby`
+    # sum, whose order of additions pandas chooses. A household with no one in R_FILE has 0 people.
+    totals = group_totals(people.index, people.to_numpy(float), f"{year} RB050")
+    by_household = np.array([totals.get(h, 0.0) for h in hid], dtype=float)
 
     rows = []
     for label in ROWS:

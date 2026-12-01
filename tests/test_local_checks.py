@@ -648,6 +648,37 @@ def _table(archive, dataset):
     return pd.read_csv(path, comment="#", dtype={"group": str, "coicop18": str}), path.read_text(encoding="utf-8")
 
 
+def test_the_groups_table_adds_weights_household_by_household(survey_2023, monkeypatch):
+    """PY-OETLOCAL-018: the groups table adds weights and people weights household by household, first to last
+
+    Given the archive above, but the 50 households with made-up weights of 50 to 3,000 (whose sum depends on the order of additions)
+    When the year's tables are built
+    Then each group's weighted households is bit for bit plain Python adding its members' calibrated weights first to last
+    And each group's weighted people is the same sum over its members' people weights
+    """
+    from traceconomics.local import weights
+    from traceconomics.local.shares import memberships
+
+    base = survey(2023, n=50)
+    made_up = replace(base, households=base.households.assign(weight=np.random.default_rng(25).uniform(50, 3000, 50)))
+    monkeypatch.setattr(puf, "read", lambda archive, year: made_up)
+    p = weights.prepare(survey_2023, 2023)
+    w, people = p.calibrated.households.weight.to_numpy(), p.groups.people_weight.to_numpy()
+
+    def left_to_right(values):
+        out = 0.0
+        for v in values:
+            out += float(v)
+        return out
+
+    groups = weights.build(survey_2023, 2023, replicates=20)[1].set_index(["grouping", "group"])
+    for grouping, group, member in memberships(p.groups):
+        if (grouping, group) in groups.index:
+            row = groups.loc[(grouping, group)]
+            assert row.households_weighted == left_to_right(w[member])
+            assert row.people_weighted == left_to_right(people[member])
+
+
 def test_the_weights_run_calibrates_to_eu_silcs_tenure_split(survey_2023):
     """PY-OETLOCAL-014: the weights run calibrates the households' weights to EU-SILC's tenure split, except in the comparison tables
 
