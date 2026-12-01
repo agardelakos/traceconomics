@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "c7b98995a18f7a8cb70d673e7bd003b769a9a5a8",
- "generated": "2026-12-01T14:09:35Z",
+ "commit": "a620eae11757c5d75b63929d4df959c74b90f074",
+ "generated": "2026-12-01T19:34:13Z",
  "missing": [],
  "cases": [
   {
@@ -15171,11 +15171,36 @@
    "layer": "unit"
   },
   {
+   "id": "PY-OETLOCAL-018",
+   "suite": "pytest",
+   "title": "the groups table adds weights and people weights household by household, first to last",
+   "file": "tests/test_local_checks.py",
+   "line": 651,
+   "node": "tests/test_local_checks.py::test_the_groups_table_adds_weights_household_by_household",
+   "given": [
+    "the archive above, but the 50 households with made-up weights of 50 to 3,000 (whose sum depends on the order of additions)"
+   ],
+   "when": [
+    "the year's tables are built"
+   ],
+   "then": [
+    "each group's weighted households is bit for bit plain Python adding its members' calibrated weights first to last",
+    "each group's weighted people is the same sum over its members' people weights"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-OETLOCAL-014",
    "suite": "pytest",
    "title": "the weights run calibrates the households' weights to EU-SILC's tenure split, except in the comparison tables",
    "file": "tests/test_local_checks.py",
-   "line": 651,
+   "line": 682,
    "node": "tests/test_local_checks.py::test_the_weights_run_calibrates_to_eu_silcs_tenure_split",
    "given": [
     "the archive above, but EU-SILC 2023 with 60% of households renting and 40% owning (the survey: half and half)"
@@ -15202,7 +15227,7 @@
    "suite": "pytest",
    "title": "the weights run builds no income-ranked groups and no income limits from the 2010 survey",
    "file": "tests/test_local_checks.py",
-   "line": 691,
+   "line": 722,
    "node": "tests/test_local_checks.py::test_the_2010_survey_gets_no_income_groups_and_no_income_limits",
    "given": [
     "an archive with the 2010 survey (made up, 50 households), its table 1.03 and EU-SILC 2010"
@@ -15228,7 +15253,7 @@
    "suite": "pytest",
    "title": "a year whose household types disagree with ELSTAT's stops the weights run",
    "file": "tests/test_local_checks.py",
-   "line": 731,
+   "line": 762,
    "node": "tests/test_local_checks.py::test_household_types_that_disagree_with_elstats_stop_the_run",
    "given": [
     "the made-up survey for 2019, a year whose ELSTAT type column should be usable, but which carries none"
@@ -15253,7 +15278,7 @@
    "suite": "pytest",
    "title": "the income limits get standard errors from the bootstrap when replicates are asked for",
    "file": "tests/test_local_checks.py",
-   "line": 750,
+   "line": 781,
    "node": "tests/test_local_checks.py::test_the_income_limits_get_standard_errors_from_the_bootstrap",
    "given": [
     "the made-up survey of 50 households for 2023"
@@ -15278,7 +15303,7 @@
    "suite": "pytest",
    "title": "the bands run archives a standard error for every rate of every series and of the gap",
    "file": "tests/test_local_checks.py",
-   "line": 822,
+   "line": 853,
    "node": "tests/test_local_checks.py::test_the_bands_run_archives_a_standard_error_for_every_rate",
    "given": [
     "made-up surveys of 50 households for 2016-2018, each with its full sampling design",
@@ -15308,7 +15333,7 @@
    "suite": "pytest",
    "title": "index years fed by a survey published without its sampling design get no band",
    "file": "tests/test_local_checks.py",
-   "line": 858,
+   "line": 889,
    "node": "tests/test_local_checks.py::test_years_fed_by_a_survey_without_its_design_get_no_band",
    "given": [
     "made-up surveys for 2016-2018, the 2017 one read from a file without primary sampling units"
@@ -15334,7 +15359,7 @@
    "suite": "pytest",
    "title": "the mapping tables are rebuilt from the correspondence, the HICP weights and the surveys",
    "file": "tests/test_local_checks.py",
-   "line": 893,
+   "line": 924,
    "node": "tests/test_local_checks.py::test_the_mapping_tables_are_rebuilt_from_their_sources",
    "given": [
     "an archived correspondence holding every link of the package's ECOICOP v1 -> COICOP 2018 table, plus a class-level link",
@@ -15365,7 +15390,7 @@
    "suite": "pytest",
    "title": "a correspondence file without its columns or with too few subclass links is refused",
    "file": "tests/test_local_checks.py",
-   "line": 972,
+   "line": 1003,
    "node": "tests/test_local_checks.py::test_a_correspondence_file_that_isnt_one_is_refused",
    "given": [
     "a CSV without the srcNot column, and one with only two subclass links"
@@ -15391,7 +15416,7 @@
    "suite": "pytest",
    "title": "weighted sums equal plain Python adding the terms one by one, to the last bit",
    "file": "tests/test_local_fixed_sums.py",
-   "line": 28,
+   "line": 35,
    "node": "tests/test_local_fixed_sums.py::test_weighted_sums_equal_plain_python_bit_for_bit",
    "given": [
     "300 rows of made-up spending (most cells zero) and weights for 1, 2, 3 and 7 replicates",
@@ -15417,7 +15442,7 @@
    "suite": "pytest",
    "title": "A running sum adds its rows first to last, and gives zeros for none",
    "file": "tests/test_local_fixed_sums.py",
-   "line": 50,
+   "line": 57,
    "node": "tests/test_local_fixed_sums.py::test_a_running_sum_adds_first_to_last",
    "given": [
     "the terms 1, 1e16 and -1e16, in that order (1 is lost when added to 1e16)"
@@ -15442,7 +15467,7 @@
    "suite": "pytest",
    "title": "Subset sums add each subset's rows in row order, and an empty subset gives zeros",
    "file": "tests/test_local_fixed_sums.py",
-   "line": 63,
+   "line": 70,
    "node": "tests/test_local_fixed_sums.py::test_subset_sums_add_each_subset_in_row_order",
    "given": [
     "four rows of sums over two replicates, and subsets {0, 1}, {1, 2, 3}, {3} and none"
@@ -15466,7 +15491,7 @@
    "suite": "pytest",
    "title": "A value that isn't a finite number is refused, not summed",
    "file": "tests/test_local_fixed_sums.py",
-   "line": 78,
+   "line": 85,
    "node": "tests/test_local_fixed_sums.py::test_a_value_that_is_not_a_finite_number_is_refused",
    "given": [
     "made-up spending with one NaN or infinite cell (where skipping a zero term would no longer be exact)"
@@ -15476,6 +15501,111 @@
    ],
    "then": [
     "a FormatError names the input"
+   ],
+   "notes": "",
+   "examples": [
+    "nan",
+    "inf"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-005",
+   "suite": "pytest",
+   "title": "A total adds a column first to last, bit for bit, and is 0.0 for none",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 112,
+   "node": "tests/test_local_fixed_sums.py::test_a_total_adds_a_column_first_to_last",
+   "given": [
+    "1,000 made-up numbers of wide magnitudes and both signs, as an array and as a pandas Series"
+   ],
+   "when": [
+    "their total is taken"
+   ],
+   "then": [
+    "it is bit for bit what plain Python gives adding them first to last",
+    "it differs from numpy's pairwise sum on these numbers (so the order is really tested)",
+    "the terms 1, 1e16 and -1e16 give 0, and no terms give 0.0"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-006",
+   "suite": "pytest",
+   "title": "Row totals add each row's columns left to right, bit for bit",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 128,
+   "node": "tests/test_local_fixed_sums.py::test_row_totals_add_each_row_left_to_right",
+   "given": [
+    "200 rows of 30 made-up columns of wide magnitudes and both signs, then one column, then none"
+   ],
+   "when": [
+    "each row's total is taken"
+   ],
+   "then": [
+    "every row is bit for bit what plain Python gives adding its columns left to right",
+    "the columns reversed give other bits in some row (so the order is really tested)",
+    "a single column gives the column itself, and no columns give zeros"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-007",
+   "suite": "pytest",
+   "title": "Group totals add each key's values in row order, keys in order of first appearance",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 146,
+   "node": "tests/test_local_fixed_sums.py::test_group_totals_add_each_keys_values_in_row_order",
+   "given": [
+    "600 made-up values of wide magnitudes and both signs, under three keys interleaved at random"
+   ],
+   "when": [
+    "the totals per key are taken"
+   ],
+   "then": [
+    "each key's total is bit for bit plain Python adding its values in row order",
+    "the keys come in the order they first appear",
+    "as many keys as values are required"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-FSUM-008",
+   "suite": "pytest",
+   "title": "Totals, row totals and group totals refuse a value that isn't a finite number",
+   "file": "tests/test_local_fixed_sums.py",
+   "line": 166,
+   "node": "tests/test_local_fixed_sums.py::test_totals_refuse_a_value_that_is_not_a_finite_number",
+   "given": [
+    "made-up values with one NaN or infinite value"
+   ],
+   "when": [
+    "a total, the row totals or the group totals are taken"
+   ],
+   "then": [
+    "each raises a FormatError naming the input, rather than skipping the value as pandas' sum would"
    ],
    "notes": "",
    "examples": [
@@ -16877,6 +17007,104 @@
    "problems": [],
    "named": false,
    "layer": "integration"
+  },
+  {
+   "id": "PY-SUMORDER-001",
+   "suite": "pytest",
+   "title": "A household's total spending adds its finest codes left to right, in sorted code order",
+   "file": "tests/test_local_sum_order.py",
+   "line": 48,
+   "node": "tests/test_local_sum_order.py::test_total_spending_adds_a_households_codes_in_sorted_order",
+   "given": [
+    "400 made-up households spending on 30 finest codes, some in whole euros, the columns in shuffled order, and two parent codes"
+   ],
+   "when": [
+    "each household's total spending is taken"
+   ],
+   "then": [
+    "it is bit for bit plain Python adding the finest codes in sorted code order (parents left out)"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SUMORDER-002",
+   "suite": "pytest",
+   "title": "A parent code's spending adds its subclasses left to right, in sorted code order",
+   "file": "tests/test_local_sum_order.py",
+   "line": 64,
+   "node": "tests/test_local_sum_order.py::test_a_parent_code_adds_its_subclasses_in_sorted_order",
+   "given": [
+    "400 made-up households spending on 27 subclasses of group 011 (three classes of nine), some in whole euros, in shuffled order"
+   ],
+   "when": [
+    "the parent codes are added to the subclasses"
+   ],
+   "then": [
+    "group 011 and division 01 are each bit for bit plain Python adding the 27 subclasses in sorted order",
+    "class 0112 adds its own nine the same way"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SUMORDER-003",
+   "suite": "pytest",
+   "title": "The spending check adds weights and weighted spending household by household, first to last",
+   "file": "tests/test_local_sum_order.py",
+   "line": 89,
+   "node": "tests/test_local_sum_order.py::test_the_spending_check_adds_households_first_to_last",
+   "given": [
+    "2,000 made-up households with weights of 50 to 3,000 and spending on three items"
+   ],
+   "when": [
+    "the survey is compared with a table 1.03, and the share of purchases it lacks is taken"
+   ],
+   "then": [
+    "the weighted household count is bit for bit plain Python adding the weights first to last",
+    "the gap for a listed missing item is the published figure minus plain Python's weighted mean a month"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-SUMORDER-004",
+   "suite": "pytest",
+   "title": "EU-SILC's people are added per household in the file's row order",
+   "file": "tests/test_local_sum_order.py",
+   "line": 112,
+   "node": "tests/test_local_sum_order.py::test_eu_silc_people_add_up_per_household_in_file_order",
+   "given": [
+    "a made-up EU-SILC file: an owner household of 1,200 people and a renting household of 800 (sizes that make the order of additions matter), their rows interleaved, with personal weights of 50 to 3,000"
+   ],
+   "when": [
+    "the tenure table is made"
+   ],
+   "then": [
+    "the owners' people weighted is bit for bit plain Python adding that household's people in file order"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
   },
   {
    "id": "PY-LOCK-001",
