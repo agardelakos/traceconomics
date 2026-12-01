@@ -1,4 +1,4 @@
-"""Sums of products that add their terms in a fixed order, so every machine gets the same bits.
+"""Sums that add their terms in a fixed order, so every machine and every library release gets the same bits.
 
 A matrix product (`@`, `dot`, `einsum`) is handed to the BLAS library numpy was built with, which
 picks its kernel for the processor it finds (and splits the work by thread count): an x86 desktop
@@ -16,7 +16,13 @@ build or the thread count. How the running sum is computed:
 - one column: `numpy.add.accumulate`, defined as the running sum; `add.reduce` would switch to a
   pairwise sum there.
 
-`tests/test_local_fixed_sums.py` checks both against plain Python adding term by term.
+A pandas reduction (`Series.sum`, `DataFrame.sum(axis=1)`, `groupby(...).sum()`) is no better:
+pandas chooses its own order of additions and has changed it between releases (3.0 to 3.1 moved the
+last bit of row sums over a survey's spending columns). So every sum of floats that feeds a survey
+table goes through this module too: `total` (one column, rows first to last), `row_totals` (each
+row, its columns left to right) and `group_totals` (each key, its rows in order).
+
+`tests/test_local_fixed_sums.py` checks all of them against plain Python adding term by term.
 
 A term that is exactly zero (a zero factor, both factors finite) is skipped: adding it changes no
 bit of a running sum that has another term, so skipping it only saves time.
@@ -89,3 +95,40 @@ def subset_sums(sums: np.ndarray, subsets: np.ndarray) -> np.ndarray:
     subsets = np.asarray(subsets).astype(bool)
     require(subsets.ndim == 2 and subsets.shape[1] == len(sums), f"subset_sums: shapes {subsets.shape}, {sums.shape}")
     return np.array([running_sum(sums[s]) for s in subsets]).reshape((len(subsets), *sums.shape[1:]))
+
+
+def total(values, what: str) -> float:
+    """The sum of a column of finite numbers, added first to last; 0.0 for none.
+
+    For a pandas Series or a numpy array alike: the values are taken in their row order.
+    """
+    v = _finite(np.asarray(values, dtype=float).reshape(-1), what)
+    return float(running_sum(v)) if len(v) else 0.0
+
+
+def row_totals(x, what: str) -> np.ndarray:
+    """Each row's sum over its columns, added left to right in the columns' order; zeros for no columns.
+
+    `x` is rows x columns (a DataFrame's values in its column order). The transpose is made C-ordered,
+    so `running_sum` adds whole columns one after another: each row on its own is a running sum.
+    """
+    x = _finite(np.asarray(x, dtype=float), what)
+    require(x.ndim == 2, f"{what}: row_totals needs rows x columns, got shape {x.shape}")
+    if x.shape[1] == 0:
+        return np.zeros(len(x))
+    return running_sum(np.ascontiguousarray(x.T))
+
+
+def group_totals(keys, values, what: str) -> dict:
+    """{key: the sum of its values}, each key's values added in row order; keys in order of first appearance.
+
+    Plain Python floats added one at a time, the definition of the order (as `groupby(...).sum()`
+    would give, but without leaving the order to pandas).
+    """
+    v = _finite(np.asarray(values, dtype=float).reshape(-1), what)
+    keys = list(keys)
+    require(len(keys) == len(v), f"{what}: {len(keys)} keys for {len(v)} values")
+    out: dict = {}
+    for k, x in zip(keys, v.tolist(), strict=True):
+        out[k] = out[k] + x if k in out else x
+    return out

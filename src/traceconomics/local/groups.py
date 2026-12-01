@@ -42,6 +42,7 @@ import numpy as np
 import pandas as pd
 
 from traceconomics.group_inflation.index import HOUSEHOLD_TYPES  # noqa: F401  (the groups `household_type` gives)
+from traceconomics.local.fixed_sums import row_totals
 from traceconomics.local.puf import Survey
 
 PENSION = "4"  # HI11: main income source "Pensions, retirement benefits" (every year's codebook)
@@ -164,7 +165,10 @@ def total_spending(survey: Survey) -> pd.Series:
     from traceconomics.local.shares import leaves
 
     s = survey.spending
-    return s[leaves(s.columns)].sum(axis=1)
+    # Each household's codes added left to right in `leaves`' sorted order, not by pandas' `sum`:
+    # pandas picks its own order of additions (3.1 changed it), and a last-bit difference here can
+    # swap two households in the ranking.
+    return pd.Series(row_totals(s[leaves(s.columns)].to_numpy(float), "total spending"), index=s.index)
 
 
 def ranking(survey: Survey) -> tuple[pd.DataFrame, pd.Series]:

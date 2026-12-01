@@ -58,6 +58,7 @@ from traceconomics.group_inflation.index import HOUSEHOLD_TYPES
 from traceconomics.group_inflation.schedule import UNUSABLE_INCOMES, unusable
 from traceconomics.local import bootstrap, calibration, mapping, puf, v2
 from traceconomics.local.csv_table import to_csv
+from traceconomics.local.fixed_sums import total
 from traceconomics.local.groups import ELSTAT_TYPES, RANKED, assign, cut_points, ranking
 from traceconomics.local.shares import PUBLISHED, SPENDING, memberships, shares
 from traceconomics.local.survey_tables import (
@@ -157,6 +158,11 @@ def _count(n: int) -> str:
     return f"<{SMALL}" if n < SMALL else str(n)
 
 
+def _present(values: np.ndarray) -> np.ndarray:
+    """The values that aren't NaN, in order (an infinite one stays, for `total` to refuse)."""
+    return values[~np.isnan(values)]
+
+
 @dataclass(frozen=True)
 class Prepared:
     """One survey ready for the groups' shares: as read, and with its weights calibrated."""
@@ -241,8 +247,8 @@ def build(
     tables = v2.archived_tables(archive)
     table_103 = hbs_tables.parse(tables[year], year)
     uncovered, gaps = v2.uncovered(survey, table_103)
-    people = groups.people_weight
-    w = calibrated.households.weight
+    people = groups.people_weight.to_numpy(float)
+    w = calibrated.households.weight.to_numpy(float)
     group_rows = []
     for grouping, group, member in memberships(groups):
         if unusable(grouping, year):
@@ -254,8 +260,11 @@ def build(
                 "grouping": grouping,
                 "group": group,
                 "n_households": _count(int(member.sum())),
-                "households_weighted": float(w[member].sum()),
-                "people_weighted": float(people[member].sum()),
+                # Added in household order (`fixed_sums`), not by pandas' `sum`, whose order pandas chooses.
+                "households_weighted": total(w[member], "households weighted"),
+                # A household without person records (2008: six) has no people weight; it adds
+                # nothing here, as pandas' `sum` (which skipped it) had it.
+                "people_weighted": total(_present(people[member]), "people weighted"),
                 "uncovered_purchases_share": uncovered,
                 "se_design": design.status,
                 "se_note": design.note,

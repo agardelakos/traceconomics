@@ -78,6 +78,8 @@ WEIGHTS_DATA = (V1_TO_2018, OLD_TO_V1, "hbs_puf_missing_items.toml", "hbs_publis
 
 SILC_CODE = (
     ("traceconomics.local", "silc.py"),
+    # Adds each household's people in file order.
+    ("traceconomics.local", "fixed_sums.py"),
     ("traceconomics", "unpack.py"),
     ("traceconomics.local", "csv_table.py"),
     ("traceconomics.local", "survey_tables.py"),

@@ -60,7 +60,8 @@ These protect what the project promises: every number traceable, reproducible an
   never guessed at. A changed layout is a reason to look, not to carry on with numbers that may be
   wrong.
 - **Outputs are byte-identical on every machine.** Sort every query whose rows feed an output
-  (`ORDER BY`), sum products of floats through `local/fixed_sums.py` (never a matrix product),
+  (`ORDER BY`), sum products of floats, and any float sum that feeds a survey table, through
+  `local/fixed_sums.py` (never a matrix product, never a pandas reduction),
   write text with `\n` line endings, and write Parquet through
   `group_inflation.output.parquet_connection()`. The same archive must give the same files on x86 and Arm.
 - **Standard library first.** Code outside `src/traceconomics/local/` must not import pandas or
