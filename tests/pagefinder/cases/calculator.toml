@@ -1,0 +1,265 @@
+slice = "calculator"
+
+[[case]]
+id = "PF-0014"
+q = "calculate my own inflation rate"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0015"
+q = "Μπορώ να βάλω τα δικά μου έξοδα και να δω τον δικό μου πληθωρισμό;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0016"
+q = "my personal inflation if I'm a pensioner"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "pensioners/pensioners" } }
+
+[[case]]
+id = "PF-0017"
+q = "prosopikos plithorismos"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0018"
+q = "what is my inflation if I spend more on food than the average household"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0075"
+q = "υπολογιστής προσωπικού πληθωρισμού"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0076"
+q = "I rent my flat. How do I work out my own inflation?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "tenure/renter" } }
+
+[[case]]
+id = "PF-0077"
+q = "pos na ypologiso ton diko mou plithorismo"
+lang = "greeklish"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0078"
+q = "change the spending shares and see what inflation I get"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0079"
+q = "my own inflation if I'm in the richest fifth"
+lang = "en"
+form = ["informal"]
+type = "dir"
+partner = "PF-0080"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "B/Q5" } }
+
+[[case]]
+id = "PF-0080"
+q = "my own inflation if I'm in the poorest fifth"
+lang = "en"
+form = ["informal"]
+type = "dir"
+partner = "PF-0079"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+note = "The calculator starts from the poorest fifth by default, so from is absent."
+
+[[case]]
+id = "PF-0181"
+q = "inflation calculator"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0182"
+q = "ypologistis plithorismou"
+lang = "greeklish"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0183"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0183"
+q = "υπολογιστής πληθωρισμού"
+lang = "el"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0182"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0184"
+q = "Ποιος είναι ο δικός μου πληθωρισμός αν είμαι συνταξιούχος;"
+lang = "el"
+type = "inv"
+partner = "PF-0185"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "pensioners/pensioners" } }
+
+[[case]]
+id = "PF-0185"
+q = "poios einai o dikos mou plithorismos an eimai syntaxiouxos"
+lang = "greeklish"
+type = "inv"
+partner = "PF-0184"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "pensioners/pensioners" } }
+
+[[case]]
+id = "PF-0186"
+q = "I own my home and spend a lot on fuel. What is my inflation?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "tenure/owner" } }
+
+[[case]]
+id = "PF-0187"
+q = "personal inflation for a family of two adults and kids"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "hhtype/A2_DCH" } }
+
+[[case]]
+id = "PF-0188"
+q = "my inflation, I live alone"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "hhtype/A1" } }
+
+[[case]]
+id = "PF-0189"
+q = "can I adjust the weights to my own budget"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0190"
+q = "what would inflation be for me if I don't own a car"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0191"
+q = "prosarmosmenos plithorismos gia to noikokyrio mou"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0192"
+q = "Θέλω να υπολογίσω τον πληθωρισμό του νοικοκυριού μου"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0193"
+q = "my own inflation starting from the average household"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "all/all" } }
+
+[[case]]
+id = "PF-0194"
+q = "my own inflation, I'm a renter"
+lang = "en"
+form = ["informal"]
+type = "dir"
+partner = "PF-0195"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "tenure/renter" } }
+
+[[case]]
+id = "PF-0195"
+q = "my own inflation, I live rent-free"
+lang = "en"
+form = ["informal"]
+type = "dir"
+partner = "PF-0194"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "tenure/rent_free" } }
+
+[[case]]
+id = "PF-0196"
+q = "personal inflation middle fifth"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "B/Q3" } }
+
+[[case]]
+id = "PF-0197"
+q = "my inflation rate if half my money goes on rent"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0198"
+q = "Υπολογίστε τον πληθωρισμό μου με βάση τα έξοδά μου"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/" }
+
+[[case]]
+id = "PF-0199"
+q = "own inflation calc 3 adults no kids"
+lang = "en"
+form = ["fragment", "informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/calculator/", params = { from = "hhtype/A_GE3" } }

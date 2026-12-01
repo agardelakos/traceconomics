@@ -1,0 +1,253 @@
+slice = "groups-page"
+
+[[case]]
+id = "PF-0019"
+q = "which income fifth am I in?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0020"
+q = "Σε ποια εισοδηματική ομάδα ανήκω με καθαρό εισόδημα 1500 ευρώ το μήνα;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0021"
+q = "who counts as a pensioner household"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0022"
+q = "ti metraei san enoikiastis"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0081"
+q = "what income puts a household in the richest fifth"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0082"
+q = "does a household with one pensioner and one worker count as a pensioner household?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0083"
+q = "Είμαστε ζευγάρι με ένα παιδί. Σε ποια ομάδα ανήκουμε;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0084"
+q = "who are the rent-free households"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0114"
+q = "Ποια νοικοκυριά μετράνε ως ενοικιαστές;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0115"
+q = "se poia omada eimai an eimai syntaxiouxos"
+lang = "greeklish"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0116"
+q = "I earn 25,000 euros a year. Am I rich or poor by your groups?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0117"
+q = "find my household group"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0118"
+q = "who counts as a dependent child"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0119"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0120"
+q = "Πώς ξέρω αν είμαι στο φτωχότερο 20%;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0121"
+q = "single mum 2 kids which group"
+lang = "en"
+form = ["fragment", "informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0122"
+q = "who is in the richest 20 percent"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0123"
+q = "se poia omada anikei ena zevgari xoris paidia"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0124"
+q = "my grandma lives with us, are we a pensioner household now?"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0244"
+q = "how are the household types defined"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0245"
+q = "Ποιος θεωρείται ιδιοκτήτης;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0246"
+q = "am I in the second fifth with 18000 a year"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0247"
+q = "poioi einai sto ftoxotero 20%"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0248"
+q = "which group is a retired couple in"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0249"
+q = "income needed to be in the top fifth"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0250"
+q = "who are the 'other households'"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0251"
+q = "Με 3 ενήλικες και ένα παιδί σε ποια ομάδα είμαστε;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0252"
+q = "who counts as an adult in the household types"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0253"
+q = "check which fifth my income falls in"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0254"
+q = "Ποιοι μετράνε ως συνταξιούχοι στις ομάδες σας;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+
+[[case]]
+id = "PF-0255"
+q = "do students living with their parents count as children"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/groups/" }
+note = "Asks who counts (rule 4), so found, not the missing-group rule."

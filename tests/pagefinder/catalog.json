@@ -1,0 +1,885 @@
+{
+ "about": "Every answer a page finder may give, read from a built site by tests/pagefinder/catalog.py. Do not edit.",
+ "data_set": "real/20261130T142422Z",
+ "pages": {
+  "/": {
+   "description": {
+    "el": "Η οικονομία, με δημόσια δεδομένα που μπορείτε να ελέγξετε",
+    "en": "The economy, from public data you can trace and check"
+   },
+   "title": {
+    "el": "TracEconomics",
+    "en": "TracEconomics"
+   }
+  },
+  "about/": {
+   "description": {
+    "el": "Ένα ανοιχτό εργαλείο που παρακολουθεί την οικονομία, μόνο με δημόσια δεδομένα.",
+    "en": "An open tracker of the economy, built only on public data."
+   },
+   "title": {
+    "el": "Σχετικά",
+    "en": "About"
+   }
+  },
+  "countries/": {
+   "description": {
+    "el": "Κάθε χώρα έχει όλα τα θέματα που υπολογίζουμε γι’ αυτήν, από τα αρχεία της δικής της στατιστικής αρχής, με τους επίσημους αριθμούς της δίπλα στους δικούς μας.",
+    "en": "Each country has every topic we compute for it, from its own statistics office's files, with the office's published figures beside ours."
+   },
+   "title": {
+    "el": "Χώρες",
+    "en": "Countries"
+   }
+  },
+  "data/": {
+   "description": {
+    "el": "Κάθε αριθμός του ιστότοπου, για κάθε θέμα και χώρα, σε αρχεία που μπορείτε να κατεβάσετε, να παραθέσετε και να υπολογίσετε εκ νέου.",
+    "en": "Every number on this site, for every topic and country, as files you can download, cite and rebuild."
+   },
+   "title": {
+    "el": "Ανοιχτά δεδομένα",
+    "en": "Open data"
+   }
+  },
+  "data/gr/": {
+   "description": {
+    "el": "Κάθε αρχείο που δημοσιεύουμε για τη χώρα, ανά θέμα: Parquet και CSV, με αθροίσματα ελέγχου και τις πηγές από τις οποίες προέρχονται.",
+    "en": "Every file we publish for Greece, by topic: Parquet and CSV, with checksums and the sources they come from."
+   },
+   "title": {
+    "el": "Δεδομένα: Ελλάδα",
+    "en": "Data: Greece"
+   }
+  },
+  "glossary/": {
+   "description": {
+    "el": "Απλές εξηγήσεις για τους όρους του ιστότοπου.",
+    "en": "Plain explanations of the words on this site."
+   },
+   "title": {
+    "el": "Γλωσσάριο",
+    "en": "Glossary"
+   }
+  },
+  "glossary/actual-rent/": {
+   "description": {
+    "el": "Το ενοίκιο που πληρώνουν οι ενοικιαστές για το σπίτι στο οποίο μένουν.",
+    "en": "The rent tenants pay for the home they live in."
+   },
+   "title": {
+    "el": "Πραγματικό ενοίκιο",
+    "en": "Actual rent"
+   }
+  },
+  "glossary/annual-average/": {
+   "description": {
+    "el": "Η μεταβολή του μέσου δείκτη ενός έτους σε σχέση με τον μέσο δείκτη του προηγούμενου.",
+    "en": "The change in a year's average index compared with the previous year's average."
+   },
+   "title": {
+    "el": "Μέσος ετήσιος ρυθμός",
+    "en": "Annual average rate"
+   }
+  },
+  "glossary/annual-rate/": {
+   "description": {
+    "el": "Η μεταβολή ενός δείκτη τιμών σε σχέση με τον ίδιο μήνα του προηγούμενου έτους, σε ποσοστό: ο αριθμός του πληθωρισμού που ανακοινώνεται κάθε μήνα.",
+    "en": "The change in a price index compared with the same month a year earlier, in percent: the headline inflation figure."
+   },
+   "title": {
+    "el": "Ετήσιος ρυθμός",
+    "en": "Annual rate"
+   }
+  },
+  "glossary/bootstrap/": {
+   "description": {
+    "el": "Μέθοδος για να μετρηθεί η αβεβαιότητα μιας έρευνας, παίρνοντας πολλά νέα δείγματα από το ίδιο το δείγμα και υπολογίζοντας εκ νέου τα πάντα.",
+    "en": "A way to measure a survey's uncertainty by drawing many new samples from the sample itself and recomputing everything."
+   },
+   "title": {
+    "el": "Bootstrap",
+    "en": "Bootstrap"
+   }
+  },
+  "glossary/chain-linking/": {
+   "description": {
+    "el": "Η σύνδεση του δείκτη κάθε έτους με τον επόμενο τον Δεκέμβριο, ώστε οι σταθμίσεις να αλλάζουν κάθε χρόνο χωρίς να σπάει η σειρά.",
+    "en": "Joining one year's index to the next at December, so the weights can change every year without breaking the series."
+   },
+   "title": {
+    "el": "Αλυσιδωτή σύνδεση",
+    "en": "Chain-linking"
+   }
+  },
+  "glossary/coicop/": {
+   "description": {
+    "el": "Η διεθνής ταξινόμηση της δαπάνης των νοικοκυριών κατά σκοπό, από τα τρόφιμα (01) έως την προσωπική φροντίδα (13).",
+    "en": "The international classification of household spending by purpose, from food (01) to personal care (13)."
+   },
+   "title": {
+    "el": "COICOP",
+    "en": "COICOP"
+   }
+  },
+  "glossary/consumer-price-index/": {
+   "description": {
+    "el": "Ο μηνιαίος δείκτης της ΕΛΣΤΑΤ για τις τιμές που πληρώνουν τα νοικοκυριά στην Ελλάδα, το εθνικό μέτρο του πληθωρισμού.",
+    "en": "ELSTAT's monthly index of the prices Greek households pay, the national measure of inflation."
+   },
+   "title": {
+    "el": "Δείκτης Τιμών Καταναλωτή (ΔΤΚ)",
+    "en": "Consumer price index (CPI)"
+   }
+  },
+  "glossary/contribution/": {
+   "description": {
+    "el": "Πόσες μονάδες προσθέτει μια κατηγορία σε έναν ετήσιο ρυθμό πληθωρισμού· οι συμβολές των κατηγοριών αθροίζουν στον ρυθμό.",
+    "en": "How many points a category adds to an annual inflation rate; the categories' contributions add up to the rate."
+   },
+   "title": {
+    "el": "Συμβολή",
+    "en": "Contribution"
+   }
+  },
+  "glossary/democratic-weighting/": {
+   "description": {
+    "el": "Σταθμίσεις μιας ομάδας ως μέσος όρος των μεριδίων κάθε νοικοκυριού, οπότε κάθε νοικοκυριό μετρά το ίδιο.",
+    "en": "A group's weights as the average of each household's own shares, so every household counts equally."
+   },
+   "title": {
+    "el": "Δημοκρατική στάθμιση",
+    "en": "Democratic weighting"
+   }
+  },
+  "glossary/dependent-child/": {
+   "description": {
+    "el": "Για τους τύπους νοικοκυριών: όποιος είναι κάτω από 16 ετών, ή 16 έως 24 ετών, μένει με γονέα και ούτε εργάζεται ούτε αναζητά εργασία.",
+    "en": "For household types: anyone under 16, or aged 16 to 24, living with a parent and neither working nor looking for work."
+   },
+   "title": {
+    "el": "Εξαρτώμενο παιδί",
+    "en": "Dependent child"
+   }
+  },
+  "glossary/equivalence-scale/": {
+   "description": {
+    "el": "Πόσους «ισοδύναμους ενήλικες» μετρά ένα νοικοκυριό: η τροποποιημένη κλίμακα του ΟΟΣΑ δίνει 1 στον πρώτο ενήλικα, 0,5 σε κάθε άλλο άτομο 14 ετών και άνω και 0,3 σε κάθε παιδί κάτω των 14.",
+    "en": "How many 'adult equivalents' a household counts as: the modified OECD scale gives 1 to the first adult, 0.5 to each other person aged 14 or over and 0.3 to each child under 14."
+   },
+   "title": {
+    "el": "Κλίμακα ισοδυναμίας",
+    "en": "Equivalence scale"
+   }
+  },
+  "glossary/equivalised-income/": {
+   "description": {
+    "el": "Το εισόδημα ενός νοικοκυριού διαιρεμένο με ένα μέτρο του μεγέθους του, ώστε να συγκρίνονται νοικοκυριά διαφορετικού μεγέθους.",
+    "en": "A household's income divided by a measure of its size, so households of different sizes can be compared."
+   },
+   "title": {
+    "el": "Ισοδύναμο εισόδημα",
+    "en": "Equivalised income"
+   }
+  },
+  "glossary/gap/": {
+   "description": {
+    "el": "Ο ετήσιος πληθωρισμός του φτωχότερου 20% μείον του πλουσιότερου 20%, σε ποσοστιαίες μονάδες.",
+    "en": "The poorest fifth's annual inflation minus the richest fifth's, in percentage points."
+   },
+   "title": {
+    "el": "Διαφορά πληθωρισμού",
+    "en": "Inflation gap"
+   }
+  },
+  "glossary/hicp/": {
+   "description": {
+    "el": "Το κοινό μέτρο πληθωρισμού της Ευρωπαϊκής Ένωσης, που υπολογίζεται με τον ίδιο τρόπο σε κάθε κράτος μέλος.",
+    "en": "The European Union's common measure of inflation, compiled the same way in every member state."
+   },
+   "title": {
+    "el": "Εναρμονισμένος Δείκτης Τιμών Καταναλωτή (ΕνΔΤΚ)",
+    "en": "Harmonised index of consumer prices (HICP)"
+   }
+  },
+  "glossary/household-budget-survey/": {
+   "description": {
+    "el": "Η ετήσια έρευνα της ΕΛΣΤΑΤ για το τι ξοδεύουν τα νοικοκυριά, είδος προς είδος: η πηγή των σταθμίσεων κάθε ομάδας.",
+    "en": "ELSTAT's yearly survey of what households spend, item by item: the source of every group's weights."
+   },
+   "title": {
+    "el": "Έρευνα Οικογενειακών Προϋπολογισμών (ΕΟΠ)",
+    "en": "Household budget survey (HBS)"
+   }
+  },
+  "glossary/imputed-rent/": {
+   "description": {
+    "el": "Το ενοίκιο που θα πλήρωνε ένας ιδιοκτήτης αν νοίκιαζε το σπίτι στο οποίο μένει. Δεν πληρώνεται στην πράξη, γι' αυτό οι δείκτες τιμών συνήθως το αφήνουν έξω.",
+    "en": "The rent owners would pay to rent the home they live in. No money changes hands, so price indices usually leave it out."
+   },
+   "title": {
+    "el": "Τεκμαρτό ενοίκιο",
+    "en": "Imputed rent"
+   }
+  },
+  "glossary/inflation/": {
+   "description": {
+    "el": "Η άνοδος των τιμών όσων αγοράζουν τα νοικοκυριά, μετρημένη ως η μεταβολή ενός δείκτη τιμών σε δώδεκα μήνες.",
+    "en": "The rise in the prices of the things households buy, measured as the change in a price index over twelve months."
+   },
+   "title": {
+    "el": "Πληθωρισμός",
+    "en": "Inflation"
+   }
+  },
+  "glossary/laspeyres-index/": {
+   "description": {
+    "el": "Δείκτης του οποίου οι σταθμίσεις προέρχονται από περίοδο πριν από τις τιμές που μετρά: τέτοιοι είναι ο ΔΤΚ και ο ΕνΔΤΚ.",
+    "en": "An index whose weights come from a period before the prices it measures: the CPI and the HICP are of this type."
+   },
+   "title": {
+    "el": "Δείκτης τύπου Laspeyres",
+    "en": "Laspeyres-type index"
+   }
+  },
+  "glossary/microdata/": {
+   "description": {
+    "el": "Οι ανωνυμοποιημένες εγγραφές των νοικοκυριών της έρευνας, που δημοσιεύει η ΕΛΣΤΑΤ ώστε άλλοι να υπολογίζουν δικούς τους αριθμούς.",
+    "en": "The survey's anonymised household records, which ELSTAT publishes so that others can compute their own figures."
+   },
+   "title": {
+    "el": "Μικροδεδομένα (αρχεία δημόσιας χρήσης)",
+    "en": "Microdata (public use files)"
+   }
+  },
+  "glossary/monthly-rate/": {
+   "description": {
+    "el": "Η μεταβολή ενός δείκτη τιμών σε σχέση με τον προηγούμενο μήνα, σε ποσοστό.",
+    "en": "The change in a price index compared with the month before, in percent."
+   },
+   "title": {
+    "el": "Μηνιαίος ρυθμός",
+    "en": "Monthly rate"
+   }
+  },
+  "glossary/pensioner-household/": {
+   "description": {
+    "el": "Νοικοκυριό του οποίου η κύρια πηγή εισοδήματος είναι σύνταξη.",
+    "en": "A household whose main source of income is a pension."
+   },
+   "title": {
+    "el": "Νοικοκυριό συνταξιούχων",
+    "en": "Pensioner household"
+   }
+  },
+  "glossary/percentage-point/": {
+   "description": {
+    "el": "Η διαφορά ανάμεσα σε δύο ποσοστά: από 9,0% σε 10,8% είναι 1,8 ποσοστιαίες μονάδες.",
+    "en": "The difference between two percentages: from 9.0% to 10.8% is 1.8 percentage points."
+   },
+   "title": {
+    "el": "Ποσοστιαία μονάδα",
+    "en": "Percentage point"
+   }
+  },
+  "glossary/plutocratic-weighting/": {
+   "description": {
+    "el": "Σταθμίσεις μιας ομάδας από τη συνολική της δαπάνη, οπότε τα νοικοκυριά που ξοδεύουν περισσότερα μετρούν περισσότερο: το επίσημο πρότυπο.",
+    "en": "A group's weights computed from its total spending, so households that spend more count more: the official standard."
+   },
+   "title": {
+    "el": "Πλουτοκρατική στάθμιση",
+    "en": "Plutocratic weighting"
+   }
+  },
+  "glossary/price-index/": {
+   "description": {
+    "el": "Ένας αριθμός που παρακολουθεί την τιμή ενός καλαθιού στον χρόνο, ίσος με 100 σε μια επιλεγμένη περίοδο βάσης.",
+    "en": "A number that follows the price of a basket over time, set to 100 in a chosen base period."
+   },
+   "title": {
+    "el": "Δείκτης τιμών και έτος βάσης",
+    "en": "Price index and base year"
+   }
+  },
+  "glossary/price-updating/": {
+   "description": {
+    "el": "Η μεταφορά των μεριδίων της έρευνας στις τιμές του Δεκεμβρίου του προηγούμενου έτους, αφού οι σχετικές τιμές έχουν αλλάξει από την έρευνα.",
+    "en": "Moving survey shares to the prices of December of the year before, since relative prices have changed since the survey."
+   },
+   "title": {
+    "el": "Αναπροσαρμογή στις τιμές",
+    "en": "Price-updating"
+   }
+  },
+  "glossary/purchasing-power-standard/": {
+   "description": {
+    "el": "Ένα τεχνητό νόμισμα που αγοράζει τα ίδια αγαθά και υπηρεσίες σε κάθε χώρα, ώστε τα εισοδήματα να συγκρίνονται μεταξύ χωρών χωρίς να παρεμβαίνουν οι διαφορές στις τιμές.",
+    "en": "An artificial currency that buys the same goods and services in every country, so incomes can be compared across countries without price differences getting in the way."
+   },
+   "title": {
+    "el": "Μονάδα αγοραστικής δύναμης (PPS)",
+    "en": "Purchasing power standard (PPS)"
+   }
+  },
+  "glossary/quintile/": {
+   "description": {
+    "el": "Ο πληθυσμός κατατάσσεται κατά εισόδημα και χωρίζεται σε πέντε ίσες ομάδες: το φτωχότερο 20%, το δεύτερο, το μεσαίο, το τέταρτο και το πλουσιότερο 20%.",
+    "en": "People ranked by income and split into five groups of equal size: the poorest fifth, the second, the middle, the fourth and the richest fifth."
+   },
+   "title": {
+    "el": "Εισοδηματικά πεμπτημόρια",
+    "en": "Income fifths (quintiles)"
+   }
+  },
+  "glossary/reliability/": {
+   "description": {
+    "el": "Ένα είδος δαπάνης που δήλωσαν λιγότερα από 20 νοικοκυριά του δείγματος σε μια ομάδα είναι πολύ αβέβαιο για να δείχνεται ή να τιμολογείται μόνο του.",
+    "en": "A spending item reported by fewer than 20 sampled households in a group is too uncertain to show or price on its own."
+   },
+   "title": {
+    "el": "Χαμηλή αξιοπιστία (μικρά κελιά)",
+    "en": "Low reliability (small cells)"
+   }
+  },
+  "glossary/spending-concept/": {
+   "description": {
+    "el": "Ποια δαπάνη μετρούν οι σταθμίσεις: οι αγορές (χρήματα που ξοδεύτηκαν, η προεπιλογή) ή όλη η δαπάνη, που προσθέτει την ιδιοπαραγωγή και το εισόδημα σε είδος.",
+    "en": "Which spending the weights count: purchases (money spent, the default) or all spending, which adds own production and income in kind."
+   },
+   "title": {
+    "el": "Έννοια δαπάνης",
+    "en": "Spending concept"
+   }
+  },
+  "glossary/standard-error/": {
+   "description": {
+    "el": "Πόσο θα μπορούσε να διαφέρει ένας αριθμός με άλλο δείγμα νοικοκυριών· η ζώνη δείχνει δύο τυπικά σφάλματα προς κάθε πλευρά.",
+    "en": "How much a figure could differ with another sample of households; the band shows two standard errors either side."
+   },
+   "title": {
+    "el": "Τυπικό σφάλμα και ζώνη σφάλματος",
+    "en": "Standard error and error band"
+   }
+  },
+  "glossary/tenure/": {
+   "description": {
+    "el": "Αν ένα νοικοκυριό νοικιάζει το σπίτι του, το έχει δικό του ή μένει χωρίς ενοίκιο.",
+    "en": "Whether a household rents its home, owns it, or lives rent-free."
+   },
+   "title": {
+    "el": "Καθεστώς κατοικίας",
+    "en": "Tenure"
+   }
+  },
+  "glossary/tutoring/": {
+   "description": {
+    "el": "Ιδιαίτερα μαθήματα και φροντιστήρια ξένων γλωσσών, μεγάλο μέρος της δαπάνης των ελληνικών νοικοκυριών για εκπαίδευση.",
+    "en": "Private lessons and language schools, a large part of Greek households' education spending."
+   },
+   "title": {
+    "el": "Φροντιστήρια",
+    "en": "Tutoring (φροντιστήρια)"
+   }
+  },
+  "glossary/weights-timing/": {
+   "description": {
+    "el": "Από ποιας χρονιάς την έρευνα προέρχονται οι σταθμίσεις ενός έτους.",
+    "en": "Which year's survey a year's weights come from."
+   },
+   "title": {
+    "el": "Χρονισμός σταθμίσεων (κανόνες N, F, U)",
+    "en": "Weights timing (rules N, F, U)"
+   }
+  },
+  "glossary/weights/": {
+   "description": {
+    "el": "Το μερίδιο κάθε είδους στη δαπάνη μιας ομάδας: πόσο μετρά η μεταβολή της τιμής του στον πληθωρισμό της ομάδας.",
+    "en": "Each item's share of a group's spending: how much its price change counts in the group's inflation."
+   },
+   "title": {
+    "el": "Σταθμίσεις",
+    "en": "Weights"
+   }
+  },
+  "gr/": {
+   "description": {
+    "el": "Όλα τα θέματα που υπολογίζουμε για αυτή τη χώρα, και όσα έρχονται. Κάθε αριθμός υπολογίζεται από τα επίσημα αρχεία και παραπέμπει στην πηγή του.",
+    "en": "Every topic we compute for this country, and what is coming. Each number is computed from the official files and traced to its source."
+   },
+   "title": {
+    "el": "Ελλάδα",
+    "en": "Greece"
+   }
+  },
+  "gr/inflation-by-group/": {
+   "description": {
+    "el": "Τιμές από τον Δείκτη Τιμών Καταναλωτή της ΕΛΣΤΑΤ· το τι αγοράζει κάθε ομάδα από την Έρευνα Οικογενειακών Προϋπολογισμών της ΕΛΣΤΑΤ.",
+    "en": "Prices from ELSTAT's consumer price index; what each group buys from ELSTAT's household budget survey."
+   },
+   "title": {
+    "el": "Πληθωρισμός ανά νοικοκυριό: Ελλάδα",
+    "en": "Inflation by household in Greece"
+   }
+  },
+  "gr/inflation-by-group/calculator/": {
+   "description": {
+    "el": "Ξεκινήστε από ένα νοικοκυριό σαν το δικό σας και αλλάξτε πόσο από τη δαπάνη σας πηγαίνει σε κάθε κατηγορία.",
+    "en": "Start from a household like yours and change how much of your spending goes to each category."
+   },
+   "params": {
+    "from": {
+     "default": "B/Q1",
+     "values": [
+      "B/Q1",
+      "B/Q2",
+      "B/Q3",
+      "B/Q4",
+      "B/Q5",
+      "tenure/renter",
+      "tenure/owner",
+      "tenure/rent_free",
+      "hhtype/A1",
+      "hhtype/A1_DCH",
+      "hhtype/A2",
+      "hhtype/A2_DCH",
+      "hhtype/A_GE3",
+      "hhtype/A_GE3_DCH",
+      "all/all",
+      "pensioners/pensioners",
+      "pensioners/other"
+     ]
+    }
+   },
+   "title": {
+    "el": "Ο δικός σας πληθωρισμός",
+    "en": "Your own inflation"
+   }
+  },
+  "gr/inflation-by-group/explore/": {
+   "description": {
+    "el": "Ελλάδα: πόσο γρήγορα ανέβηκαν οι τιμές για κάθε ομάδα νοικοκυριών, μήνα με τον μήνα από το 2010.",
+    "en": "Greece: how fast prices rose for each group of households, month by month from 2010."
+   },
+   "params": {
+    "gap": {
+     "default": "1",
+     "values": [
+      "1",
+      "0"
+     ]
+    },
+    "grouping": {
+     "default": "B",
+     "values": [
+      "B",
+      "A",
+      "C"
+     ]
+    },
+    "groups": {
+     "default": [
+      "Q1",
+      "Q5",
+      "all/all"
+     ],
+     "max": 6,
+     "values": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "all/all",
+      "hhtype/A1",
+      "hhtype/A1_DCH",
+      "hhtype/A2",
+      "hhtype/A2_DCH",
+      "hhtype/A_GE3",
+      "hhtype/A_GE3_DCH",
+      "pensioners/other",
+      "pensioners/pensioners",
+      "tenure/owner",
+      "tenure/rent_free",
+      "tenure/renter"
+     ]
+    },
+    "imputed_rent": {
+     "default": "excluded",
+     "values": [
+      "excluded",
+      "included"
+     ]
+    },
+    "m": {
+     "default": "rch_a",
+     "values": [
+      "rch_a",
+      "rch_m",
+      "index"
+     ]
+    },
+    "price_source": {
+     "default": "cpi",
+     "values": [
+      "cpi",
+      "hicp"
+     ]
+    },
+    "spending": {
+     "default": "purchases",
+     "values": [
+      "purchases",
+      "all"
+     ]
+    },
+    "tutoring": {
+     "default": "priced",
+     "values": [
+      "priced",
+      "excluded"
+     ]
+    },
+    "view": {
+     "default": "time",
+     "values": [
+      "time",
+      "parts"
+     ]
+    },
+    "weights_timing": {
+     "default": "N",
+     "values": [
+      "N",
+      "F",
+      "U"
+     ]
+    }
+   },
+   "title": {
+    "el": "Εξερευνήστε τον πληθωρισμό ανά ομάδα νοικοκυριών",
+    "en": "Explore inflation by household group"
+   }
+  },
+  "gr/inflation-by-group/groups/": {
+   "description": {
+    "el": "Οι ομάδες που μπορείτε να συγκρίνετε στην Εξερεύνηση, με τα στοιχεία της χώρας: σε ποια εισοδηματική ομάδα ανήκει ένα νοικοκυριό σαν το δικό σας, ποιος λογίζεται ενοικιαστής ή ιδιοκτήτης, και τι είναι νοικοκυριό συνταξιούχων.",
+    "en": "The groups you can compare on Explore, with Greece's figures: which income fifth a household like yours is in, who counts as a renter or an owner, and what a pensioner household is."
+   },
+   "title": {
+    "el": "Ποιες είναι οι ομάδες",
+    "en": "Who the groups are"
+   }
+  },
+  "gr/inflation-by-group/method/": {
+   "description": {
+    "el": "Κάθε ομάδα νοικοκυριών έχει το δικό της καλάθι, τιμολογημένο με τους επίσημους δείκτες ειδών, με τον ίδιο τρόπο όπως ο επίσημος Δείκτης Τιμών Καταναλωτή.",
+    "en": "Each household group gets its own basket, priced with the official item indices, in the same way as the official consumer price index."
+   },
+   "title": {
+    "el": "Πώς μετριέται",
+    "en": "How it is measured"
+   }
+  },
+  "gr/inflation-by-group/method/grouping/": {
+   "description": {
+    "el": "Πώς κατατάσσεται ο πληθυσμός σε εισοδηματικά πεμπτημόρια. Προεπιλογή: άτομα κατά ισοδύναμο εισόδημα.",
+    "en": "How people are ranked into income fifths. Default: people ranked by equivalised income."
+   },
+   "title": {
+    "el": "Εισοδηματικές ομάδες",
+    "en": "Income groups"
+   }
+  },
+  "gr/inflation-by-group/method/imputed-rent/": {
+   "description": {
+    "el": "Αν το τεκμαρτό ενοίκιο των ιδιοκτητών είναι στο καλάθι. Προεπιλογή: εκτός, με αναλογική ανακατανομή των υπολοίπων.",
+    "en": "Whether owners' imputed rent is in the basket. Default: left out, the other shares rescaled."
+   },
+   "title": {
+    "el": "Τεκμαρτό ενοίκιο",
+    "en": "Imputed rent"
+   }
+  },
+  "gr/inflation-by-group/method/price-source/": {
+   "description": {
+    "el": "Ποιοι δείκτες ειδών τιμολογούν τα καλάθια. Προεπιλογή: ο εθνικός ΔΤΚ της ΕΛΣΤΑΤ.",
+    "en": "Which item indices price the baskets. Default: ELSTAT's national CPI."
+   },
+   "title": {
+    "el": "Πηγή τιμών",
+    "en": "Price source"
+   }
+  },
+  "gr/inflation-by-group/method/spending/": {
+   "description": {
+    "el": "Ποια δαπάνη μετρούν οι σταθμίσεις. Προεπιλογή: αγορές (χρήματα που ξοδεύτηκαν).",
+    "en": "Which spending the weights count. Default: purchases (money spent)."
+   },
+   "title": {
+    "el": "Έννοια δαπάνης",
+    "en": "Spending concept"
+   }
+  },
+  "gr/inflation-by-group/method/tutoring/": {
+   "description": {
+    "el": "Πώς αντιμετωπίζονται τα φροντιστήρια από το 2026. Προεπιλογή: μένουν στο καλάθι και τιμολογούνται με τη δευτεροβάθμια εκπαίδευση.",
+    "en": "How tutoring (φροντιστήρια) is treated from 2026. Default: kept and priced with secondary education."
+   },
+   "title": {
+    "el": "Φροντιστήρια από το 2026",
+    "en": "Tutoring from 2026"
+   }
+  },
+  "gr/inflation-by-group/method/weights-timing/": {
+   "description": {
+    "el": "Από ποιας χρονιάς την έρευνα προέρχονται οι σταθμίσεις ενός έτους. Προεπιλογή: κανόνας N, το προηγούμενο έτος, με μία αναθεώρηση.",
+    "en": "Which year's survey a year's weights come from. Default: rule N, the year before, revised once."
+   },
+   "title": {
+    "el": "Χρονισμός σταθμίσεων",
+    "en": "Weights timing"
+   }
+  },
+  "gr/official-figures-consistency/": {
+   "description": {
+    "el": "Αν κάθε επίσημος αριθμός προκύπτει από τα στοιχεία που δημοσιεύει ο ίδιος φορέας, και τι εξηγεί τις αποκλίσεις.",
+    "en": "Whether each official figure follows from the data the same office publishes, and what explains it when it doesn’t."
+   },
+   "title": {
+    "el": "Συνέπεια επίσημων στοιχείων",
+    "en": "Consistency of official figures"
+   }
+  },
+  "gr/official-figures-consistency/checks/": {
+   "description": {
+    "el": "Κάθε έλεγχος υπολογίζει εκ νέου έναν επίσημο αριθμό από τα στοιχεία που δημοσιεύει η ίδια υπηρεσία και συγκρίνει τους δύο, περίοδο προς περίοδο. Πρώτες εμφανίζονται οι διαφορές που εξηγούνται.",
+    "en": "Each check rebuilds an official figure from the inputs the same office publishes and compares the two, period by period. Explained differences come first."
+   },
+   "title": {
+    "el": "Έλεγχοι",
+    "en": "Checks"
+   }
+  },
+  "gr/official-figures-consistency/checks/cpi-rates-own-index/": {
+   "description": {
+    "el": "Ο πίνακας 05 της ΕΛΣΤΑΤ δημοσιεύει τον δείκτη τιμών καταναλωτή και τη μεταβολή του σε σχέση με τον ίδιο μήνα του προηγούμενου έτους. Κάθε ρυθμός πρέπει να ισούται με τον δείκτη διά τον δείκτη ενός έτους πριν. Ελέγχουμε κάθε μήνα με πλήρη ακρίβεια.",
+    "en": "ELSTAT’s table 05 publishes the consumer price index and its change on the same month a year before. Each rate should equal the index over the index a year earlier. We check every month at full precision."
+   },
+   "title": {
+    "el": "Προκύπτει ο δημοσιευμένος πληθωρισμός από τον δημοσιευμένο δείκτη τιμών;",
+    "en": "Does the published inflation rate follow from the published price index?"
+   }
+  },
+  "gr/official-figures-consistency/checks/cpi-rates-own-index/june-2001/": {
+   "description": {
+    "el": "Στον τρέχοντα πίνακα 05 της ΕΛΣΤΑΤ, ο δημοσιευμένος ρυθμός του Ιουνίου 2001 δεν προκύπτει από τα επίπεδα του δείκτη του ίδιου αρχείου. Η απόκλιση εμφανίστηκε όταν ο πίνακας πέρασε σε έτος βάσης 2020 = 100.",
+    "en": "In ELSTAT’s current table 05, June 2001’s published rate doesn’t follow from the same file’s index levels. The discrepancy appeared when the table was rebased to 2020 = 100."
+   },
+   "title": {
+    "el": "Ιούνιος 2001: ένας ρυθμός που δεν προκύπτει πια από τον δείκτη του",
+    "en": "June 2001: a rate that no longer follows from its index"
+   }
+  },
+  "gr/official-figures-consistency/checks/cpi-rates-rebuilt/": {
+   "description": {
+    "el": "Ο πίνακας 07 δημοσιεύει ξανά τον γενικό δείκτη, δίπλα στον δείκτη κάθε είδους. Υπολογίζουμε από αυτόν τον ετήσιο ρυθμό, κάθε έτος από το δικό του αρχείο, και τον συγκρίνουμε με τον ρυθμό του πίνακα 05 με πλήρη ακρίβεια.",
+    "en": "Table 07 publishes the overall index again, next to the index of every item. We compute the yearly rate from it, each year from its own file, and compare it with table 05’s rate at full precision."
+   },
+   "title": {
+    "el": "Δίνουν οι δύο πίνακες της ΕΛΣΤΑΤ με τον δείκτη τιμών τον ίδιο πληθωρισμό;",
+    "en": "Do ELSTAT’s two tables of the price index give the same inflation rate?"
+   }
+  },
+  "gr/official-figures-consistency/checks/cpi-rates-rebuilt/coicop18-reissue/": {
+   "description": {
+    "el": "Ο γενικός δείκτης του πίνακα 07 επανεκδόθηκε σε COICOP 2018 τον Φεβρουάριο 2026 και μετακινήθηκε ελάχιστα μετά το δεύτερο δεκαδικό· ο πίνακας 05 κράτησε τον δείκτη όπως πρωτοδημοσιεύτηκε. Οι ρυθμοί διαφέρουν έως 0,005 μονάδες, και κατά 0,13 τον Σεπτέμβριο 2015.",
+    "en": "Table 07's overall index was re-issued in COICOP 2018 in February 2026 and moved slightly beyond the second decimal; table 05 kept the index as first published. The rates differ by up to 0.005 points, and by 0.13 in September 2015."
+   },
+   "title": {
+    "el": "2014–2024: δύο πίνακες του ίδιου δείκτη, μετά από μια επανέκδοση",
+    "en": "2014–2024: two tables of the same index, after a re-issue"
+   }
+  },
+  "gr/official-figures-consistency/checks/cpi-rebuilt-items/": {
+   "description": {
+    "el": "Υπολογίζουμε εκ νέου τον γενικό δείκτη από τον δείκτη και τη στάθμιση κάθε είδους που δημοσιεύει η ΕΛΣΤΑΤ και συγκρίνουμε τους ετήσιους ρυθμούς στρογγυλοποιημένους σε ένα δεκαδικό, όπως δημοσιεύονται. Τα είδη και οι σταθμίσεις δημοσιεύονται κι αυτά στρογγυλοποιημένα, οπότε ένας επανυπολογισμένος ρυθμός μπορεί να απέχει 0,1: αυτό είναι στρογγυλοποίηση.",
+    "en": "We rebuild the overall index from the index and weight of every item ELSTAT publishes, and compare the yearly rates once rounded to one decimal, as published. The items and weights are themselves published rounded, so a rebuilt rate can be 0.1 off: that is rounding."
+   },
+   "title": {
+    "el": "Προκύπτει ο δείκτης τιμών από τις τιμές όσων περιέχει;",
+    "en": "Does the price index add up from the prices of the things in it?"
+   }
+  },
+  "gr/official-figures-consistency/checks/hbs-household-types/": {
+   "description": {
+    "el": "Το δημόσιο αρχείο της έρευνας περιέχει τον τύπο νοικοκυριού της ίδιας της ΕΛΣΤΑΤ. Σχηματίζουμε τους έξι τύπους από τη σχέση και την απασχόληση κάθε μέλους με τον γραπτό κανόνα της Eurostat και συγκρίνουμε το μερίδιο κάθε τύπου στα νοικοκυριά, έτος προς έτος. Μερίδια που απέχουν έως μία ποσοστιαία μονάδα θεωρούνται ότι συμφωνούν.",
+    "en": "The survey’s public file holds ELSTAT’s own household type. We build the six types from each person’s relationship and activity by Eurostat’s written rule and compare each type’s share of households, year by year. Shares within one percentage point count as agreeing."
+   },
+   "title": {
+    "el": "Κατατάσσει η έρευνα τα νοικοκυριά όπως ορίζει ο κανόνας της Eurostat;",
+    "en": "Does the survey sort households the way Eurostat’s rule says?"
+   }
+  },
+  "gr/official-figures-consistency/checks/hbs-household-types/household-type-rules/": {
+   "description": {
+    "el": "Φτιαγμένοι με τον γραπτό κανόνα της Eurostat, οι έξι τύποι νοικοκυριών μας κατατάσσουν το 95–99% των νοικοκυριών όπως ο τύπος της ίδιας της ΕΛΣΤΑΤ. Το 2009–2014 τα μερίδια ορισμένων τύπων διαφέρουν έως 2,9 μονάδες, και το 2023 ο τύπος της ΕΛΣΤΑΤ δεν ταιριάζει με τα μεγέθη των ίδιων των νοικοκυριών.",
+    "en": "Built by Eurostat's written rule, our six household types place 95–99% of households as ELSTAT's own type does. In 2009–2014 some types' shares differ by up to 2.9 points, and in 2023 ELSTAT's type doesn't match its own household sizes."
+   },
+   "title": {
+    "el": "Τύποι νοικοκυριών: ο τύπος της ΕΛΣΤΑΤ και ο γραπτός κανόνας της Eurostat",
+    "en": "Household types: ELSTAT's own type and Eurostat's written rule"
+   }
+  },
+  "gr/official-figures-consistency/checks/hbs-spending/": {
+   "description": {
+    "el": "Η ΕΛΣΤΑΤ δημοσιεύει τη μέση μηνιαία δαπάνη της έρευνας οικογενειακών προϋπολογισμών για κάθε είδος (πίνακας 1.03), καθώς και το αρχείο των νοικοκυριών της έρευνας. Αθροίζουμε το αρχείο με τις δικές του σταθμίσεις και συγκρίνουμε κάθε είδος, έτος προς έτος, και κάθε κλιμάκιο εισοδήματος ή μεγέθους όπου τα κλιμάκια μπορούν να ανασυντεθούν (2010–2013). Αριθμοί με απόκλιση έως ένα λεπτό θεωρείται ότι συμφωνούν. Τα είδη που το αρχείο παραλείπει ή περικόπτει (διόδια, ασφάλειες ζωής και λίγα ακόμη) δε συγκρίνονται.",
+    "en": "ELSTAT publishes the household budget survey’s average monthly spending on each item (table 1.03), and the survey’s file of households too. We add up the file with its own weights and compare every item, year by year, and each income or size band where the bands can be rebuilt (2010–2013). Figures within a cent count as agreeing. Items the file leaves out or cuts (tolls, life insurance and a few more) aren’t compared."
+   },
+   "title": {
+    "el": "Συμφωνεί ο δημοσιευμένος πίνακας δαπανών της έρευνας με τα ίδια τα στοιχεία της;",
+    "en": "Does the survey’s published spending table match the survey’s own data?"
+   }
+  },
+  "gr/official-figures-consistency/checks/hbs-spending/survey-weights/": {
+   "description": {
+    "el": "Σε δεκατέσσερα έτη της έρευνας το δημόσιο αρχείο της ΕΛΣΤΑΤ αναπαράγει τον δημοσιευμένο πίνακα δαπάνης στο λεπτό. Το 2014, το 2015 και το 2018 οι σταθμίσεις του αρχείου αθροίζουν σε άλλον αριθμό νοικοκυριών, και τα περισσότερα είδη διαφέρουν τότε κατά λίγα λεπτά. Η ΕΛΣΤΑΤ δεν έχει εξηγήσει γιατί.",
+    "en": "In fourteen survey years ELSTAT's public file reproduces its published spending table to the cent. In 2014, 2015 and 2018 the file's weights add up to a different number of households, and most items then differ by a few cents. ELSTAT hasn't said why."
+   },
+   "title": {
+    "el": "2014, 2015 και 2018: το αρχείο της έρευνας έχει άλλες σταθμίσεις από τον δημοσιευμένο πίνακα",
+    "en": "2014, 2015 and 2018: the survey file is weighted differently from the published table"
+   }
+  },
+  "gr/official-figures-consistency/checks/hicp-rebuilt-items/": {
+   "description": {
+    "el": "Το ίδιο για τον εναρμονισμένο δείκτη που δημοσιεύει η Eurostat για την Ελλάδα: επανυπολογισμένος από τον δείκτη και τη στάθμιση κάθε είδους, σε σύγκριση στρογγυλοποιημένη σε ένα δεκαδικό.",
+    "en": "The same for the harmonised index Eurostat publishes for Greece: rebuilt from the index and weight of every item, compared once rounded to one decimal."
+   },
+   "title": {
+    "el": "Προκύπτει ο εναρμονισμένος ευρωπαϊκός δείκτης τιμών της Ελλάδας από τα μέρη του;",
+    "en": "Does Europe’s harmonised price index for Greece add up from its parts?"
+   }
+  },
+  "gr/official-figures-consistency/method/": {
+   "description": {
+    "el": "Τι σημαίνει «συμφωνούν» σε κάθε έλεγχο και τι μπορεί να μας πει ένας έλεγχος.",
+    "en": "What “agree” means for each check, and what a check can tell you."
+   },
+   "title": {
+    "el": "Πώς ελέγχουμε τους επίσημους αριθμούς",
+    "en": "How we check official figures"
+   }
+  },
+  "gr/official-figures-consistency/same-question/": {
+   "description": {
+    "el": "Πολλές επίσημες πηγές απαντούν στο ίδιο ερώτημα με διαφορετικούς αριθμούς. Κάθε σελίδα τις βάζει δίπλα-δίπλα και λέει τι μετρά η καθεμία.",
+    "en": "Several official sources answer the same question with different numbers. Each page sets them side by side and says what each one counts."
+   },
+   "title": {
+    "el": "Ίδιο ερώτημα, διαφορετικές πηγές",
+    "en": "Same question, different sources"
+   }
+  },
+  "gr/official-figures-consistency/same-question/household-income/": {
+   "description": {
+    "el": "Οι εθνικοί λογαριασμοί εκτιμούν όλο το εισόδημα, δηλωμένο ή όχι· οι φορολογικές δηλώσεις μετρούν μόνο ό,τι δηλώνεται. Τα όρια εισοδήματος των ερευνών συγκρίνονται στο δικό τους ερώτημα.",
+    "en": "The national accounts estimate all income, declared or not; the tax returns count only what is declared. The surveys’ own income limits are compared in their own question."
+   },
+   "title": {
+    "el": "Πόσο εισόδημα έχουν τα νοικοκυριά;",
+    "en": "How much income do households have?"
+   }
+  },
+  "gr/official-figures-consistency/same-question/income-limits/": {
+   "description": {
+    "el": "Τα δικά μας όρια από την έρευνα οικογενειακών προϋπολογισμών, δίπλα σε εκείνα της Eurostat από την έρευνα εισοδήματος, για τα εισοδήματα του ίδιου έτους. Οι δύο έρευνες μετρούν το εισόδημα διαφορετικά, οπότε μια απόκλιση λίγων μονάδων τοις εκατό είναι αναμενόμενη. Το 2011–2014 τα εισοδήματα της έρευνας οικογενειακών προϋπολογισμών είναι υψηλότερα σε σχέση με τους εθνικούς λογαριασμούς απ’ ό,τι τα άλλα έτη (0,69–0,83 του διαθέσιμου εισοδήματος των νοικοκυριών, έναντι περίπου 0,6), οπότε η πολύ μεγαλύτερη απόκλιση το 2012–2014 προέρχεται από αυτή την έρευνα, όχι από την έρευνα εισοδήματος ή τη μέθοδό μας. Γιατί τα έτη αυτά είναι υψηλότερα δεν είναι γνωστό. Το 2010, αντίθετα, τα όριά μας πέφτουν πολύ κάτω από της Eurostat: τα εισοδήματα από μισθούς της έρευνας εκείνο το έτος είναι ένα κλάσμα όσων δίνουν τα έτη πριν και μετά (διάμεσο χρηματικό εισόδημα των νοικοκυριών που νοικιάζουν €6 680 τον χρόνο, έναντι €17 800 το 2009 και €14 000 το 2011), και στον δημοσιευμένο πίνακα εισοδήματος της ίδιας της ΕΛΣΤΑΤ· γιατί, δεν είναι επίσης γνωστό.",
+    "en": "Our limits from the household spending survey, next to Eurostat’s from the income survey, for the same year’s incomes. The two surveys measure income differently, so a discrepancy of a few percent is expected. In 2011–2014 the spending survey’s own incomes stand higher against the national accounts than in other years (0.69–0.83 of household disposable income, against about 0.6), so the far larger discrepancy in 2012–2014 comes from that survey, not from the income survey or our method. Why those years stand higher is not known. In 2010 our limits fall far below Eurostat’s instead: the survey’s wage incomes that year are a fraction of the years either side (renting households’ median money income €6 680 a year, against €17 800 in 2009 and €14 000 in 2011), in ELSTAT’s own published income table too; why is not known either."
+   },
+   "title": {
+    "el": "Πού τελειώνει το εισόδημα του φτωχότερου 20%, και των επόμενων;",
+    "en": "Where does each income fifth end?"
+   }
+  },
+  "gr/official-figures-consistency/same-question/rent-change/": {
+   "description": {
+    "el": "Κάθε γραμμή είναι 100 το 2015. Από το 2015 έως το 2021 ο δείκτης ενοικίων του ΔΤΚ μειώθηκε κατά περίπου 8% και μετά σχεδόν δεν κινήθηκε, ενώ το μέσο ενοίκιο που δηλώνουν οι ενοικιαστές αυξήθηκε: κατά περίπου 19% στην έρευνα οικογενειακών προϋπολογισμών και 9% στην EU-SILC. Το 2024 ο δείκτης του ΔΤΚ ήταν 3% πάνω από το 2015 και οι δύο έρευνες 34% και 23%. Ένα μέσο ενοίκιο δεν είναι δείκτης τιμών: κινείται και ανάλογα με το ποιος νοικιάζει τι. Γιατί ο δείκτης ενοικίων του ΔΤΚ έμεινε σταθερός δεν είναι γνωστό. Καμία άλλη σειρά ενοικίων δεν μπορεί να χρησιμεύσει ως έλεγχος: τα στοιχεία ενοικίων που δημοσιεύουν η Τράπεζα της Ελλάδος και ο ΟΟΣΑ είναι ο ίδιος ο δείκτης ενοικίων του ΔΤΚ.",
+    "en": "Each line is set to 100 in 2015. From 2015 to 2021 the CPI’s rent index fell by about 8% and then hardly moved, while the average rent renters report paying rose: by about 19% in the household budget survey and 9% in EU-SILC. By 2024 the CPI’s index was 3% above 2015, the two surveys 34% and 23%. An average rent is not a price index: it also moves with who rents what. Why the CPI’s rent index stayed flat is not known. No other rent series can serve as a check: the rent figures the Bank of Greece and the OECD publish are the CPI’s own rent index."
+   },
+   "title": {
+    "el": "Πόσο γρήγορα αυξάνονται τα ενοίκια;",
+    "en": "How fast do rents rise?"
+   }
+  },
+  "gr/official-figures-consistency/same-question/rent-paid/": {
+   "description": {
+    "el": "Οι δύο έρευνες, οι εθνικοί λογαριασμοί και οι φορολογικές δηλώσεις δίνουν πολύ διαφορετικά σύνολα. Μέρος της απόκλισης είναι θέμα ορισμού: ο φορολογικός αριθμός περιλαμβάνει κάθε ακίνητο, όχι μόνο κατοικίες. Το ενοίκιο των εθνικών λογαριασμών αυξάνεται 45% το 2021 επειδή η ΕΛΣΤΑΤ ανασύνθεσε το απόθεμα κατοικιών με βάση την απογραφή του 2021: το μεγαλύτερο μέρος της αύξησης είναι ενοίκιο που μεταφέρθηκε από το τεκμαρτό ενοίκιο των ιδιοκατοίκων στο πραγματικό ενοίκιο των ενοικιαστών, οπότε τα έτη πριν από το 2021 δεν είναι στην ίδια βάση με τα επόμενα.",
+    "en": "The two surveys, the national accounts and the tax returns give very different totals. Part of the discrepancy is definition: the tax figure counts all property, not only homes. The national accounts’ rent rises 45% in 2021 because ELSTAT rebuilt its housing stock on the 2021 census: most of the rise is rent moved from owners’ imputed rent to tenants’ actual rent, so the years before 2021 are not on the same footing as those after."
+   },
+   "title": {
+    "el": "Πόσο ενοίκιο πληρώνουν τα νοικοκυριά;",
+    "en": "How much rent do households pay?"
+   }
+  },
+  "gr/official-figures-consistency/same-question/rent-weight/": {
+   "description": {
+    "el": "Κάθε δείκτης τιμών σταθμίζει το ενοίκιο με το μερίδιό του στις δαπάνες των νοικοκυριών. Ο ΔΤΚ και ο ΕνΔΤΚ παίρνουν το μερίδιο αυτό από την έρευνα οικογενειακών προϋπολογισμών, που μετρά περίπου ένα τρίτο λιγότερους ενοικιαστές από την απογραφή του 2021, οπότε το ενοίκιο μπορεί να μετρά λιγότερο από όσο θα έπρεπε· οι εθνικοί λογαριασμοί μετρούν τις ενοικιαζόμενες κατοικίες από την απογραφή.",
+    "en": "Each price index weighs rent by its share of household spending. The CPI and the HICP take that share from the household budget survey, which counts about a third fewer renters than the 2021 census, so rent may weigh too little in them; the national accounts count rented homes from the census."
+   },
+   "title": {
+    "el": "Τι μέρος των δαπανών των νοικοκυριών πηγαίνει στο ενοίκιο;",
+    "en": "How much of household spending goes on rent?"
+   }
+  },
+  "gr/official-figures-consistency/same-question/renters/": {
+   "description": {
+    "el": "Η απογραφή μετρά κάθε νοικοκυριό. Η έρευνα εισοδήματος (EU-SILC) προσαρμόζει τις σταθμίσεις της στον αριθμό ενοικιαστών της απογραφής, από το 2023 στην απογραφή του 2021, οπότε συμφωνεί με την απογραφή εκ κατασκευής: η απογραφή είναι η μόνη ανεξάρτητη μέτρηση. Η έρευνα οικογενειακών προϋπολογισμών δεν έχει τέτοια προσαρμογή και βρίσκει λιγότερους ενοικιαστές, και η απόκλιση μεγάλωσε μετά το 2011. Νοικοκυριά και άτομα μετρώνται χωριστά, αφού δεν τα μετρούν όλες οι πηγές και τα δύο.",
+    "en": "The census counts every household. The income survey (EU-SILC) fits its weights to the census’s number of renters, from 2023 to the 2021 census, so it agrees with the census by design: the census is the one independent count. The household spending survey has no such adjustment and finds fewer renters, and the discrepancy has grown since 2011. Households and persons are counted separately, since the sources don’t all count both."
+   },
+   "title": {
+    "el": "Τι ποσοστό των νοικοκυριών νοικιάζει την κατοικία του;",
+    "en": "What share of households rent their home?"
+   }
+  },
+  "gr/official-figures-consistency/same-question/unemployment/": {
+   "description": {
+    "el": "Η έρευνα εργατικού δυναμικού μετρά όσους δεν έχουν καμία εργασία, ψάχνουν και είναι διαθέσιμοι· το μητρώο της υπηρεσίας απασχόλησης μετρά όσους είναι εγγεγραμμένοι άνεργοι με τους δικούς του κανόνες. Στα χρόνια της κρίσης η έρευνα μετρούσε περισσότερους (1,34 εκατομμύρια το 2013, έναντι 1,04 εκατομμυρίων του μητρώου)· από το 2018 το μητρώο μετρά περισσότερους, και το 2024 σχεδόν διπλάσιους (896 000 έναντι 480 000).",
+    "en": "The labour force survey counts people with no work who are looking and available; the employment service’s register counts everyone registered as unemployed by its own rules. In the crisis years the survey counted more (1.34 million in 2013, against the register’s 1.04 million); since 2018 the register has counted more, and in 2024 almost twice as many (896 000 against 480 000)."
+   },
+   "title": {
+    "el": "Πόσοι άνθρωποι είναι άνεργοι;",
+    "en": "How many people are unemployed?"
+   }
+  },
+  "inflation-by-group/": {
+   "description": {
+    "el": "Πόσο ανέβηκαν οι τιμές για φτωχότερα και πλουσιότερα νοικοκυριά, ενοικιαστές και ιδιοκτήτες, νοικοκυριά με παιδιά, συνταξιούχους.",
+    "en": "How much prices rose for poorer and richer households, renters and owners, households with children, pensioners."
+   },
+   "title": {
+    "el": "Πληθωρισμός ανά νοικοκυριό",
+    "en": "Inflation by household"
+   }
+  },
+  "official-figures-consistency/": {
+   "description": {
+    "el": "Αν κάθε επίσημος αριθμός προκύπτει από τα στοιχεία που δημοσιεύει ο ίδιος φορέας, και τι εξηγεί τις αποκλίσεις.",
+    "en": "Whether each official figure follows from the data the same office publishes, and what explains it when it doesn’t."
+   },
+   "title": {
+    "el": "Συνέπεια επίσημων στοιχείων",
+    "en": "Consistency of official figures"
+   }
+  },
+  "topics/": {
+   "description": {
+    "el": "Κάθε θέμα θέτει ένα ερώτημα για την οικονομία και το απαντά με αριθμούς που υπολογίζουμε οι ίδιοι, για κάθε χώρα που καλύπτει.",
+    "en": "Each topic asks one question about the economy and answers it with numbers we compute ourselves, for every country it covers."
+   },
+   "title": {
+    "el": "Θέματα",
+    "en": "Topics"
+   }
+  }
+ }
+}

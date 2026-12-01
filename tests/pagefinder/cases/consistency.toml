@@ -1,0 +1,250 @@
+slice = "consistency"
+
+[[case]]
+id = "PF-0033"
+q = "does ELSTAT's inflation rate match its own price index?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/cpi-rates-own-index/" }
+
+[[case]]
+id = "PF-0034"
+q = "how many people are unemployed in greece"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/unemployment/" }
+
+[[case]]
+id = "PF-0035"
+q = "Γιατί η ΕΛΣΤΑΤ και η ΔΥΠΑ δίνουν διαφορετικό αριθμό ανέργων;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/unemployment/" }
+
+[[case]]
+id = "PF-0036"
+q = "what share of greek households rent their home"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/renters/" }
+
+[[case]]
+id = "PF-0037"
+q = "what happened with the june 2001 inflation rate"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/cpi-rates-own-index/june-2001/" }
+
+[[case]]
+id = "PF-0097"
+q = "how do you check the official figures"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/method/" }
+
+[[case]]
+id = "PF-0098"
+q = "how fast are rents rising in greece"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/rent-change/" }
+
+[[case]]
+id = "PF-0099"
+q = "Πόσο ενοίκιο πληρώνουν κατά μέσο όρο τα νοικοκυριά;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/rent-paid/" }
+
+[[case]]
+id = "PF-0100"
+q = "does the HICP for greece add up from its components"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/hicp-rebuilt-items/" }
+
+[[case]]
+id = "PF-0101"
+q = "average household income greece"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/household-income/" }
+
+[[case]]
+id = "PF-0102"
+q = "why do the survey and EU-SILC give different income limits for the fifths"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/income-limits/" }
+
+[[case]]
+id = "PF-0152"
+q = "do ELSTAT's two CPI tables give the same inflation"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/cpi-rates-rebuilt/" }
+
+[[case]]
+id = "PF-0153"
+q = "why did the 2014-2024 index figures change after the re-issue"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/cpi-rates-rebuilt/coicop18-reissue/" }
+
+[[case]]
+id = "PF-0154"
+q = "does the CPI add up from the prices of its items"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/cpi-rebuilt-items/" }
+
+[[case]]
+id = "PF-0155"
+q = "Ταξινομεί σωστά η ΕΛΣΤΑΤ τους τύπους νοικοκυριών;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/hbs-household-types/" }
+
+[[case]]
+id = "PF-0156"
+q = "survey spending table vs the survey's own data"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/hbs-spending/" }
+
+[[case]]
+id = "PF-0157"
+q = "how much of household spending goes on rent"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/rent-weight/" }
+
+[[case]]
+id = "PF-0158"
+q = "list of checks on official statistics"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/" }
+
+[[case]]
+id = "PF-0159"
+q = "same question different sources"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/" }
+
+[[case]]
+id = "PF-0160"
+q = "posoi einai oi anergoi stin ellada"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/unemployment/" }
+
+[[case]]
+id = "PF-0256"
+q = "ELSTAT vs DYPA unemployment"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/unemployment/" }
+
+[[case]]
+id = "PF-0257"
+q = "Πόσο εισόδημα έχουν τα νοικοκυριά στην Ελλάδα;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/household-income/" }
+
+[[case]]
+id = "PF-0258"
+q = "do the survey's household types follow eurostat's rule"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/hbs-household-types/" }
+
+[[case]]
+id = "PF-0259"
+q = "why is the 2014 survey file weighted differently from the published table"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/hbs-spending/survey-weights/" }
+
+[[case]]
+id = "PF-0260"
+q = "posa plironoun enoikio ta noikokyria"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/rent-paid/" }
+
+[[case]]
+id = "PF-0261"
+q = "Ποσοστό νοικοκυριών που νοικιάζουν"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/renters/" }
+
+[[case]]
+id = "PF-0262"
+q = "rent increases greece per year"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/rent-change/" }
+
+[[case]]
+id = "PF-0263"
+q = "Τι ποσοστό των εξόδων πάει στο ενοίκιο;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/same-question/rent-weight/" }
+
+[[case]]
+id = "PF-0264"
+q = "elegxoi episimon stoixeion"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/" }
+
+[[case]]
+id = "PF-0265"
+q = "june 2001 cpi anomaly"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/official-figures-consistency/checks/cpi-rates-own-index/june-2001/" }

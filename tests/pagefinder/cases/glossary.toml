@@ -1,0 +1,279 @@
+slice = "glossary"
+
+[[case]]
+id = "PF-0023"
+q = "what is imputed rent"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/imputed-rent/" }
+
+[[case]]
+id = "PF-0024"
+q = "Τι σημαίνει ισοδύναμο εισόδημα;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/equivalised-income/" }
+
+[[case]]
+id = "PF-0025"
+q = "chain linking meaning"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/chain-linking/" }
+
+[[case]]
+id = "PF-0026"
+q = "ti einai to HICP"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/hicp/" }
+
+[[case]]
+id = "PF-0027"
+q = "what's the difference between a percentage point and a percent"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/percentage-point/" }
+
+[[case]]
+id = "PF-0085"
+q = "what is the household budget survey"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/household-budget-survey/" }
+
+[[case]]
+id = "PF-0086"
+q = "Τι είναι το τεκμαρτό ενοίκιο;"
+lang = "el"
+type = "inv"
+partner = "PF-0087"
+by = "claude"
+expect = { status = "found", page = "glossary/imputed-rent/" }
+
+[[case]]
+id = "PF-0087"
+q = "ti einai to tekmarto enoikio"
+lang = "greeklish"
+type = "inv"
+partner = "PF-0086"
+by = "claude"
+expect = { status = "found", page = "glossary/imputed-rent/" }
+
+[[case]]
+id = "PF-0088"
+q = "plutocratic weighting meaning"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/plutocratic-weighting/" }
+
+[[case]]
+id = "PF-0089"
+q = "whats COICOP"
+lang = "en"
+form = ["fragment", "informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/coicop/" }
+
+[[case]]
+id = "PF-0090"
+q = "τι ειναι το πεμπτημοριο"
+lang = "el"
+form = ["no_accents"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/quintile/" }
+
+[[case]]
+id = "PF-0091"
+q = "define standard error"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/standard-error/" }
+
+[[case]]
+id = "PF-0092"
+q = "what does the low reliability mark on a figure mean"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/reliability/" }
+
+[[case]]
+id = "PF-0119"
+q = "what is a dependent child"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0118"
+by = "claude"
+expect = { status = "found", page = "glossary/dependent-child/" }
+
+[[case]]
+id = "PF-0134"
+q = "what is the CPI"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/consumer-price-index/" }
+
+[[case]]
+id = "PF-0135"
+q = "ti einai oi stathmiseis"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/weights/" }
+
+[[case]]
+id = "PF-0136"
+q = "bootstrap meaning in statistics"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/bootstrap/" }
+
+[[case]]
+id = "PF-0137"
+q = "Τι είναι το PPS;"
+lang = "mixed"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/purchasing-power-standard/" }
+
+[[case]]
+id = "PF-0138"
+q = "what's an equivalence scale"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/equivalence-scale/" }
+
+[[case]]
+id = "PF-0139"
+q = "what is a laspeyres index"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/laspeyres-index/" }
+
+[[case]]
+id = "PF-0140"
+q = "inflation gap meaning"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/gap/" }
+
+[[case]]
+id = "PF-0141"
+q = "ti einai o plithorismos"
+lang = "greeklish"
+type = "inv"
+partner = "PF-0142"
+by = "claude"
+expect = { status = "found", page = "glossary/inflation/" }
+
+[[case]]
+id = "PF-0142"
+q = "τι είναι ο πληθωρισμός"
+lang = "el"
+type = "inv"
+partner = "PF-0141"
+by = "claude"
+expect = { status = "found", page = "glossary/inflation/" }
+
+[[case]]
+id = "PF-0143"
+q = "what is the annual average rate"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/annual-average/" }
+
+[[case]]
+id = "PF-0144"
+q = "what does contribution mean on the chart"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/contribution/" }
+
+[[case]]
+id = "PF-0145"
+q = "public use microdata file meaning"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/microdata/" }
+
+[[case]]
+id = "PF-0274"
+q = "what is rule N"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/weights-timing/" }
+
+[[case]]
+id = "PF-0275"
+q = "Τι είναι ο εναρμονισμένος δείκτης;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/hicp/" }
+
+[[case]]
+id = "PF-0276"
+q = "monthly rate definition"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/monthly-rate/" }
+
+[[case]]
+id = "PF-0277"
+q = "what is actual rent"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/actual-rent/" }
+
+[[case]]
+id = "PF-0278"
+q = "ti simainei alysidoti syndesi"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/chain-linking/" }
+
+[[case]]
+id = "PF-0279"
+q = "what does price-updating mean"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/price-updating/" }
