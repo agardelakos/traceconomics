@@ -750,6 +750,10 @@ class DataSteps(FakeSteps):
             (self.store / "loaded.jsonl").write_text(text, encoding="utf-8")
         if step.name == "series":
             write_rates(Path(step.argv[step.argv.index("--out") + 1]) / "gr" / "m1" / "m1_rates.parquet", self.rates)
+        if step.name == "site-check":
+            # The site's data show the rates, as the real export does: a new month changes them.
+            data = self.site / "dist" / Path(release.METADATA).parent / "rates.txt"
+            data.write_text(repr(sorted(self.rates.items())), encoding="utf-8")
         return code
 
 
@@ -1030,3 +1034,80 @@ def test_a_step_runs_with_its_output_in_the_log(tmp_path):
     lines = log.read_text(encoding="utf-8").splitlines()
     assert lines[0].startswith(f"$ {sys.executable} -c ")
     assert lines[1:] == [str(tmp_path), "here", "oops"]
+
+
+def decision_builds(tmp_path: Path, *, same_data: bool, november_band: str):
+    """Production's build and a new one on disk, with their site data, inputs and bands files."""
+    from traceconomics import release_decision as rd
+    from traceconomics.archive.store import Archive
+
+    cfg = config(tmp_path)
+    archive = Archive(cfg.archive_dir)
+    header = "# bands\ngeo,group,ref_period,value\n"
+    october = archive.store_bytes(
+        "oet-local",
+        "hbs-bands-gr",
+        (header + "GR,Q1,2026-10,0.08\n").encode(),
+        url=None,
+        retrieved_at=datetime(2026, 11, 18, 12, tzinfo=UTC),
+        ext=".csv",
+        kind="local",
+    )
+    november = archive.store_bytes(
+        "oet-local",
+        "hbs-bands-gr",
+        (header + november_band).encode(),
+        url=None,
+        retrieved_at=datetime(2026, 12, 9, 10, tzinfo=UTC),
+        ext=".csv",
+        kind="local",
+    )
+    cpi = "a" * 64
+    for build_id, bands, rates in (
+        ("20261201T194627Z", [october.sha256], "3.1"),
+        ("20261209T100332Z", [october.sha256, november.sha256], "3.1" if same_data else "3.2"),
+    ):
+        folder = cfg.release.releases_dir / build_id
+        meta = folder / "dist" / release.METADATA
+        meta.parent.mkdir(parents=True)
+        meta.write_text(json.dumps({"title": "t", "generated_at": build_id}), encoding="utf-8")
+        (meta.parent / "calculator.json").write_text(rates, encoding="utf-8")
+        (folder / "release.json").write_text(json.dumps({"id": build_id, "commit": "c" * 40}), encoding="utf-8")
+        inputs = {"elstat/doc-585819": [cpi] if build_id < "20261209" else [cpi, "b" * 64], rd.BANDS: bands}
+        (folder / rd.INPUTS).write_text(json.dumps(inputs), encoding="utf-8")
+    (cfg.release.releases_dir / release.PROMOTED).write_text(
+        json.dumps({"production": {"id": "20261201T194627Z", "to": "production"}}), encoding="utf-8"
+    )
+    prod_meta = (cfg.release.releases_dir / "20261201T194627Z" / "dist" / release.METADATA).read_bytes()
+    build = cfg.release.releases_dir / "20261209T100332Z"
+    record = json.loads((build / "release.json").read_text(encoding="utf-8"))
+    return release.decide_build(cfg, build, record, fetch=lambda url: prod_meta)
+
+
+@pytest.mark.parametrize(
+    "same_data, november_band, expected, not_expected",
+    [
+        (True, "GR,Q1,2026-10,0.08\nGR,Q1,2026-11,0.09\n", "nothing a reader sees changed", "bands"),
+        (False, "GR,Q1,2026-10,0.08\nGR,Q1,2026-11,0.09\n", None, "bands"),
+        (False, "GR,Q1,2026-10,0.07\nGR,Q1,2026-11,0.09\n", "1 rows of production's bands changed or gone", None),
+    ],
+    ids=["same site data", "new month of bands", "a band revised"],
+)
+def test_the_decision_reads_both_builds_site_data_and_bands_from_disk(
+    tmp_path, same_data, november_band, expected, not_expected
+):
+    """PY-REL-039: the decision compares the two builds' site data and their newest bands files from the archive
+
+    Given production's build and a new build on disk with the same commit, a new CPI file, and bands archived twice
+    When the new build's site data equal production's, or differ, and its bands add November or also revise October
+    Then equal site data hold the build as nothing a reader sees
+    And a bands file that only adds November gives no bands reason
+    And a revised October row holds, counting the row
+    """
+    reasons = decision_builds(tmp_path, same_data=same_data, november_band=november_band).reasons
+    if expected:
+        assert any(expected in r for r in reasons), reasons
+    else:
+        assert not any("nothing a reader sees" in r for r in reasons), reasons
+    if not_expected:
+        assert not any(not_expected in r for r in reasons), reasons

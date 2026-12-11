@@ -208,3 +208,137 @@ def test_a_figure_in_the_text_holds_the_build_when_its_dataset_changes():
         "the text's figures in glossary/imputed-rent.md#intro rest on elstat/doc-554284, which changed: read them again"
     ]
     assert decide(quoted=quoted).verdict == rd.PROMOTE
+
+
+def test_a_build_nobody_could_tell_from_production_holds():
+    """PY-DEC-008: a build whose site data equal production's holds, but only with the same code
+
+    Given a data-only build within its limits, with a new publisher file
+    When its site data equal production's, differ from them, or couldn't be compared
+    Then equal data hold the build, saying nothing a reader sees changed
+    And different or unknown data leave the decision as it was (promote)
+    And with other code the reason is the code change alone, since the pages may differ
+    """
+    held = decide(site_data_same=True)
+    assert held.verdict == rd.HOLD
+    assert held.reasons == ["nothing a reader sees changed: the site's data equal production's (build fields aside)"]
+    assert decide(site_data_same=False).verdict == rd.PROMOTE
+    assert decide(site_data_same=None).verdict == rd.PROMOTE
+    other_code = decide(site_data_same=True, commit="bd9bab0d" * 5)
+    assert [r for r in other_code.reasons if "nothing a reader sees" in r] == []
+    assert other_code.reasons == ["the code changed: commit bd9bab0dbd9b, production's build 1e6ea5631e6e"]
+
+
+def write_site(root, metadata: dict, files: dict[str, bytes]):
+    for rel, data in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+    meta = root / "v1/gr/m1/latest/metadata.json"
+    meta.parent.mkdir(parents=True, exist_ok=True)
+    meta.write_text(json.dumps(metadata), encoding="utf-8")
+    (root / "v1/gr/m1/latest/SHA256SUMS").write_text(f"{root.name} sums\n", encoding="utf-8")
+    return root
+
+
+META = {
+    "title": "Inflation by group",
+    "last_period": "2026-10",
+    "generated_at": "2026-12-01T19:46:27Z",
+    "manifest": {"elstat:cpi07": {"files": [SHA["a"]]}},
+}
+FILES = {"v1/gr/m1/latest/calculator.json": b'{"rates": [3.1]}', "v1/gr/m5/latest/limits.json": b'{"Q1": 7110}'}
+
+
+@pytest.mark.parametrize(
+    "change, same",
+    [
+        ({}, True),
+        ({"meta": {"generated_at": "2026-12-02T11:01:51Z"}}, True),
+        ({"meta": {"manifest": {"elstat:cpi07": {"files": [SHA["a"], SHA["b"]]}}}}, True),
+        ({"meta": {"last_period": "2026-11"}}, False),
+        ({"files": {"v1/gr/m1/latest/calculator.json": b'{"rates": [3.2]}'}}, False),
+        ({"files": {"v1/gr/m5/latest/limits.json": b'{"Q1": 7111}'}}, False),
+        ({"files": {"v1/gr/m1/latest/new.json": b"{}"}}, False),
+        ({"drop": "v1/gr/m5/latest/limits.json"}, False),
+    ],
+    ids=[
+        "identical",
+        "build time",
+        "input list",
+        "other metadata field",
+        "a data byte",
+        "another topic's byte",
+        "a new file",
+        "a file gone",
+    ],
+)
+def test_the_site_data_comparison_leaves_out_only_the_build_fields(tmp_path, change, same):
+    """PY-DEC-009: the site data compare equal when only the build time, the input list or the checksums differ
+
+    Given production's site data: a metadata.json with its build fields, data files of two topics, and SHA256SUMS
+    When a build's site data differ in the build time, the input list, another metadata field, one byte of a data file of either topic, a new file or a gone file (its SHA256SUMS always differs)
+    Then the first two compare equal to production's
+    And every other difference doesn't
+    And a missing folder can't be compared
+    """
+    old = write_site(tmp_path / "old", META, FILES)
+    files = {**FILES, **change.get("files", {})}
+    files.pop(change.get("drop", ""), None)
+    new = write_site(tmp_path / "new", {**META, **change.get("meta", {})}, files)
+    assert (rd.site_data(old) == rd.site_data(new)) is same
+    assert rd.site_data(tmp_path / "none") is None
+
+
+BANDS_FILE = "# Standard errors of the group series' rates; aggregates only.\ngeo,grouping,group,ref_period,value\n"
+OCTOBER = ["GR,B,Q1,2026-10,0.0802", "GR,B,Q5,2026-10,0.0934"]
+
+
+@pytest.mark.parametrize(
+    "new_rows, header, lost",
+    [
+        ([*OCTOBER, "GR,B,Q1,2026-11,0.0811"], BANDS_FILE, 0),
+        (OCTOBER, BANDS_FILE.replace("aggregates only", "aggregates only (new code)"), 0),
+        (["GR,B,Q1,2026-10,0.0803", OCTOBER[1], "GR,B,Q1,2026-11,0.0811"], BANDS_FILE, 1),
+        ([OCTOBER[1]], BANDS_FILE, 1),
+        (OCTOBER, BANDS_FILE.replace("value", "standard_error"), 1),
+    ],
+    ids=["a new month", "a comment line changed", "a row changed", "a row gone", "a column renamed"],
+)
+def test_the_bands_may_only_gain_rows(tmp_path, new_rows, header, lost):
+    """PY-DEC-010: production's bands rows must all be in the build's bands, unchanged
+
+    Given production's bands file: a comment line, the column names and two October rows
+    When the build's file adds a November row, changes only the comment line, changes a row, drops a row, or renames a column
+    Then a new month and a comment change lose nothing
+    And a changed row, a gone row or a renamed column count as one row lost
+    """
+    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
+    old.write_text(BANDS_FILE + "\n".join(OCTOBER) + "\n", encoding="utf-8")
+    new.write_text(header + "\n".join(new_rows) + "\n", encoding="utf-8")
+    assert rd.bands_lost(old, new) == lost
+
+
+def test_a_new_month_of_bands_is_data_and_a_rebuilt_survey_table_is_not():
+    """PY-DEC-011: a new bands file holds only when production's rows changed or couldn't be compared
+
+    Given a data-only build whose store read a new bands file besides the month's new CPI file
+    When the bands lost no row of production's, lost three, or couldn't be compared
+    Then the first is promoted
+    And the others hold, saying how many rows changed or that they couldn't be compared
+    And a rebuilt survey table beside new bands still holds as our own tables changed
+    And a dataset whose name only starts like the bands' is one of our own tables
+    """
+    live = {**PUBLISHED, rd.BANDS: [SHA["d"]]}
+    build = with_file(with_file(live, "elstat/doc-585819", SHA["c"]), rd.BANDS, SHA["e"])
+    assert decide(inputs=build, production_inputs=live, bands_changed=0).verdict == rd.PROMOTE
+    lost = decide(inputs=build, production_inputs=live, bands_changed=3)
+    assert (lost.verdict, lost.reasons) == (rd.HOLD, ["3 rows of production's bands changed or gone"])
+    unknown = decide(inputs=build, production_inputs=live, bands_changed=None)
+    assert unknown.reasons == ["the bands changed and couldn't be compared with production's"]
+    rebuilt = decide(
+        inputs=with_file(build, "oet-local/hbs-weights-gr-2024", SHA["f"]), production_inputs=live, bands_changed=0
+    )
+    assert rebuilt.reasons == [f"our own tables changed: oet-local/hbs-weights-gr-2024 {SHA['f'][:12]}"]
+    lookalike = {**live, "oet-local/hbs-bands-gr-cy": [SHA["a"]]}
+    alike = decide(inputs=with_file(lookalike, "oet-local/hbs-bands-gr-cy", SHA["b"]), production_inputs=lookalike)
+    assert any(r.startswith("our own tables changed: oet-local/hbs-bands-gr-cy") for r in alike.reasons)

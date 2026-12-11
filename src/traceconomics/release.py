@@ -466,17 +466,38 @@ def decide_build(cfg: Config, folder: Path, record: dict, *, fetch=None) -> rd.D
     # site_dir is set: the config requires it when releases are on.
     allow = cast(Path, r.site_dir) / "src" / "i18n" / "figures-allow.json"
     quoted = quoted_figures.sources(quoted_figures.load(allow)) if allow.is_file() else {}
+    inputs, prod_inputs = _inputs(folder), _inputs(prod)
+    old_data, new_data = rd.site_data(prod / "dist" / "data"), rd.site_data(folder / "dist" / "data")
     return rd.decide(
         production=on["id"],
         quoted=quoted,
         commit=record.get("commit"),
         production_commit=prod_record.get("commit"),
-        inputs=_inputs(folder),
-        production_inputs=_inputs(prod),
+        inputs=inputs,
+        production_inputs=prod_inputs,
+        site_data_same=None if old_data is None or new_data is None else old_data == new_data,
+        bands_changed=_bands_changed(cfg, prod_inputs, inputs),
         changes=changes(prod / "outputs", folder / "outputs") if both else {},
         beyond=rd.beyond_records_in(old_rates, new_rates) if both else [],
         served_problem=served,
     )
+
+
+def _bands_changed(cfg: Config, old: dict | None, new: dict | None) -> int | None:
+    """`release_decision.bands_lost` between production's newest bands file and the build's; None if either is unknown."""
+    if old is None or new is None or not old.get(rd.BANDS) or not new.get(rd.BANDS):
+        return None
+    source, dataset = rd.BANDS.split("/", 1)
+    snaps = Archive(cfg.archive_dir).snapshots(source, dataset)
+
+    def newest(shas: list[str]) -> Path | None:
+        known = [s for s in snaps if s["sha256"] in set(shas)]
+        return cfg.archive_dir / known[-1]["path"] if known else None
+
+    old_file, new_file = newest(old.get(rd.BANDS, [])), newest(new.get(rd.BANDS, []))
+    if old_file is None or new_file is None or not old_file.is_file() or not new_file.is_file():
+        return None
+    return rd.bands_lost(old_file, new_file)
 
 
 def _inputs(folder: Path) -> dict | None:

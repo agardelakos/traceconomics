@@ -71,7 +71,21 @@ reason to hold the build. As its docstring states them:
 - **The same own inputs.** The tables we build ourselves from the survey microdata (archive
   source `oet-local`) are the same archived files as in the production build, and no dataset
   appeared or went. A rebuilt table changes the numbers without any publisher releasing anything.
+- **Bands only gain months.** The error bands (the archived table `hbs-bands-gr`) are the exception: the
+  build's own `bands` step rebuilds them from the survey tables above and the publishers' prices,
+  so every new month of prices gives a new bands file. Every row of production's bands file must be
+  in the build's, unchanged; new rows (the new month) are data, like a new month of the series. On
+  real builds the November 2026 CPI (built 2026-12-09) added 480 rows and changed none.
 - **Something new.** At least one publisher file is new; otherwise there is nothing to publish.
+- **Something a reader sees.** The site's data files differ from production's. A publisher file
+  can be new and still feed no published number (a dataset only the archived comparisons read, a
+  flash estimate's aggregates): such a build would put a site identical to production's live, a
+  promote with its risks (upload, cache, the revert target moving on) and nothing for readers. Two
+  things are left out of the comparison, because they describe the build rather than the data:
+  `SHA256SUMS` (a digest of the other files) and, in each metadata file, `generated_at` and
+  `manifest` (the build time and the input files read). The pages are not compared: with the same
+  code they follow from the data files (the data page lists their sizes, which move with
+  `manifest`). With other code the build holds anyway.
 - **No revised value.** The default setting's annual rates that production published are all
   unchanged. Archived copies one release apart (ELSTAT's CPI tables 07 and 05, Eurostat's HICP
   for Greece, 2026-10 to 2026-11) revised none of about 555,000 values, so a revision is itself
