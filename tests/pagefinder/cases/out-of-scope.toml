@@ -1,0 +1,268 @@
+slice = "out-of-scope"
+
+[[case]]
+id = "PF-0043"
+q = "GDP growth greece 2025"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "topic" }
+
+[[case]]
+id = "PF-0044"
+q = "inflation for pensioners in crete"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/explore/", reason = "region", params = { groups = ["pensioners/pensioners"] } }
+
+[[case]]
+id = "PF-0045"
+q = "πληθωρισμός στην Κύπρο"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "country" }
+
+[[case]]
+id = "PF-0046"
+q = "inflation forecast for 2027"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "period" }
+
+[[case]]
+id = "PF-0047"
+q = "inflation for poor households in 1995"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/explore/", reason = "period", params = { groups = ["Q1"] } }
+
+[[case]]
+id = "PF-0048"
+q = "inflation for students"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/groups/", reason = "group" }
+
+[[case]]
+id = "PF-0049"
+q = "μισθοί στην Ελλάδα"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "topic" }
+
+[[case]]
+id = "PF-0105"
+q = "unemployment in thessaloniki"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/official-figures-consistency/same-question/unemployment/", reason = "region" }
+
+[[case]]
+id = "PF-0106"
+q = "inflation in germany"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "country" }
+
+[[case]]
+id = "PF-0107"
+q = "Πόσος θα είναι ο πληθωρισμός το 2030;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "period" }
+
+[[case]]
+id = "PF-0108"
+q = "house prices in greece"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "topic" }
+
+[[case]]
+id = "PF-0109"
+q = "inflation for farmers"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/groups/", reason = "group" }
+
+[[case]]
+id = "PF-0161"
+q = "inflation for renters in athens"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/explore/", reason = "region", params = { groups = ["tenure/renter"] } }
+
+[[case]]
+id = "PF-0162"
+q = "plithorismos stin italia"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "country" }
+
+[[case]]
+id = "PF-0163"
+q = "pensioners inflation 1999"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/explore/", reason = "period", params = { groups = ["pensioners/pensioners"] } }
+
+[[case]]
+id = "PF-0164"
+q = "ECB interest rates"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "topic" }
+
+[[case]]
+id = "PF-0165"
+q = "inflation for people with disabilities"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/groups/", reason = "group" }
+
+[[case]]
+id = "PF-0166"
+q = "Πόσο θα ανέβουν τα ενοίκια του χρόνου;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "period" }
+
+[[case]]
+id = "PF-0167"
+q = "bitcoin price"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "topic" }
+
+[[case]]
+id = "PF-0168"
+q = "inflation for pensioners in cyprus"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "country" }
+
+[[case]]
+id = "PF-0169"
+q = "anergia patra"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/official-figures-consistency/same-question/unemployment/", reason = "region" }
+
+[[case]]
+id = "PF-0280"
+q = "plithorismos enoikiaston thessaloniki"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/explore/", reason = "region", params = { groups = ["tenure/renter"] } }
+
+[[case]]
+id = "PF-0281"
+q = "inflation in the eurozone"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "country" }
+
+[[case]]
+id = "PF-0282"
+q = "minimum wage greece"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "topic" }
+
+[[case]]
+id = "PF-0283"
+q = "inflation for immigrants"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/groups/", reason = "group" }
+
+[[case]]
+id = "PF-0284"
+q = "what will inflation be next month"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "period" }
+
+[[case]]
+id = "PF-0285"
+q = "Πληθωρισμός το 1980"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/explore/", reason = "period" }
+
+[[case]]
+id = "PF-0286"
+q = "us inflation"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "country" }
+
+[[case]]
+id = "PF-0287"
+q = "average pension amount in greece"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "not_available", reason = "topic" }
+
+[[case]]
+id = "PF-0288"
+q = "inflation for the self-employed"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "closest", page = "gr/inflation-by-group/groups/", reason = "group" }

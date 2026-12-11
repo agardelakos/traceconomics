@@ -1,0 +1,2871 @@
+{
+ "cases": [
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter",
+      "tenure/owner"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter",
+      "tenure/owner"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0002",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1",
+      "Q5"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1",
+      "Q5"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0005",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "imputed_rent": "included"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "imputed_rent": "included"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0009",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ],
+     "m": "rch_m"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ],
+     "m": "rch_m"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0010",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0018",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0019",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0020",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0028",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/grouping/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/grouping/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0032",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/checks/cpi-rates-own-index/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/checks/cpi-rates-own-index/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0033",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/same-question/unemployment/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/same-question/unemployment/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0035",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "data/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "data/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0042",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "topic",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "topic",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0043",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A1"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A1"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0056",
+   "lang": "en",
+   "partner": "PF-0057",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A1"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A1"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [
+    "typo",
+    "informal"
+   ],
+   "id": "PF-0057",
+   "lang": "en",
+   "partner": "PF-0056",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners",
+      "pensioners/other"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners",
+      "pensioners/other"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0063",
+   "lang": "mixed",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0065",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "m": "index"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "m": "index"
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0067",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1",
+      "Q5"
+     ],
+     "spending": "all"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1",
+      "Q5"
+     ],
+     "spending": "all"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0069",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "grouping": "C",
+     "groups": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "grouping": "C",
+     "groups": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0072",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0077",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "B/Q5"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "B/Q5"
+    },
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0079",
+   "lang": "en",
+   "partner": "PF-0080",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "dir"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0080",
+   "lang": "en",
+   "partner": "PF-0079",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "dir"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0082",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0083",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "glossary/imputed-rent/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/imputed-rent/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0086",
+   "lang": "el",
+   "partner": "PF-0087",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "glossary",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "glossary/imputed-rent/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/imputed-rent/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0087",
+   "lang": "greeklish",
+   "partner": "PF-0086",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "glossary",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "glossary/quintile/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/quintile/",
+    "status": "found"
+   },
+   "form": [
+    "no_accents"
+   ],
+   "id": "PF-0090",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "glossary",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/price-source/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/price-source/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0093",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/method/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/method/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0097",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/same-question/rent-change/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/same-question/rent-change/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0098",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "about/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "about/",
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0103",
+   "lang": "mixed",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "glossary/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0104",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0110",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "not-a-question",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0113",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "not-a-question",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [
+    "fragment",
+    "informal"
+   ],
+   "id": "PF-0121",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "topics/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "topics/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0125",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "glossary/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0132",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0133",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "glossary/laspeyres-index/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/laspeyres-index/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0139",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "glossary",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "glossary/annual-average/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/annual-average/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0143",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "glossary",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/tutoring/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/tutoring/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0146",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/checks/cpi-rates-rebuilt/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/checks/cpi-rates-rebuilt/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0152",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/same-question/unemployment/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/same-question/unemployment/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0160",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "reason": "region",
+    "status": "closest"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "reason": "region",
+    "status": "closest"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0161",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "country",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "country",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0162",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "reason": "group",
+    "status": "closest"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "reason": "group",
+    "status": "closest"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0165",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "country",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "country",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0168",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0170",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "not-a-question",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A2"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A2"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0176",
+   "lang": "mixed",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "pensioners/pensioners"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "pensioners/pensioners"
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0184",
+   "lang": "el",
+   "partner": "PF-0185",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "pensioners/pensioners"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "pensioners/pensioners"
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0185",
+   "lang": "greeklish",
+   "partner": "PF-0184",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "tenure/owner"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "tenure/owner"
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0186",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "hhtype/A2_DCH"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "hhtype/A2_DCH"
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0187",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "hhtype/A1"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "hhtype/A1"
+    },
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0188",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0191",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "all/all"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "all/all"
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0193",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "tenure/renter"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "tenure/renter"
+    },
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0194",
+   "lang": "en",
+   "partner": "PF-0195",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "dir"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "tenure/rent_free"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "tenure/rent_free"
+    },
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0195",
+   "lang": "en",
+   "partner": "PF-0194",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "dir"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "hhtype/A_GE3"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/calculator/",
+    "params": {
+     "from": "hhtype/A_GE3"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment",
+    "informal"
+   ],
+   "id": "PF-0199",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "calculator",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/imputed-rent/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/imputed-rent/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0200",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/spending/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/spending/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0202",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/grouping/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/grouping/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0203",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0205",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/tutoring/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/tutoring/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0206",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/imputed-rent/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/imputed-rent/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0207",
+   "lang": "el",
+   "partner": "PF-0208",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/imputed-rent/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/imputed-rent/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0208",
+   "lang": "greeklish",
+   "partner": "PF-0207",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/method/tutoring/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/method/tutoring/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0214",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "method",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1",
+      "Q5"
+     ],
+     "m": "index"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1",
+      "Q5"
+     ],
+     "m": "index"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0219",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "view": "parts"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "view": "parts"
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0220",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ],
+     "view": "parts"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ],
+     "view": "parts"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0221",
+   "lang": "en",
+   "partner": "PF-0222",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "dir"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0222",
+   "lang": "en",
+   "partner": "PF-0221",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "dir"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A1_DCH"
+     ],
+     "tutoring": "excluded"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "hhtype/A1_DCH"
+     ],
+     "tutoring": "excluded"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0223",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "m": "rch_m"
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "pensioners/pensioners"
+     ],
+     "m": "rch_m"
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0225",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-settings",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "data/gr/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "data/gr/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0233",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "inflation-by-group/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "inflation-by-group/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0237",
+   "lang": "en",
+   "partner": "PF-0238",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "inflation-by-group/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "inflation-by-group/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0238",
+   "lang": "el",
+   "partner": "PF-0237",
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "inv"
+  },
+  {
+   "answer": {
+    "page": "/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0241",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "site-pages",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0245",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [
+    "informal"
+   ],
+   "id": "PF-0246",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0249",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0252",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0255",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "groups-page",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/same-question/renters/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/same-question/renters/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0261",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/checks/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/checks/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0264",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/official-figures-consistency/checks/cpi-rates-own-index/june-2001/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/official-figures-consistency/checks/cpi-rates-own-index/june-2001/",
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0265",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "consistency",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "Q1"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0268",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "explore-groups",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "glossary/hicp/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "glossary/hicp/",
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0275",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "glossary",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "reason": "region",
+    "status": "closest"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/renter"
+     ]
+    },
+    "reason": "region",
+    "status": "closest"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0280",
+   "lang": "greeklish",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "topic",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "topic",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0282",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "reason": "group",
+    "status": "closest"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "reason": "group",
+    "status": "closest"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0283",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "country",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0286",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": false,
+    "page": false,
+    "params": true,
+    "reason": false,
+    "status": false
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "topic",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "topic",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0287",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/groups/",
+    "reason": "group",
+    "status": "closest"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/groups/",
+    "reason": "group",
+    "status": "closest"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0288",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "out-of-scope",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "form": [
+    "fragment"
+   ],
+   "id": "PF-0289",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "not-a-question",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "by": "claude",
+   "expected": {
+    "reason": "not_a_question",
+    "status": "not_available"
+   },
+   "form": [],
+   "id": "PF-0293",
+   "lang": "el",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "not-a-question",
+   "type": "mft"
+  },
+  {
+   "answer": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/owner"
+     ]
+    },
+    "status": "found"
+   },
+   "by": "claude",
+   "expected": {
+    "page": "gr/inflation-by-group/explore/",
+    "params": {
+     "groups": [
+      "tenure/owner"
+     ]
+    },
+    "status": "found"
+   },
+   "form": [],
+   "id": "PF-0300",
+   "lang": "en",
+   "partner": null,
+   "problems": [],
+   "right": {
+    "all": true,
+    "page": true,
+    "params": true,
+    "reason": true,
+    "status": true
+   },
+   "slice": "not-a-question",
+   "type": "mft"
+  }
+ ],
+ "data_set": "real/20261130T142422Z",
+ "date": "2026-12-01",
+ "finder": {
+  "name": "rules",
+  "version": "1"
+ },
+ "format": "pagefinder-result-1",
+ "seed": "pagefinder-2026-12-01",
+ "split": "dev"
+}

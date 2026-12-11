@@ -1,0 +1,258 @@
+slice = "method"
+
+[[case]]
+id = "PF-0028"
+q = "how do you calculate inflation for each household group"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/" }
+
+[[case]]
+id = "PF-0029"
+q = "why do you leave out imputed rent"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/imputed-rent/" }
+
+[[case]]
+id = "PF-0030"
+q = "Πώς αντιμετωπίζετε τα φροντιστήρια από το 2026;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/tutoring/" }
+
+[[case]]
+id = "PF-0031"
+q = "which year's survey do the weights come from"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/weights-timing/" }
+
+[[case]]
+id = "PF-0032"
+q = "how are people put into income fifths"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/grouping/" }
+
+[[case]]
+id = "PF-0093"
+q = "why use the national CPI and not the HICP by default?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/price-source/" }
+
+[[case]]
+id = "PF-0094"
+q = "Πώς μετράτε τον πληθωρισμό ανά νοικοκυριό;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/" }
+
+[[case]]
+id = "PF-0095"
+q = "how do you handle vegetables people grow themselves in the weights"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/spending/" }
+
+[[case]]
+id = "PF-0096"
+q = "inflation by household methodology"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/" }
+
+[[case]]
+id = "PF-0146"
+q = "Γιατί τα φροντιστήρια μετράνε διαφορετικά από το 2026;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/tutoring/" }
+
+[[case]]
+id = "PF-0147"
+q = "how are the weights updated each year"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/weights-timing/" }
+
+[[case]]
+id = "PF-0148"
+q = "pos ypologizete to tekmarto enoikio"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/imputed-rent/" }
+
+[[case]]
+id = "PF-0149"
+q = "why rank people by equivalised income"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/grouping/" }
+
+[[case]]
+id = "PF-0150"
+q = "what price data do you use"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/price-source/" }
+
+[[case]]
+id = "PF-0151"
+q = "πως υπολογιζεται ο πληθωρισμος ανα ομαδα νοικοκυριων"
+lang = "el"
+form = ["no_accents"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/" }
+
+[[case]]
+id = "PF-0200"
+q = "how do you treat imputed rent"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/imputed-rent/" }
+
+[[case]]
+id = "PF-0201"
+q = "Πώς επιλέγετε από ποιο έτος έρευνας είναι οι σταθμίσεις;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/weights-timing/" }
+
+[[case]]
+id = "PF-0202"
+q = "why do you use purchases instead of all spending"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/spending/" }
+
+[[case]]
+id = "PF-0203"
+q = "pos xorizete ta noikokyria se eisodimatika pemptimoria"
+lang = "greeklish"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/grouping/" }
+
+[[case]]
+id = "PF-0204"
+q = "why would I pick the HICP as the price source"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/price-source/" }
+
+[[case]]
+id = "PF-0205"
+q = "methodology inflation by household greece"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/" }
+
+[[case]]
+id = "PF-0206"
+q = "how do you deal with tutoring prices"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/tutoring/" }
+
+[[case]]
+id = "PF-0207"
+q = "Γιατί αφήνετε έξω το τεκμαρτό ενοίκιο;"
+lang = "el"
+type = "inv"
+partner = "PF-0208"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/imputed-rent/" }
+
+[[case]]
+id = "PF-0208"
+q = "giati afinete exo to tekmarto enoikio"
+lang = "greeklish"
+type = "inv"
+partner = "PF-0207"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/imputed-rent/" }
+
+[[case]]
+id = "PF-0209"
+q = "how are the household weights built from the budget survey"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/" }
+note = "No single option is named: the method overview (rule 5)."
+
+[[case]]
+id = "PF-0210"
+q = "why are the weights revised once"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/weights-timing/" }
+
+[[case]]
+id = "PF-0211"
+q = "how is own production counted"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/spending/" }
+
+[[case]]
+id = "PF-0212"
+q = "what is the difference between grouping A, B and C"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/grouping/" }
+note = "Compares an option's choices: the option's method page."
+
+[[case]]
+id = "PF-0213"
+q = "where do the prices come from"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/price-source/" }
+
+[[case]]
+id = "PF-0214"
+q = "how does the 2026 tutoring change affect the numbers"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/tutoring/" }
+
+[[case]]
+id = "PF-0215"
+q = "how do you compute the error bands"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/method/" }
+note = "How, with no option named: the method overview (rule 5)."

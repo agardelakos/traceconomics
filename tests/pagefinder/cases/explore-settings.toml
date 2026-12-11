@@ -1,0 +1,266 @@
+slice = "explore-settings"
+
+[[case]]
+id = "PF-0009"
+q = "pensioners inflation with imputed rent included"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"], imputed_rent = "included" } }
+
+[[case]]
+id = "PF-0010"
+q = "monthly price change for renters"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"], m = "rch_m" } }
+
+[[case]]
+id = "PF-0011"
+q = "Τι έφερε τον πληθωρισμό των ενοικιαστών φέτος;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"], view = "parts" } }
+
+[[case]]
+id = "PF-0012"
+q = "inflation by income fifth using the HICP instead of the CPI"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q2", "Q3", "Q4", "Q5"], price_source = "hicp" } }
+
+[[case]]
+id = "PF-0013"
+q = "poorest fifth inflation, households ranked by total income"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1"], grouping = "A" } }
+
+[[case]]
+id = "PF-0066"
+q = "inflation for homeowners if you count the rent they would pay themselves"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/owner"], imputed_rent = "included" } }
+
+[[case]]
+id = "PF-0067"
+q = "price index level for pensioner households, not the rate"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"], m = "index" } }
+
+[[case]]
+id = "PF-0068"
+q = "Πληθωρισμός του φτωχότερου 20% με τον εναρμονισμένο δείκτη"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1"], price_source = "hicp" } }
+
+[[case]]
+id = "PF-0069"
+q = "poorest vs richest inflation counting own production and goods received in kind"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q5"], spending = "all" } }
+
+[[case]]
+id = "PF-0070"
+q = "richest fifth's inflation with the weights fixed when the year begins"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q5"], weights_timing = "F" } }
+
+[[case]]
+id = "PF-0071"
+q = "inflation for couples with children leaving out tutoring"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A2_DCH"], tutoring = "excluded" } }
+
+[[case]]
+id = "PF-0072"
+q = "inflation by fifth with people ranked by spending instead of income"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q2", "Q3", "Q4", "Q5"], grouping = "C" } }
+
+[[case]]
+id = "PF-0073"
+q = "annual inflation rate for renters"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0074"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"] } }
+
+[[case]]
+id = "PF-0074"
+q = "month-on-month inflation rate for renters"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0073"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"], m = "rch_m" } }
+
+[[case]]
+id = "PF-0179"
+q = "renters monthly inflation on the HICP"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"], m = "rch_m", price_source = "hicp" } }
+
+[[case]]
+id = "PF-0180"
+q = "plithorismos syntaxiouxon me tekmarto enoikio"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"], imputed_rent = "included" } }
+
+[[case]]
+id = "PF-0216"
+q = "inflation for the poorest fifth including imputed rent"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1"], imputed_rent = "included" } }
+
+[[case]]
+id = "PF-0217"
+q = "Πληθωρισμός ενοικιαστών μετρώντας και την ιδιοπαραγωγή"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"], spending = "all" } }
+
+[[case]]
+id = "PF-0218"
+q = "pensioners inflation using the same year's survey weights"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"], weights_timing = "U" } }
+
+[[case]]
+id = "PF-0219"
+q = "index level poorest vs richest"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q5"], m = "index" } }
+
+[[case]]
+id = "PF-0220"
+q = "what pushed up inflation for pensioners"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"], view = "parts" } }
+
+[[case]]
+id = "PF-0221"
+q = "renters inflation broken down by category"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0222"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"], view = "parts" } }
+
+[[case]]
+id = "PF-0222"
+q = "renters inflation over time"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0221"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"] } }
+
+[[case]]
+id = "PF-0223"
+q = "single parents inflation without tutoring"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A1_DCH"], tutoring = "excluded" } }
+
+[[case]]
+id = "PF-0224"
+q = "households ranked by total income, poorest vs richest"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q5"], grouping = "A" } }
+
+[[case]]
+id = "PF-0225"
+q = "miniaios plithorismos syntaxiouxon"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"], m = "rch_m" } }
+
+[[case]]
+id = "PF-0226"
+q = "inflation for owners on the HICP"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/owner"], price_source = "hicp" } }
+
+[[case]]
+id = "PF-0227"
+q = "πληθωρισμος με τον εναρμονισμενο δεικτη για ολα τα νοικοκυρια"
+lang = "el"
+form = ["fragment", "no_accents"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["all/all"], price_source = "hicp" } }
+
+[[case]]
+id = "PF-0228"
+q = "all households inflation with imputed rent and the HICP"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["all/all"], imputed_rent = "included", price_source = "hicp" } }
+
+[[case]]
+id = "PF-0229"
+q = "couples with kids inflation, weights fixed at the start of the year"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A2_DCH"], weights_timing = "F" } }

@@ -1,0 +1,271 @@
+slice = "site-pages"
+
+[[case]]
+id = "PF-0038"
+q = "who is behind this website"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "about/" }
+
+[[case]]
+id = "PF-0039"
+q = "download the greek inflation data as csv"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "data/gr/" }
+
+[[case]]
+id = "PF-0040"
+q = "Ποιες χώρες καλύπτετε;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "countries/" }
+
+[[case]]
+id = "PF-0041"
+q = "what topics does TracEconomics cover"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "topics/" }
+
+[[case]]
+id = "PF-0042"
+q = "can I download and reuse your data?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "data/" }
+
+[[case]]
+id = "PF-0103"
+q = "ποιος φτιάχνει αυτό το site"
+lang = "mixed"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "about/" }
+
+[[case]]
+id = "PF-0104"
+q = "glossary"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/" }
+
+[[case]]
+id = "PF-0125"
+q = "λίστα θεμάτων"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "topics/" }
+
+[[case]]
+id = "PF-0126"
+q = "open data licence"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "data/" }
+
+[[case]]
+id = "PF-0127"
+q = "dedomena gia tin ellada"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "data/gr/" }
+
+[[case]]
+id = "PF-0128"
+q = "what do you have on greece"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/" }
+
+[[case]]
+id = "PF-0129"
+q = "contact"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "about/" }
+note = "The site's contact address is on About."
+
+[[case]]
+id = "PF-0130"
+q = "which countries have inflation by household"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "inflation-by-group/" }
+note = "Asks about the topic across countries, so the topic page, not Greece's."
+
+[[case]]
+id = "PF-0131"
+q = "consistency of official figures"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "owner-edited"
+expect = { status = "found", page = "official-figures-consistency/" }
+note = "Names only a topic: the topic page, which lists its countries (rule 7)."
+
+[[case]]
+id = "PF-0132"
+q = "Πού βρίσκω το γλωσσάριο;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/" }
+
+[[case]]
+id = "PF-0133"
+q = "αρχική σελίδα"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "/" }
+
+[[case]]
+id = "PF-0230"
+q = "about this site"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "about/" }
+
+[[case]]
+id = "PF-0231"
+q = "σχετικά"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "about/" }
+
+[[case]]
+id = "PF-0232"
+q = "download data"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "data/" }
+note = "No country named and no figures asked for: the open data page, which lists the countries (rule 7)."
+
+[[case]]
+id = "PF-0233"
+q = "κατέβασμα δεδομένων Ελλάδας σε csv"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "data/gr/" }
+
+[[case]]
+id = "PF-0234"
+q = "countries"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "countries/" }
+
+[[case]]
+id = "PF-0235"
+q = "what topics are there"
+lang = "en"
+form = ["informal"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "topics/" }
+
+[[case]]
+id = "PF-0236"
+q = "is this an official ELSTAT site?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "about/" }
+
+[[case]]
+id = "PF-0237"
+q = "inflation by household"
+lang = "en"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0238"
+by = "claude"
+expect = { status = "found", page = "inflation-by-group/" }
+note = "Names only a topic: the topic page (rule 7)."
+
+[[case]]
+id = "PF-0238"
+q = "πληθωρισμός ανά νοικοκυριό"
+lang = "el"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0237"
+by = "claude"
+expect = { status = "found", page = "inflation-by-group/" }
+note = "Names only a topic: the topic page (rule 7)."
+
+[[case]]
+id = "PF-0239"
+q = "greece page"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/" }
+
+[[case]]
+id = "PF-0240"
+q = "who funds this project"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "about/" }
+
+[[case]]
+id = "PF-0241"
+q = "home"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "/" }
+
+[[case]]
+id = "PF-0242"
+q = "arxiki selida"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "/" }
+
+[[case]]
+id = "PF-0243"
+q = "λεξικό όρων"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "glossary/" }

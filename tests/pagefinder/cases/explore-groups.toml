@@ -1,0 +1,295 @@
+slice = "explore-groups"
+
+[[case]]
+id = "PF-0001"
+q = "inflation for pensioners"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"] } }
+
+[[case]]
+id = "PF-0002"
+q = "How much have prices gone up for renters compared with homeowners?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter", "tenure/owner"] } }
+
+[[case]]
+id = "PF-0003"
+q = "πληθωρισμός για τους συνταξιούχους"
+lang = "el"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0004"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"] } }
+
+[[case]]
+id = "PF-0004"
+q = "plithorismos gia tous syntaxiouxous"
+lang = "greeklish"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0003"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners"] } }
+
+[[case]]
+id = "PF-0005"
+q = "Πόσο ακρίβυνε η ζωή για τα φτωχότερα νοικοκυριά σε σχέση με τα πλουσιότερα;"
+lang = "el"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q5"] } }
+
+[[case]]
+id = "PF-0006"
+q = "inflation single parents"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A1_DCH"] } }
+
+[[case]]
+id = "PF-0007"
+q = "inflation for couples with kids"
+lang = "en"
+form = ["fragment", "informal"]
+type = "dir"
+partner = "PF-0008"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A2_DCH"] } }
+
+[[case]]
+id = "PF-0008"
+q = "inflation for couples with kids vs all households"
+lang = "en"
+form = ["fragment", "informal"]
+type = "dir"
+partner = "PF-0007"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A2_DCH", "all/all"] } }
+
+[[case]]
+id = "PF-0054"
+q = "inflation for middle-income households"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q3"] } }
+
+[[case]]
+id = "PF-0055"
+q = "πληθωρισμός μονογονεϊκές οικογένειες"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A1_DCH"] } }
+
+[[case]]
+id = "PF-0056"
+q = "inflation for people who live alone"
+lang = "en"
+type = "inv"
+partner = "PF-0057"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A1"] } }
+
+[[case]]
+id = "PF-0057"
+q = "inflaton for ppl living alone"
+lang = "en"
+form = ["typo", "informal"]
+type = "inv"
+partner = "PF-0056"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A1"] } }
+
+[[case]]
+id = "PF-0058"
+q = "Πληθωρισμός ιδιοκτητών κατοικίας"
+lang = "el"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0059"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/owner"] } }
+
+[[case]]
+id = "PF-0059"
+q = "πληθωρισμος ιδιοκτητων κατοικιας"
+lang = "el"
+form = ["fragment", "no_accents"]
+type = "inv"
+partner = "PF-0058"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/owner"] } }
+
+[[case]]
+id = "PF-0060"
+q = "inflation for households of three or more adults"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0061"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A_GE3"] } }
+
+[[case]]
+id = "PF-0061"
+q = "inflation for households of three or more adults with children"
+lang = "en"
+form = ["fragment"]
+type = "dir"
+partner = "PF-0060"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A_GE3_DCH"] } }
+
+[[case]]
+id = "PF-0062"
+q = "what has inflation been for people who live rent-free?"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/rent_free"] } }
+
+[[case]]
+id = "PF-0063"
+q = "πληθωρισμός pensioners vs non-pensioners"
+lang = "mixed"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners", "pensioners/other"] } }
+
+[[case]]
+id = "PF-0064"
+q = "compare inflation across all five income fifths"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q2", "Q3", "Q4", "Q5"] } }
+
+[[case]]
+id = "PF-0065"
+q = "plithorismos gia tous enoikiastes"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter"] } }
+
+[[case]]
+id = "PF-0175"
+q = "plithorismos ftoxoi kai plousioi"
+lang = "greeklish"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1", "Q5"] } }
+
+[[case]]
+id = "PF-0176"
+q = "inflation για ζευγάρια χωρίς παιδιά"
+lang = "mixed"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A2"] } }
+
+[[case]]
+id = "PF-0177"
+q = "pensioners vs renters vs owners"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners", "tenure/renter", "tenure/owner"] } }
+
+[[case]]
+id = "PF-0178"
+q = "inflation for one-parent families compared with couples with children"
+lang = "en"
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A1_DCH", "hhtype/A2_DCH"] } }
+
+[[case]]
+id = "PF-0266"
+q = "πληθωρισμός για ζευγάρια με παιδιά"
+lang = "el"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0267"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A2_DCH"] } }
+
+[[case]]
+id = "PF-0267"
+q = "plithorismos gia zeygaria me paidia"
+lang = "greeklish"
+form = ["fragment"]
+type = "inv"
+partner = "PF-0266"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A2_DCH"] } }
+
+[[case]]
+id = "PF-0268"
+q = "poorest 20% inflation"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q1"] } }
+
+[[case]]
+id = "PF-0269"
+q = "inflation second and fourth fifth"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["Q2", "Q4"] } }
+
+[[case]]
+id = "PF-0270"
+q = "renters vs owners vs rent free"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["tenure/renter", "tenure/owner", "tenure/rent_free"] } }
+
+[[case]]
+id = "PF-0271"
+q = "τιμές για νοικοκυριά με έναν ενήλικα"
+lang = "el"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["hhtype/A1"] } }
+
+[[case]]
+id = "PF-0272"
+q = "inflation for all households"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["all/all"] } }
+
+[[case]]
+id = "PF-0273"
+q = "pensioner households compared with everyone"
+lang = "en"
+form = ["fragment"]
+type = "mft"
+by = "claude"
+expect = { status = "found", page = "gr/inflation-by-group/explore/", params = { groups = ["pensioners/pensioners", "all/all"] } }
