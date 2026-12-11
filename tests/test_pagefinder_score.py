@@ -150,3 +150,46 @@ def test_the_sealed_split_needs_a_reason(capsys):
     with pytest.raises(SystemExit):
         run.main(["--split", "test"])
     assert "sealed" in capsys.readouterr().err
+
+
+def test_mcnemar_matches_a_hand_calculation():
+    """PY-PF-038: McNemar's exact test counts the questions only one finder gets right and gives the binomial p-value
+
+    Given two made-up runs on the same ten-plus questions: one right where the other is wrong on 9 questions, the reverse on 1, both right elsewhere
+    When they are compared
+    Then the counts are 9 and 1 and p = 2 × (1 + 10) / 1024 = 0.0215 (worked by hand); identical runs give p = 1; different questions are refused
+    """
+    a = {"cases": [row(f"PF-{i:04d}", right=i > 1) for i in range(1, 15)]}
+    b = {"cases": [row(f"PF-{i:04d}", right=i <= 1 or i > 10) for i in range(1, 15)]}
+    m = score.mcnemar(a, b)
+    assert (len(m["only_a"]), len(m["only_b"])) == (9, 1)
+    assert round(m["p"], 4) == 0.0215
+    assert score.mcnemar(a, a)["p"] == 1.0
+    with pytest.raises(ValueError):
+        score.mcnemar(a, {"cases": a["cases"][:-1]})
+
+
+def test_cascade_keeps_the_first_finders_refusals_only():
+    """PY-PF-039: The cascade takes the first finder's answer when it refuses and the second's otherwise, rescored
+
+    Given two made-up runs: the first refuses a question the second gives a page for (rightly refused), and answers another the second answers differently
+    When they are combined
+    Then the refusal is kept, the second's answer is taken for the other, each rescored, and the cascade is named after both
+    """
+    from pagefinder import cascade
+
+    na = {"status": "not_available", "reason": "topic"}
+    first = {
+        "split": "dev",
+        "finder": {"name": "rules", "version": "1"},
+        "cases": [row("PF-0001", expected=na), row("PF-0002", answer={"status": "found", "page": "gr/"})],
+    }
+    second = {
+        "split": "dev",
+        "finder": {"name": "m", "version": "2"},
+        "cases": [row("PF-0001", answer={"status": "found", "page": E}, expected=na), row("PF-0002")],
+    }
+    c = cascade.combine(first, second)
+    assert [r["answer"] for r in c["cases"]] == [na, {"status": "found", "page": E}]
+    assert all(r["right"]["all"] for r in c["cases"])
+    assert c["finder"] == {"name": "cascade(rules>m)", "version": "1+2"}

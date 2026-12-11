@@ -1,0 +1,10 @@
+# The page finder's training packages (showcase), installed only inside AMD's PyTorch image, on
+# top of the image's own torch (which is never taken from PyPI: AMD builds it for ROCm). The lock
+# file is made from this by lock.sh.
+transformers==5.24.1
+peft==0.22.0
+trl==1.19.0
+accelerate==1.16.0
+datasets==5.2.0
+mlflow==3.18.0
+xgrammar==0.2.9

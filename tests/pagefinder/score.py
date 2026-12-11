@@ -1,6 +1,7 @@
 """Score a page finder's saved run (``run.py``): accuracy with intervals, per slice, test type, language and writer.
 
     python -I tests/pagefinder/score.py results/2026-12-01-rules-dev.json [--json]
+    python -I tests/pagefinder/score.py RESULT --against OTHER          # two finders, question by question
 
 - **Accuracy** is the share of cases whose whole answer is right (status, page, settings with groups
   as a set, reason). Each rate carries a 95% **Wilson score interval**: the usual "± 2 standard
@@ -10,6 +11,12 @@
   same answer, right or wrong; a directional pair when the answers differ. A finder can be
   consistently wrong, so consistency is reported beside accuracy, not instead of it.
 - **Where it goes wrong:** which field was wrong, and a table of expected against given status.
+- **Two finders on the same questions** (``--against``): only the questions exactly one of them gets
+  right carry information. **McNemar's test** asks whether that split could be chance (Dietterich,
+  *Neural Computation* 10(7), 1998: for algorithms run once, "the only test with acceptable type I
+  error"), here always in its exact form: under "no difference", each such question is a fair coin,
+  so the p-value is a two-sided binomial tail. The usual chi-square shortcut is for many such
+  questions; we have tens.
 
 Standard library only.
 """
@@ -101,6 +108,19 @@ def score(result: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def mcnemar(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+    """Two runs on the same questions: how many only ``a`` gets right, only ``b``, and the exact two-sided p-value."""
+    ra = {r["id"]: r["right"]["all"] for r in a["cases"]}
+    rb = {r["id"]: r["right"]["all"] for r in b["cases"]}
+    if set(ra) != set(rb):
+        raise ValueError("the two runs answered different questions")
+    only_a = sorted(i for i in ra if ra[i] and not rb[i])
+    only_b = sorted(i for i in ra if rb[i] and not ra[i])
+    n, k = len(only_a) + len(only_b), min(len(only_a), len(only_b))
+    p = min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2**n) if n else 1.0
+    return {"only_a": only_a, "only_b": only_b, "p": p}
+
+
 def pct(x: float | None) -> str:
     return "–" if x is None else f"{100 * x:.0f}%"
 
@@ -147,8 +167,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("result", type=Path)
     ap.add_argument("--json", action="store_true", help="the numbers as JSON instead of Markdown")
+    ap.add_argument("--against", type=Path, help="another run on the same questions: McNemar's exact test")
     args = ap.parse_args(argv)
-    s = score(json.loads(args.result.read_text(encoding="utf-8")))
+    result = json.loads(args.result.read_text(encoding="utf-8"))
+    if args.against:
+        other = json.loads(args.against.read_text(encoding="utf-8"))
+        m = mcnemar(result, other)
+        name = lambda r: f"{r['finder']['name']} {r['finder']['version']}"  # noqa: E731  (a one-line label)
+        print(f"Only {name(result)} right: {len(m['only_a'])} ({', '.join(m['only_a']) or 'none'})")
+        print(f"Only {name(other)} right: {len(m['only_b'])} ({', '.join(m['only_b']) or 'none'})")
+        print(f"McNemar's exact test, two-sided: p = {m['p']:.4f}")
+        return 0
+    s = score(result)
     print(json.dumps(s, indent=1, sort_keys=True) if args.json else report(s), end="" if not args.json else "\n")
     return 0
 

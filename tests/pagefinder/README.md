@@ -16,7 +16,12 @@ any model exists, and the first finder: rules, no model.
 | `cases.py`, `cases/*.toml` | The evaluation set: hand-written questions, each with its one right answer |
 | `rules.py`, `synonyms.toml` | The rule-based finder: the baseline, no model; words read from the site, only the rest in `synonyms.toml` |
 | `run.py`, `results/` | Runs a finder over one split and saves every answer; runs on `test` are logged in `results/test-log.jsonl` |
-| `score.py` | Accuracy with 95% Wilson intervals per slice, test type, language, form and writer; pair consistency; a status table |
+| `score.py` | Accuracy with 95% Wilson intervals per slice, test type, language, form and writer; pair consistency; a status table; with `--against`, two finders compared question by question (McNemar's exact test) |
+| `cascade.py` | Two finders' saved runs combined: the first's refusals, the second's other answers |
+| `encode.py` | Answers as a classifier's targets and back; the answer schema for generative models |
+| `generate.py`, `templates.toml` | The training questions: templates filled with the site's words, deduplicated, with the leakage test |
+| `llm.py` | The untuned baseline: a large local model told the rules and the page list |
+| `train/` | Training the two models in AMD's PyTorch image ([train/README.md](train/README.md)); their model cards |
 
 ```sh
 python -I tests/pagefinder/catalog.py site/dist --data-set real/<release-id> > tests/pagefinder/catalog.json

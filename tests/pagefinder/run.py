@@ -3,6 +3,9 @@
     python -I tests/pagefinder/run.py --split dev                          # tune on this, as often as needed
     python -I tests/pagefinder/run.py --split test --why "G1 review"       # sealed: every run is logged
 
+Trained finders (``--finder mmbert --model DIR``) run inside the training container
+(``train/run.sh``), with ``--out`` pointing at a writable folder.
+
 Writes ``results/<date>-<finder>-<split>.json``: the finder's name and version, the catalog's data
 set, and per case its expected answer, the finder's answer and which fields were right. A ``test``
 run also appends a line to ``results/test-log.jsonl`` (date, finder, version, why): the sealed
@@ -88,7 +91,10 @@ def dumps(result: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--split", choices=("dev", "test"), required=True)
-    ap.add_argument("--finder", choices=("rules",), default="rules")
+    ap.add_argument("--finder", choices=("rules", "mmbert", "qwen", "llm"), default="rules")
+    ap.add_argument(
+        "--model", type=Path, help="a trained model's folder (trained finders; inside the training container)"
+    )
     ap.add_argument("--why", help="required for the test split: the review gate this run is for")
     ap.add_argument("--date", default=dt.datetime.now(dt.UTC).date().isoformat())
     ap.add_argument("--out", type=Path, default=RESULTS)
@@ -96,9 +102,26 @@ def main(argv: list[str] | None = None) -> int:
     if args.split == "test" and not (args.why or "").strip():
         ap.error("the test split is sealed: say which review gate this run is for with --why")
 
-    from pagefinder import rules  # the only finder so far; trained models join the --finder choices
+    if args.finder == "rules":
+        from pagefinder import rules
 
-    finder = rules.default()
+        finder = rules.default()
+    elif args.finder == "llm":
+        from pagefinder import llm
+
+        finder = llm.Finder(json.loads((HERE / "catalog.json").read_text(encoding="utf-8")))
+    else:
+        if args.model is None:
+            ap.error(f"--finder {args.finder} needs --model")
+        # These need torch: inside the training container only.
+        if args.finder == "mmbert":
+            from pagefinder.train import mmbert
+
+            finder = mmbert.Finder(args.model)
+        else:
+            from pagefinder.train import qwen
+
+            finder = qwen.Finder(args.model)
     catalog = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
     loaded, problems = cases_mod.load()
     problems += cases_mod.validate(loaded, catalog, cases_mod.retired())

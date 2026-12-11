@@ -1,1 +1,4 @@
 {"date": "2026-12-01", "file": "2026-12-01-rules-test.json", "finder": "rules", "version": "1", "why": "G1: part 1 review gate (is a model needed?)"}
+{"date": "2026-12-02", "file": "2026-12-02-mmbert-test.json", "finder": "mmbert", "version": "mmbert-v2-lr5e-5", "why": "G2: part 2 review gate (does a trained model beat the rules?)"}
+{"date": "2026-12-02", "file": "2026-12-02-qwen-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4", "why": "G2: part 2 review gate (does a trained model beat the rules?)"}
+{"date": "2026-12-02", "file": "2026-12-02-llm-test.json", "finder": "llm", "version": "qwen3.6-35b-a3b-ud-q4_k_xl", "why": "G2: part 2 review gate (untuned large-model baseline)"}
