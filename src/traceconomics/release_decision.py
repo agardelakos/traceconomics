@@ -11,7 +11,21 @@ build did before, so a hold costs one promote by hand and nothing else.
 - **The same own inputs.** The tables we build ourselves from the survey microdata (archive
   source `oet-local`) are the same archived files as in the production build, and no dataset
   appeared or went. A rebuilt table changes the numbers without any publisher releasing anything.
+- **Bands only gain months.** The error bands (the archived table `hbs-bands-gr`) are the exception: the
+  build's own `bands` step rebuilds them from the survey tables above and the publishers' prices,
+  so every new month of prices gives a new bands file. Every row of production's bands file must be
+  in the build's, unchanged; new rows (the new month) are data, like a new month of the series. On
+  real builds the November 2026 CPI (built 2026-12-09) added 480 rows and changed none.
 - **Something new.** At least one publisher file is new; otherwise there is nothing to publish.
+- **Something a reader sees.** The site's data files differ from production's. A publisher file
+  can be new and still feed no published number (a dataset only the archived comparisons read, a
+  flash estimate's aggregates): such a build would put a site identical to production's live, a
+  promote with its risks (upload, cache, the revert target moving on) and nothing for readers. Two
+  things are left out of the comparison, because they describe the build rather than the data:
+  `SHA256SUMS` (a digest of the other files) and, in each metadata file, `generated_at` and
+  `manifest` (the build time and the input files read). The pages are not compared: with the same
+  code they follow from the data files (the data page lists their sizes, which move with
+  `manifest`). With other code the build holds anyway.
 - **No revised value.** The default setting's annual rates that production published are all
   unchanged. Archived copies one release apart (ELSTAT's CPI tables 07 and 05, Eurostat's HICP
   for Greece, 2026-10 to 2026-11) revised none of about 555,000 values, so a revision is itself
@@ -35,6 +49,8 @@ The default setting is the one headlines use: the limits apply to it only.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
@@ -57,6 +73,12 @@ DEFAULT_SETTING = (
 )
 ALL = ("all", "all")
 SURVEY_YEAR = re.compile(r"-(\d{4})$")
+# The error bands: rebuilt by every build from the survey tables and the new prices.
+BANDS = "oet-local/hbs-bands-gr"
+# In the site's data: the checksum file, and the metadata fields that describe the build.
+SUMS = "SHA256SUMS"
+METADATA = "metadata.json"
+BUILD_FIELDS = ("generated_at", "manifest")
 
 
 @dataclass
@@ -95,6 +117,42 @@ def input_changes(old: dict[str, list[str]], new: dict[str, list[str]]) -> dict[
         "new_datasets": sorted(set(new) - set(old)),
         "gone_datasets": sorted(set(old) - set(new)),
     }
+
+
+def site_data(folder: Path) -> dict[str, str] | None:
+    """SHA-256 of each file of the site's data a reader can see, by path; None if `folder` is missing.
+
+    `SHA256SUMS` is left out, and so are the build fields of each `metadata.json` (`BUILD_FIELDS`):
+    the file is hashed as canonical JSON without them.
+    """
+    if not folder.is_dir():
+        return None
+    out = {}
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        if path.name == SUMS:
+            continue
+        data = path.read_bytes()
+        if path.name == METADATA:
+            meta = json.loads(data)
+            if isinstance(meta, dict):
+                for key in BUILD_FIELDS:
+                    meta.pop(key, None)
+                data = json.dumps(meta, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        out[path.relative_to(folder).as_posix()] = hashlib.sha256(data).hexdigest()
+    return out
+
+
+def _band_rows(path: Path) -> set[str]:
+    with path.open(encoding="utf-8", newline="") as f:
+        return {line.rstrip("\r\n") for line in f if not line.startswith("#")}
+
+
+def bands_lost(old: Path, new: Path) -> int:
+    """How many rows of production's bands file (`old`) the build's (`new`) lacks: changed or gone.
+
+    Comment lines (the header's description) are left out; the column names are a row like any other.
+    """
+    return len(_band_rows(old) - _band_rows(new))
 
 
 def _month_before(period: str) -> str:
@@ -171,8 +229,15 @@ def decide(
     beyond: list[str],
     served_problem: str | None,
     quoted: dict[str, list[str]] | None = None,
+    site_data_same: bool | None = None,
+    bands_changed: int | None = None,
 ) -> Decision:
-    """Promote, or hold with every reason that applies (see the module's docstring)."""
+    """Promote, or hold with every reason that applies (see the module's docstring).
+
+    `site_data_same`: whether the site's data equal production's (`site_data`); None if unknown.
+    `bands_changed`: `bands_lost` between production's bands file and the build's; None if they
+    couldn't be compared.
+    """
     if production is None:
         return Decision(HOLD, ["production serves no build on record to compare with"])
     reasons = []
@@ -182,13 +247,21 @@ def decide(
         reasons.append("a git commit is unknown (this build's or production's), so a code change can't be ruled out")
     elif commit != production_commit:
         reasons.append(f"the code changed: commit {commit[:12]}, production's build {production_commit[:12]}")
+    elif site_data_same:
+        # Only with the same code: other code can change the pages while the data stay the same.
+        reasons.append("nothing a reader sees changed: the site's data equal production's (build fields aside)")
     if inputs is None or production_inputs is None:
         reasons.append("an inputs record is missing (this build's or production's), so the inputs can't be compared")
     else:
         diff = input_changes(production_inputs, inputs)
-        own = [x for x in diff["new_files"] + diff["gone_files"] if x.startswith(OWN)]
+        own = [x for x in diff["new_files"] + diff["gone_files"] if x.startswith(OWN) and not x.startswith(BANDS + " ")]
         if own:
             reasons.append("our own tables changed: " + ", ".join(own))
+        if any(x.startswith(BANDS + " ") for x in diff["new_files"] + diff["gone_files"]):
+            if bands_changed is None:
+                reasons.append("the bands changed and couldn't be compared with production's")
+            elif bands_changed:
+                reasons.append(f"{bands_changed} rows of production's bands changed or gone")
         years = sorted(
             m[1] for ds in diff["new_datasets"] if ds.startswith(OWN) and (m := SURVEY_YEAR.search(ds)) is not None
         )
