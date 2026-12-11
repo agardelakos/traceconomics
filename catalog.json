@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "a620eae11757c5d75b63929d4df959c74b90f074",
- "generated": "2026-12-01T19:34:13Z",
+ "commit": "32e82ec1dc4a45b7392447eb65eef73cd7f0bc70",
+ "generated": "2026-12-11T21:00:07Z",
  "missing": [],
  "cases": [
   {
@@ -22409,7 +22409,7 @@
    "suite": "pytest",
    "title": "in shadow mode a data-only build's email says it would promote, and nothing is promoted",
    "file": "tests/test_release.py",
-   "line": 786,
+   "line": 790,
    "node": "tests/test_release.py::test_shadow_mode_says_it_would_promote_and_promotes_nothing",
    "given": [
     "September's build on production, and the same code"
@@ -22435,7 +22435,7 @@
    "suite": "pytest",
    "title": "with automatic promotes on, a data-only build goes to production and the email names the way back",
    "file": "tests/test_release.py",
-   "line": 805,
+   "line": 809,
    "node": "tests/test_release.py::test_a_data_only_build_goes_live_by_itself_and_names_the_way_back",
    "given": [
     "September's build on production, and the same code"
@@ -22461,7 +22461,7 @@
    "suite": "pytest",
    "title": "with automatic promotes on, any other build waits for the owner, and the email's subject says why",
    "file": "tests/test_release.py",
-   "line": 824,
+   "line": 828,
    "node": "tests/test_release.py::test_anything_else_holds_the_build_and_says_why",
    "given": [
     "September's build on production, and the same code"
@@ -22492,7 +22492,7 @@
    "suite": "pytest",
    "title": "when production doesn't serve the build its record names, the build holds",
    "file": "tests/test_release.py",
-   "line": 858,
+   "line": 862,
    "node": "tests/test_release.py::test_a_production_that_serves_another_build_holds",
    "given": [
     "September's build on record as production's, but the public address serving other files"
@@ -22516,7 +22516,7 @@
    "suite": "pytest",
    "title": "an automatic promote whose upload fails raises an alert, and production is unchanged",
    "file": "tests/test_release.py",
-   "line": 871,
+   "line": 875,
    "node": "tests/test_release.py::test_a_failed_automatic_promote_raises_an_alert",
    "given": [
     "September's build on production"
@@ -22541,7 +22541,7 @@
    "suite": "pytest",
    "title": "the build production replaced is kept on disk, whatever the number of builds kept",
    "file": "tests/test_release.py",
-   "line": 886,
+   "line": 890,
    "node": "tests/test_release.py::test_the_build_production_replaced_is_kept_for_a_revert",
    "given": [
     "production replaced by a newer build, which records the build it replaced",
@@ -22566,7 +22566,7 @@
    "suite": "pytest",
    "title": "a build that goes live by itself records and reports its time from the publisher's release to ready and to live",
    "file": "tests/test_release.py",
-   "line": 909,
+   "line": 913,
    "node": "tests/test_release.py::test_a_build_that_goes_live_by_itself_records_its_time_from_the_release",
    "given": [
     "September's build on production, and ELSTAT's October release at 12:00 Greek time"
@@ -22592,7 +22592,7 @@
    "suite": "pytest",
    "title": "a release build promoted by hand records its time to live on production, not on staging",
    "file": "tests/test_release.py",
-   "line": 935,
+   "line": 939,
    "node": "tests/test_release.py::test_a_build_promoted_by_hand_records_its_time_to_live",
    "given": [
     "a passing build started for a release at 12:00 Greek time, held for the owner"
@@ -22617,7 +22617,7 @@
    "suite": "pytest",
    "title": "a time from the release reads in minutes, with hours from the first hour on",
    "file": "tests/test_release.py",
-   "line": 955,
+   "line": 959,
    "node": "tests/test_release.py::test_a_time_to_live_reads_in_hours_and_minutes",
    "given": [
     "a time from the release in seconds"
@@ -22645,7 +22645,7 @@
    "suite": "pytest",
    "title": "a poll during a build: the second build is queued, and the running build starts it when it ends",
    "file": "tests/test_release.py",
-   "line": 966,
+   "line": 970,
    "node": "tests/test_release.py::test_a_build_asked_for_while_another_runs_starts_when_it_ends",
    "given": [
     "a build running its steps"
@@ -22671,7 +22671,7 @@
    "suite": "pytest",
    "title": "several builds queued while one runs make one build, with every reason, timed from the earliest release",
    "file": "tests/test_release.py",
-   "line": 993,
+   "line": 997,
    "node": "tests/test_release.py::test_builds_queued_together_make_one_build",
    "given": [
     "a build queued for ELSTAT's data released at 12:00, then one for Eurostat's released at 12:00 a day later, then the first again"
@@ -22696,7 +22696,7 @@
    "suite": "pytest",
    "title": "a release step runs in its folder with its environment, its output and errors in its log",
    "file": "tests/test_release.py",
-   "line": 1013,
+   "line": 1017,
    "node": "tests/test_release.py::test_a_step_runs_with_its_output_in_the_log",
    "given": [
     "a step that prints its folder and an environment value, writes to its error stream and exits with 3"
@@ -22710,6 +22710,36 @@
    ],
    "notes": "",
    "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-REL-039",
+   "suite": "pytest",
+   "title": "the decision compares the two builds' site data and their newest bands files from the archive",
+   "file": "tests/test_release.py",
+   "line": 1087,
+   "node": "tests/test_release.py::test_the_decision_reads_both_builds_site_data_and_bands_from_disk",
+   "given": [
+    "production's build and a new build on disk with the same commit, a new CPI file, and bands archived twice"
+   ],
+   "when": [
+    "the new build's site data equal production's, or differ, and its bands add November or also revise October"
+   ],
+   "then": [
+    "equal site data hold the build as nothing a reader sees",
+    "a bands file that only adds November gives no bands reason",
+    "a revised October row holds, counting the row"
+   ],
+   "notes": "",
+   "examples": [
+    "same site data",
+    "new month of bands",
+    "a band revised"
+   ],
    "defects": [],
    "tags": [],
    "problems": [],
@@ -22904,6 +22934,125 @@
    "then": [
     "the first holds, naming the text's entry and the dataset",
     "the second is promoted"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-DEC-008",
+   "suite": "pytest",
+   "title": "a build whose site data equal production's holds, but only with the same code",
+   "file": "tests/test_release_decision.py",
+   "line": 213,
+   "node": "tests/test_release_decision.py::test_a_build_nobody_could_tell_from_production_holds",
+   "given": [
+    "a data-only build within its limits, with a new publisher file"
+   ],
+   "when": [
+    "its site data equal production's, differ from them, or couldn't be compared"
+   ],
+   "then": [
+    "equal data hold the build, saying nothing a reader sees changed",
+    "different or unknown data leave the decision as it was (promote)",
+    "with other code the reason is the code change alone, since the pages may differ"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-DEC-009",
+   "suite": "pytest",
+   "title": "the site data compare equal when only the build time, the input list or the checksums differ",
+   "file": "tests/test_release_decision.py",
+   "line": 252,
+   "node": "tests/test_release_decision.py::test_the_site_data_comparison_leaves_out_only_the_build_fields",
+   "given": [
+    "production's site data: a metadata.json with its build fields, data files of two topics, and SHA256SUMS"
+   ],
+   "when": [
+    "a build's site data differ in the build time, the input list, another metadata field, one byte of a data file of either topic, a new file or a gone file (its SHA256SUMS always differs)"
+   ],
+   "then": [
+    "the first two compare equal to production's",
+    "every other difference doesn't",
+    "a missing folder can't be compared"
+   ],
+   "notes": "",
+   "examples": [
+    "identical",
+    "build time",
+    "input list",
+    "other metadata field",
+    "a data byte",
+    "another topic's byte",
+    "a new file",
+    "a file gone"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-DEC-010",
+   "suite": "pytest",
+   "title": "production's bands rows must all be in the build's bands, unchanged",
+   "file": "tests/test_release_decision.py",
+   "line": 296,
+   "node": "tests/test_release_decision.py::test_the_bands_may_only_gain_rows",
+   "given": [
+    "production's bands file: a comment line, the column names and two October rows"
+   ],
+   "when": [
+    "the build's file adds a November row, changes only the comment line, changes a row, drops a row, or renames a column"
+   ],
+   "then": [
+    "a new month and a comment change lose nothing",
+    "a changed row, a gone row or a renamed column count as one row lost"
+   ],
+   "notes": "",
+   "examples": [
+    "a new month",
+    "a comment line changed",
+    "a row changed",
+    "a row gone",
+    "a column renamed"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-DEC-011",
+   "suite": "pytest",
+   "title": "a new bands file holds only when production's rows changed or couldn't be compared",
+   "file": "tests/test_release_decision.py",
+   "line": 321,
+   "node": "tests/test_release_decision.py::test_a_new_month_of_bands_is_data_and_a_rebuilt_survey_table_is_not",
+   "given": [
+    "a data-only build whose store read a new bands file besides the month's new CPI file"
+   ],
+   "when": [
+    "the bands lost no row of production's, lost three, or couldn't be compared"
+   ],
+   "then": [
+    "the first is promoted",
+    "the others hold, saying how many rows changed or that they couldn't be compared",
+    "a rebuilt survey table beside new bands still holds as our own tables changed",
+    "a dataset whose name only starts like the bands' is one of our own tables"
    ],
    "notes": "",
    "examples": [],
