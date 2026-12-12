@@ -26133,7 +26133,7 @@
    "tests/test_weights_check.py::test_rule_n_for_the_newest_year"
   ]
  },
- "commit": "d000f83ea5eaf78688d44a4d43057743fd65e56c",
+ "commit": "f2e02c9cafdd3f341d5ee5fdce41ad9a2fcd869c",
  "front-end": {
   "files": {
    "src/components/CountryBar.astro (script 0)": {
@@ -26225,7 +26225,6 @@
       74,
       75,
       82,
-      83,
       86,
       87,
       88,
@@ -27097,6 +27096,7 @@
       10,
       11,
       12,
+      44,
       53,
       90,
       91,
@@ -29240,7 +29240,6 @@
       74,
       75,
       82,
-      83,
       86,
       87,
       88,

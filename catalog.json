@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "d000f83ea5eaf78688d44a4d43057743fd65e56c",
- "generated": "2026-12-12T00:01:05Z",
+ "commit": "f2e02c9cafdd3f341d5ee5fdce41ad9a2fcd869c",
+ "generated": "2026-12-12T00:34:29Z",
  "missing": [],
  "cases": [
   {
@@ -30695,7 +30695,7 @@
    "suite": "selenium",
    "title": "the finder keeps the income in the page",
    "file": "tests/selenium/test_privacy.py",
-   "line": 42,
+   "line": 54,
    "node": "tests/selenium/test_privacy.py::test_finder_keeps_the_income_in_the_page",
    "given": [
     "the group finder"
@@ -30723,7 +30723,7 @@
    "suite": "selenium",
    "title": "the calculator keeps the euros in the page",
    "file": "tests/selenium/test_privacy.py",
-   "line": 70,
+   "line": 82,
    "node": "tests/selenium/test_privacy.py::test_calculator_keeps_the_euros_in_the_page",
    "given": [
     "the calculator, switched to euros a month"
@@ -30750,7 +30750,7 @@
    "suite": "selenium",
    "title": "the calculator's sliders stay in the page",
    "file": "tests/selenium/test_privacy.py",
-   "line": 95,
+   "line": 107,
    "node": "tests/selenium/test_privacy.py::test_calculator_sliders_stay_in_the_page",
    "given": [
     "the calculator"
@@ -30776,7 +30776,7 @@
    "suite": "selenium",
    "title": "the theme is the only thing stored",
    "file": "tests/selenium/test_privacy.py",
-   "line": 116,
+   "line": 128,
    "node": "tests/selenium/test_privacy.py::test_theme_is_the_only_thing_stored",
    "given": [
     "the English home page"
@@ -30802,7 +30802,7 @@
    "suite": "selenium",
    "title": "the topic page, the data page and the glossary ask nothing of other sites",
    "file": "tests/selenium/test_privacy.py",
-   "line": 151,
+   "line": 163,
    "node": "tests/selenium/test_privacy.py::test_the_topic_data_and_glossary_pages_ask_nothing_of_other_sites",
    "given": [
     "the inflation-by-group page for Greece, the data page for Greece, or the glossary"
