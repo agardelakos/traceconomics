@@ -279,8 +279,14 @@ check = false
 [[showcase]]
 key = "pagefinder"
 name = "Page finder"
-what = "The rules-then-model cascade on both splits of its evaluation set, on a CPU; fails if any slice scores worse than the recorded reference."
+what = "The rules-then-model cascade on both splits of its evaluation set, on an x86 and an Arm CPU; fails if any slice scores worse than the recorded reference."
 when = "weekly; by hand; after a pipeline run on main that changed the page finder"
+
+[[showcase]]
+key = "pagefinder-same"
+name = "Page finder, x86 and Arm compared"
+what = "The two runners' answer files, byte for byte apart from the run date; fails on any answer that differs."
+when = "after the page finder's check"
 
 # Scheduled runs: every workflow with a `schedule:`.
 

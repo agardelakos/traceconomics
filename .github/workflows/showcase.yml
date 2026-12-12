@@ -508,13 +508,22 @@ jobs:
   # or if overall or any slice gets fewer questions right. Scored every week, the sealed test split
   # is a regression set now, not an unseen one: a future model choice needs fresh test questions.
   # The weights are the release pagefinder-qwen-v2's assets, each checked against its SHA-256 in the
-  # repository (not only against the release's own list), and cached under those hashes.
+  # repository (not only against the release's own list), and cached under those hashes. On an x86
+  # and an Arm runner, each gated on its own; the next job compares their answers.
   pagefinder:
-    name: "showcase: page finder"
+    name: "showcase: page finder (${{ matrix.arch }})"
     needs: [pagefinder-changed]
     if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run == 'pagefinder') || needs.pagefinder-changed.outputs.changed == 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     env:
       RELEASE: pagefinder-qwen-v2
       SUMS: tests/pagefinder/cpu/pagefinder-qwen-v2.sha256
@@ -575,7 +584,37 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pagefinder-results
+          name: pagefinder-results-${{ matrix.arch }}
           path: ${{ runner.temp }}/pagefinder/results/
           retention-days: 30
           if-no-files-found: ignore
+
+  # The same model, the same answers on every machine: the x86 and Arm runs compared file by file,
+  # the run date aside (tests/pagefinder/same.py). Also when a gate failed: whether the two machines
+  # agree is a question of its own. A leg that wrote no answers fails it.
+  pagefinder-same:
+    name: "showcase: page finder, x86 and Arm compared"
+    needs: [pagefinder]
+    if: ${{ !cancelled() && needs.pagefinder.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pagefinder-results-*
+          path: ${{ runner.temp }}/pagefinder
+      - name: Compare
+        run: |
+          set -o pipefail      # the comparison's exit code, not tee's
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          python -I tests/pagefinder/same.py "$RUNNER_TEMP/pagefinder/pagefinder-results-x64" \
+            "$RUNNER_TEMP/pagefinder/pagefinder-results-arm64" | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit $rc

@@ -19,6 +19,7 @@ any model exists, and the first finder: rules, no model.
 | `score.py` | Accuracy with 95% Wilson intervals per slice, test type, language, form and writer; pair consistency; a status table; with `--against`, two finders compared question by question (McNemar's exact test) |
 | `cascade.py` | Two finders' saved runs combined: the first's refusals, the second's other answers |
 | `gate.py` | The showcase's regression gate: a run must score no worse than its recorded CPU reference, overall and in every slice |
+| `same.py` | Two machines' runs compared file by file, the run date aside: the x86 and Arm answers must be the same bytes |
 | `cpu/` | The packages to run the Qwen finder on a CPU (`requirements.txt`, hashed) and the SHA-256 of every asset of its weights' release `pagefinder-qwen-v2` |
 | `encode.py` | Answers as a classifier's targets and back; the answer schema for generative models |
 | `generate.py`, `templates.toml` | The training questions: templates filled with the site's words, deduplicated, with the leakage test |
