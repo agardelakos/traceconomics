@@ -269,6 +269,19 @@ what = "Updates the wiki with the new mutation score."
 when = "by hand, after mutation testing"
 check = false
 
+[[showcase]]
+key = "pagefinder-changed"
+name = "Page finder changed?"
+what = "Whether the commit a pipeline run on main tested changed the page finder, so its check runs."
+when = "after each pipeline run on main"
+check = false
+
+[[showcase]]
+key = "pagefinder"
+name = "Page finder"
+what = "The rules-then-model cascade on both splits of its evaluation set, on a CPU; fails if any slice scores worse than the recorded reference."
+when = "weekly; by hand; after a pipeline run on main that changed the page finder"
+
 # Scheduled runs: every workflow with a `schedule:`.
 
 [[scheduled]]
@@ -277,7 +290,7 @@ what = "The whole pipeline, weekly, so the code scan meets CodeQL's new queries 
 
 [[scheduled]]
 workflow = "showcase.yml"
-what = "The Selenium suite on main, so a change outside the repository (a new Chrome for Testing, a dependency) shows in a quiet week."
+what = "The Selenium suite and the page finder's check on main, so a change outside the repository (a new Chrome for Testing, a dependency) shows in a quiet week."
 
 [[scheduled]]
 workflow = "watchdog.yml"

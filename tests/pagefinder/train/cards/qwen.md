@@ -20,8 +20,12 @@ settings, or why the site doesn't have it. A testing-showcase experiment; not us
 - Output held to the catalog's JSON schema (`tests/pagefinder/encode.py`, `json_schema`) by
   XGrammar 0.2.9 during decoding: no malformed answer, no page or value the catalog lacks
   (none malformed on dev or test).
-- Weights (not published; on the maintainer's machine): `model/model.safetensors` SHA-256
-  `bc5baaf1d34a00cfff0cdc50aa6935233e40483c1fe8c0a19d1aae99304e116b`; 1.2 GB in bf16.
+- Weights: published as the assets of the release
+  [`pagefinder-qwen-v2`](https://github.com/agardelakos/traceconomics/releases/tag/pagefinder-qwen-v2)
+  (the tag is on the commit that merged the training code); `model.safetensors` SHA-256
+  `bc5baaf1d34a00cfff0cdc50aa6935233e40483c1fe8c0a19d1aae99304e116b`, 1.2 GB in bf16; every
+  file's hash in the release's `SHA256SUMS`.
+- Licence: Apache-2.0, as the base model; the release carries the base model's `LICENSE`.
 
 ## Training
 
@@ -42,7 +46,11 @@ settings, or why the site doesn't have it. A testing-showcase experiment; not us
 
 Against the rule-based finder on test (190/203): 9 questions only this model gets right, 17 only
 the rules (McNemar's exact test, p = 0.17). Against the mmBERT finder: 16 against 9 (p = 0.23).
-About 0.46 s a question on the GPU with the grammar.
+About 0.46 s a question on the GPU with the grammar. On a CPU (PyTorch 2.9.1's CPU build, bf16,
+8 threads, `run.py --device cpu`): the same 97 dev answers as on the GPU, every one identical,
+about 0.8 s a question. On test, 201 of 203 answers identical and the same score (182/203): one
+question lost (PF-0078), one won (PF-0096). bf16 rounds differently on the two processors, so the
+showcase's regression gate compares a CPU run with a CPU reference, never with the GPU's.
 
 ## Limits
 

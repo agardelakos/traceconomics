@@ -4,7 +4,8 @@
     python -I tests/pagefinder/run.py --split test --why "G1 review"       # sealed: every run is logged
 
 Trained finders (``--finder mmbert --model DIR``) run inside the training container
-(``train/run.sh``), with ``--out`` pointing at a writable folder.
+(``train/run.sh``), with ``--out`` pointing at a writable folder. The Qwen finder also runs on a
+CPU (``--finder qwen --model DIR --device cpu``) with the packages in ``cpu/requirements.txt``.
 
 Writes ``results/<date>-<finder>-<split>.json``: the finder's name and version, the catalog's data
 set, and per case its expected answer, the finder's answer and which fields were right. A ``test``
@@ -95,6 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--model", type=Path, help="a trained model's folder (trained finders; inside the training container)"
     )
+    ap.add_argument("--device", default="cuda", help="where a trained Qwen finder runs: cuda (default) or cpu")
     ap.add_argument("--why", help="required for the test split: the review gate this run is for")
     ap.add_argument("--date", default=dt.datetime.now(dt.UTC).date().isoformat())
     ap.add_argument("--out", type=Path, default=RESULTS)
@@ -113,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if args.model is None:
             ap.error(f"--finder {args.finder} needs --model")
-        # These need torch: inside the training container only.
+        # These need torch: the training container, or (Qwen) the CPU packages.
         if args.finder == "mmbert":
             from pagefinder.train import mmbert
 
@@ -121,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             from pagefinder.train import qwen
 
-            finder = qwen.Finder(args.model)
+            finder = qwen.Finder(args.model, device=args.device)
     catalog = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
     loaded, problems = cases_mod.load()
     problems += cases_mod.validate(loaded, catalog, cases_mod.retired())

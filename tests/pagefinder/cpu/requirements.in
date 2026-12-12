@@ -1,0 +1,8 @@
+# The page finder's answer-time packages on a CPU (showcase): the trained Qwen finder run by
+# tests/pagefinder/run.py --device cpu, locally and in the showcase workflow, on x86 and Arm.
+# Same versions as training (tests/pagefinder/train/requirements.txt), with PyTorch's CPU build.
+# Lock: see the command in requirements.txt's header.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu
+transformers==5.24.1
+xgrammar==0.2.9

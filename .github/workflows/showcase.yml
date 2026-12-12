@@ -18,8 +18,8 @@
 # landed first, they skip and job "newer-commit" says so: that push's own pipeline run starts the
 # next showcase run, and the older commit has no Selenium run or record.
 #
-# Weekly: the Selenium suite alone on main, so a change outside the repository (a new Chrome for
-# Testing, a dependency) shows even in a week with no push.
+# Weekly: the Selenium suite on main, and the page finder (below), so a change outside the
+# repository (a new Chrome for Testing, a dependency) shows even in a week with no push.
 #
 # By hand, from the Actions tab ("Run workflow"), one or both of the runs too long for every push:
 #
@@ -38,6 +38,9 @@
 #    page Tests-Mutation shows the score over time and the survivors; on another branch it is only the
 #    run's artifact `mutation`, so it never stands for code that isn't on main.
 #
+# The page finder (tests/pagefinder): weekly, by hand ("pagefinder"), and after a pipeline run on
+# main whose commit changed tests/pagefinder. Its job's comment says what it checks.
+#
 # Actions are pinned to a full commit (the tag is in the comment).
 
 name: showcase
@@ -46,9 +49,9 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "What to run"
+        description: "What to run: both = compare and mutation"
         type: choice
-        options: [both, compare, mutation]
+        options: [both, compare, mutation, pagefinder]
         default: both
       runs:
         description: "compare: runs of each suite"
@@ -76,7 +79,7 @@ permissions:
 jobs:
   compare:
     name: "showcase: Playwright and Selenium compared"
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run != 'mutation' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.run == 'both' || inputs.run == 'compare') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -133,7 +136,7 @@ jobs:
 
   mutation:
     name: "showcase: mutation testing"
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run != 'compare' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.run == 'both' || inputs.run == 'mutation') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -477,3 +480,102 @@ jobs:
       contents: write
     uses: ./.github/workflows/wiki.yml
     secrets: inherit
+
+  # Whether the commit a pipeline run on main tested changed the page finder: its diff against the
+  # first parent, which for a merged pull request is the whole pull request. A push of several
+  # commits at once is seen only through its last one; the weekly run catches anything missed.
+  pagefinder-changed:
+    name: "showcase: page finder changed?"
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: diff
+        run: |
+          if git diff --quiet HEAD^ HEAD -- tests/pagefinder; then changed=false; else changed=true; fi
+          echo "changed=$changed" | tee -a "$GITHUB_OUTPUT"
+
+  # The page finder (tests/pagefinder) as its last review chose it: the cascade of the rule-based
+  # finder and the trained Qwen model (the rules' refusals, the model's other answers), on both splits
+  # of the evaluation set, on the runner's CPU with PyTorch's CPU build. Scored (score.py, on the
+  # run's page) and held to the recorded CPU reference (gate.py): it fails if an answer is malformed
+  # or if overall or any slice gets fewer questions right. Scored every week, the sealed test split
+  # is a regression set now, not an unseen one: a future model choice needs fresh test questions.
+  # The weights are the release pagefinder-qwen-v2's assets, each checked against its SHA-256 in the
+  # repository (not only against the release's own list), and cached under those hashes.
+  pagefinder:
+    name: "showcase: page finder"
+    needs: [pagefinder-changed]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run == 'pagefinder') || needs.pagefinder-changed.outputs.changed == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RELEASE: pagefinder-qwen-v2
+      SUMS: tests/pagefinder/cpu/pagefinder-qwen-v2.sha256
+      # The model loads from its folder only: no request to a model hub.
+      HF_HUB_OFFLINE: "1"
+    steps:
+      # The job's folder (the runner context isn't available in a job's env).
+      - run: echo "PF=$RUNNER_TEMP/pagefinder" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # The answer-time packages on a CPU, each file checked against its hash; the scripts themselves
+      # need only the standard library, so the repository's package isn't installed.
+      - run: python -m pip install --require-hashes --no-deps -r tests/pagefinder/cpu/requirements.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: weights
+        with:
+          path: ${{ runner.temp }}/pagefinder/assets
+          key: pagefinder-weights-${{ hashFiles('tests/pagefinder/cpu/pagefinder-qwen-v2.sha256') }}
+      - name: Download the weights
+        if: ${{ steps.weights.outputs.cache-hit != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$RELEASE" -R "$GITHUB_REPOSITORY" -D "$PF/assets"
+      # Checked on every run, cached or not; then laid out as run.py expects.
+      - name: Check the weights
+        run: |
+          (cd "$PF/assets" && sha256sum --strict -c "$GITHUB_WORKSPACE/$SUMS")
+          mkdir -p "$PF/model/model"
+          cp "$PF/assets/finder.json" "$PF/assets/catalog.json" "$PF/model/"
+          for f in config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json chat_template.jinja; do
+            cp "$PF/assets/$f" "$PF/model/model/"
+          done
+      - name: Run, score and gate
+        run: |
+          set -o pipefail      # the gate's exit code, not tee's
+          date=$(date -u +%F)   # once, so the file names hold even across midnight
+          out="$PF/results"
+          rc=0
+          for split in dev test; do
+            start=$SECONDS
+            python -I tests/pagefinder/run.py --split "$split" --finder rules --date "$date" --out "$out" --why "showcase check"
+            python -I tests/pagefinder/run.py --split "$split" --finder qwen --model "$PF/model" --device cpu \
+              --date "$date" --out "$out" --why "showcase check"
+            echo "$split: $((SECONDS - start)) s for both finders" | tee -a "$GITHUB_STEP_SUMMARY"
+            python -I tests/pagefinder/cascade.py "$out/$date-rules-$split.json" "$out/$date-qwen-$split.json" \
+              --out "$out/cascade-$split.json"
+            python -I tests/pagefinder/score.py "$out/cascade-$split.json" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            python -I tests/pagefinder/gate.py "$out/cascade-$split.json" | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $rc
+      - name: Upload the answers
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pagefinder-results
+          path: ${{ runner.temp }}/pagefinder/results/
+          retention-days: 30
+          if-no-files-found: ignore
