@@ -3,6 +3,12 @@
     python -I tests/pagefinder/catalog.py site/dist --data-set real/20261130T142422Z > tests/pagefinder/catalog.json
     python -I tests/pagefinder/catalog.py site/dist --compare tests/pagefinder/catalog.json
 
+``--compare`` is the page-list check: it exits 1 when the build's pages or settings differ from the
+saved catalog's, because the trained finders know only the saved list (a new page they can never
+answer, a removed one they still point to): the model needs retraining. Titles and descriptions
+aside. Run it on a build of a production data set: some pages exist only with real data (checks
+the made-up data set has no rows for), so a build of made-up data differs by design.
+
 From the build's ``sitemap.xml``: every page (its path without the language; ``/`` for the language
 home) with its title and description in each language. From the pages themselves: the settings a
 link may carry, as the pages read them from the address: Explore's groups (its ``data-group``
@@ -184,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("dist", type=Path, help="a built site (site/dist)")
     ap.add_argument("--data-set", default="unknown", help="the data set the build used (site-data which)")
-    ap.add_argument("--compare", type=Path, help="print how this build's catalog differs from a saved one")
+    ap.add_argument("--compare", type=Path, help="how this build's catalog differs from a saved one; exit 1 if it does")
     args = ap.parse_args(argv)
     try:
         catalog = build(args.dist, args.data_set)
@@ -193,8 +199,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.compare:
         diff = compare(json.loads(args.compare.read_text(encoding="utf-8")), catalog)
-        print("\n".join(diff) if diff else "no difference in pages or settings")
-        return 0
+        if not diff:
+            print("no difference in pages or settings")
+            return 0
+        print("\n".join(diff))
+        print(f"the page list changed: retrain ({len(diff)} differences from {args.compare.name})")
+        return 1
     sys.stdout.write(dumps(catalog))
     return 0
 

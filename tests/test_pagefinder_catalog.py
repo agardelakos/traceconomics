@@ -126,6 +126,29 @@ def test_compare_names_settings_that_differ(tmp_path):
     ]
 
 
+def test_the_page_list_check_fails_on_a_removed_page(tmp_path, capsys):
+    """PY-PF-050: The page-list check passes on the build its catalog came from and fails, saying to retrain, when a page is gone
+
+    Given a catalog saved from a made-up build, and a second build of the same site without its glossary page
+    When catalog.py --compare checks each build against the saved catalog
+    Then the first exits 0 with no difference; the second exits 1, names the page as only in the saved catalog, and says the page list changed and the finder needs retraining
+    """
+    saved = tmp_path / "catalog.json"
+    saved.write_text(catalog.dumps(catalog.build(make_build(tmp_path / "a"), "x")), encoding="utf-8")
+    assert catalog.main([str(tmp_path / "a"), "--compare", str(saved)]) == 0
+    assert "no difference in pages or settings" in capsys.readouterr().out
+    build = make_build(tmp_path / "b")
+    sitemap = build / "sitemap.xml"
+    sitemap.write_text(
+        re.sub(r"<url><loc>[^<]*/glossary/tenure/</loc></url>", "", sitemap.read_text(encoding="utf-8")),
+        encoding="utf-8",
+    )
+    assert catalog.main([str(build), "--compare", str(saved)]) == 1
+    out = capsys.readouterr().out
+    assert "page only in the first: glossary/tenure/" in out
+    assert "the page list changed: retrain (1 differences from catalog.json)" in out
+
+
 @pytest.mark.repository
 def test_explore_constants_match_the_page_script():
     """PY-PF-005: The catalog's fixed Explore settings are the ones the page's script reads
