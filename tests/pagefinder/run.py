@@ -97,6 +97,12 @@ def main(argv: list[str] | None = None) -> int:
         "--model", type=Path, help="a trained model's folder (trained finders; inside the training container)"
     )
     ap.add_argument("--device", default="cuda", help="where a trained Qwen finder runs: cuda (default) or cpu")
+    ap.add_argument(
+        "--dtype",
+        choices=("bfloat16", "float32"),
+        default="bfloat16",
+        help="the trained Qwen finder's arithmetic: bfloat16 (as trained, default) or float32",
+    )
     ap.add_argument("--why", help="required for the test split: the review gate this run is for")
     ap.add_argument("--date", default=dt.datetime.now(dt.UTC).date().isoformat())
     ap.add_argument("--out", type=Path, default=RESULTS)
@@ -123,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             from pagefinder.train import qwen
 
-            finder = qwen.Finder(args.model, device=args.device)
+            finder = qwen.Finder(args.model, device=args.device, dtype=args.dtype)
     catalog = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
     loaded, problems = cases_mod.load()
     problems += cases_mod.validate(loaded, catalog, cases_mod.retired())

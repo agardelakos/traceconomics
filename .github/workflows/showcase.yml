@@ -65,6 +65,11 @@ on:
         description: "compare: also run both suites one test at a time (1 worker): the slowest mode, about half the comparison's time"
         type: boolean
         default: true
+      dtype:
+        description: "pagefinder: the model's arithmetic; float32 has no recorded reference, so its gate is skipped and only x86 and Arm are compared"
+        type: choice
+        options: [bfloat16, float32]
+        default: bfloat16
   workflow_run:
     workflows: [pipeline]
     types: [completed]
@@ -529,6 +534,8 @@ jobs:
       SUMS: tests/pagefinder/cpu/pagefinder-qwen-v2.sha256
       # The model loads from its folder only: no request to a model hub.
       HF_HUB_OFFLINE: "1"
+      # The arithmetic the recorded reference used, unless a run by hand asks for another.
+      DTYPE: ${{ inputs.dtype || 'bfloat16' }}
     steps:
       # The job's folder (the runner context isn't available in a job's env).
       - run: echo "PF=$RUNNER_TEMP/pagefinder" >> "$GITHUB_ENV"
@@ -570,13 +577,17 @@ jobs:
             start=$SECONDS
             python -I tests/pagefinder/run.py --split "$split" --finder rules --date "$date" --out "$out" --why "showcase check"
             python -I tests/pagefinder/run.py --split "$split" --finder qwen --model "$PF/model" --device cpu \
-              --date "$date" --out "$out" --why "showcase check"
+              --dtype "$DTYPE" --date "$date" --out "$out" --why "showcase check"
             echo "$split: $((SECONDS - start)) s for both finders" | tee -a "$GITHUB_STEP_SUMMARY"
             python -I tests/pagefinder/cascade.py "$out/$date-rules-$split.json" "$out/$date-qwen-$split.json" \
               --out "$out/cascade-$split.json"
             python -I tests/pagefinder/score.py "$out/cascade-$split.json" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
-            python -I tests/pagefinder/gate.py "$out/cascade-$split.json" | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+            if [ "$DTYPE" = bfloat16 ]; then
+              python -I tests/pagefinder/gate.py "$out/cascade-$split.json" | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+            else
+              echo "no recorded reference in $DTYPE: the gate is skipped" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           done
           exit $rc

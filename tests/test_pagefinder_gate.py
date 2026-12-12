@@ -154,20 +154,20 @@ def test_a_malformed_answer_fails_the_gate():
 
 @pytest.mark.repository
 def test_the_runner_hands_the_device_to_the_qwen_finder(tmp_path, monkeypatch):
-    """PY-PF-045: run.py hands --device to the Qwen finder, cuda by default, and the result records the finder's version
+    """PY-PF-045: run.py hands --device and --dtype to the Qwen finder, cuda and bfloat16 by default, and the result records the finder's version
 
     Given a stand-in for the Qwen finder module (no PyTorch needed) that records its arguments and refuses every question
-    When run.py runs the dev split with --finder qwen, once with --device cpu and once without
-    Then the finder gets device cpu and then cuda, with the model folder given, and the result file names the stand-in's version
+    When run.py runs the dev split with --finder qwen, once with --device cpu --dtype float32 and once without either
+    Then the finder gets cpu and float32, then cuda and bfloat16, with the model folder given, and the result file names the stand-in's version
     """
-    seen: list[tuple[Path, str]] = []
+    seen: list[tuple[Path, str, str]] = []
 
     class Finder:
         name = "qwen"
 
-        def __init__(self, model_dir: Path, device: str = "unset") -> None:
-            seen.append((model_dir, device))
-            self.version = f"stub-{device}"
+        def __init__(self, model_dir: Path, device: str = "unset", dtype: str = "unset") -> None:
+            seen.append((model_dir, device, dtype))
+            self.version = f"stub-{device}-{dtype}"
 
         def find(self, q: str) -> dict:
             return WRONG
@@ -180,11 +180,11 @@ def test_the_runner_hands_the_device_to_the_qwen_finder(tmp_path, monkeypatch):
     monkeypatch.setattr(pagefinder.train, "qwen", fake, raising=False)
     model = tmp_path / "model"
     args = ["--split", "dev", "--finder", "qwen", "--model", str(model), "--date", "2026-12-12", "--out"]
-    assert run.main([*args, str(tmp_path / "cpu"), "--device", "cpu"]) == 0
+    assert run.main([*args, str(tmp_path / "cpu"), "--device", "cpu", "--dtype", "float32"]) == 0
     assert run.main([*args, str(tmp_path / "gpu")]) == 0
-    assert seen == [(model, "cpu"), (model, "cuda")]
+    assert seen == [(model, "cpu", "float32"), (model, "cuda", "bfloat16")]
     saved = json.loads((tmp_path / "cpu" / "2026-12-12-qwen-dev.json").read_text(encoding="utf-8"))
-    assert saved["finder"] == {"name": "qwen", "version": "stub-cpu"}
+    assert saved["finder"] == {"name": "qwen", "version": "stub-cpu-float32"}
 
 
 @pytest.mark.repository

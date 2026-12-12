@@ -4,3 +4,4 @@
 {"date": "2026-12-02", "file": "2026-12-02-llm-test.json", "finder": "llm", "version": "qwen3.6-35b-a3b-ud-q4_k_xl", "why": "G2: part 2 review gate (untuned large-model baseline)"}
 {"date": "2026-12-12", "file": "2026-12-12-rules-test.json", "finder": "rules", "version": "1", "why": "part 3: the CPU reference for the showcase gate (the test split becomes a regression set)"}
 {"date": "2026-12-12", "file": "2026-12-12-qwen-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4-cpu", "why": "part 3: the CPU reference for the showcase gate (the test split becomes a regression set)"}
+{"date": "2026-12-12", "file": "2026-12-12-qwen-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4-cpu-fp32", "why": "part 3: float32 on a CPU, to see whether x86 and Arm agree (bf16 differed on PF-0096)"}
