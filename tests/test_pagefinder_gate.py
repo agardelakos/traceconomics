@@ -5,6 +5,7 @@ tests on made-up runs; the repository tests read the recorded references and the
 
 import copy
 import json
+import re
 import sys
 import types
 from pathlib import Path
@@ -190,20 +191,24 @@ def test_the_runner_hands_the_device_to_the_qwen_finder(tmp_path, monkeypatch):
 @pytest.mark.repository
 @pytest.mark.parametrize("split", sorted(gate.REFERENCES))
 def test_the_recorded_references_are_the_cpu_cascade_on_todays_set(split):
-    """PY-PF-046: Each recorded reference is the cascade of the saved rules and CPU Qwen runs, on the evaluation set as it stands
+    """PY-PF-046: Each recorded reference is the cascade of the saved rules and CPU float32 Qwen runs, on the evaluation set as it stands
 
-    Given the reference named in gate.py for the split, and the rules and CPU Qwen runs saved beside it on the same date
+    Given the reference named in gate.py for the split, and the rules and Qwen runs its name points to, saved beside it
     When the two runs are combined again, and the reference is compared with the evaluation set and held to itself
-    Then the combination is the reference byte for byte, its finder is the rules then Qwen on a CPU, it holds every case of that split with today's expected answers, has no malformed answer, and passes its own gate
+    Then the combination is the reference byte for byte, its finder is the rules then Qwen on a CPU in float32, it holds every case of that split with today's expected answers, has no malformed answer, and passes its own gate
     """
     ref_path = RESULTS / gate.REFERENCES[split]
     reference = json.loads(ref_path.read_text(encoding="utf-8"))
-    date = ref_path.name[:10]
+    m = re.fullmatch(rf"(\d{{4}}-\d{{2}}-\d{{2}})-cascade-rules-(.+)-{split}\.json", ref_path.name)
+    assert m, ref_path.name
+    date, qwen_name = m.groups()
     rules_run, qwen_run = (
-        json.loads((RESULTS / f"{date}-{name}-{split}.json").read_text(encoding="utf-8")) for name in ("rules", "qwen")
+        json.loads((RESULTS / f"{date}-{name}-{split}.json").read_text(encoding="utf-8"))
+        for name in ("rules", qwen_name)
     )
     assert run.dumps(cascade.combine(rules_run, qwen_run)) == ref_path.read_text(encoding="utf-8")
-    assert reference["finder"]["name"] == "cascade(rules>qwen)" and reference["finder"]["version"].endswith("-cpu")
+    assert reference["finder"]["name"] == "cascade(rules>qwen)"
+    assert reference["finder"]["version"].endswith("-cpu-fp32")
     loaded, problems = cases.load()
     assert not problems
     now = {c.id: (c.slice, c.expect) for c in loaded if c.split == split}

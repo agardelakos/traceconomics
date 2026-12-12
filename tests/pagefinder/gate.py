@@ -5,7 +5,10 @@
 
 The reference is a saved run (``run.py``, ``cascade.py``) of the same finder, recorded once on a
 CPU and reviewed: the cascade of the rule-based finder and the trained Qwen model, on PyTorch's
-CPU build. The showcase workflow runs the cascade again every week and on every change to this
+CPU build, in float32. Not in bf16, the format it was trained in: on a question where two pages
+are nearly tied, bf16's rounding lets the processor decide (an x86 and an Arm CPU gave different
+pages for one test question), while float32 gave the same answers on every CPU tried. A reference
+that depends on the processor could not hold a run to it strictly. The showcase workflow runs the cascade again every week and on every change to this
 folder; a run passes when
 
 - it is the same finder at the same version (a new model or new rules need a new reference,
@@ -38,11 +41,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from pagefinder import schema  # noqa: E402  (after the path line above, so the script also runs on its own)
 
-# The recorded reference for each split, in results/: the cascade (rules, then Qwen on a CPU) as
-# run on the maintainer's desktop when the showcase check was set up.
+# The recorded reference for each split, in results/: the cascade (rules, then Qwen on a CPU in
+# float32) as run on the maintainer's desktop when the showcase check was set up. Each is
+# "<date>-cascade-rules-<qwen run>-<split>.json", built from "<date>-rules-<split>.json" and
+# "<date>-<qwen run>-<split>.json" beside it.
 REFERENCES = {
-    "dev": "2026-12-12-cascade-rules-qwen-cpu-dev.json",
-    "test": "2026-12-12-cascade-rules-qwen-cpu-test.json",
+    "dev": "2026-12-12-cascade-rules-qwen-cpu-fp32-dev.json",
+    "test": "2026-12-12-cascade-rules-qwen-cpu-fp32-test.json",
 }
 
 
