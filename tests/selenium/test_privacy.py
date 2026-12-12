@@ -13,12 +13,24 @@ INCOME = "23457"  # odd enough not to occur in any file name or number by chance
 EUROS = ["611", "389"]
 
 
+def _address(site, url):
+    """The part of an address a page could fill in: everything after the site's own host and port.
+
+    The local server listens on whatever free port the system gives it, a five-digit number that
+    can contain a short typed amount by chance ("611" in port 46113). A foreign address is kept
+    whole: a secret there counts wherever it sits, and `_foreign` flags the host anyway."""
+    parts = urlsplit(url)
+    if parts.netloc != urlsplit(site.base).netloc:
+        return url
+    return url.split(parts.netloc, 1)[1]
+
+
 def _leaks(site, secrets):
     # The log must have seen the page's own data request, or an empty log would pass every check.
     assert any("/data/v1/" in r["url"] for r in site.requests()), "no request was recorded at all"
     out = []
     for r in site.requests():
-        seen = unquote(r["url"]) + " " + unquote(r["body"])
+        seen = unquote(_address(site, r["url"])) + " " + unquote(r["body"])
         out += [f"{s} in {r['method']} {r['url']}" for s in secrets if s in seen]
     return out
 
@@ -60,7 +72,7 @@ def test_finder_keeps_the_income_in_the_page(site):
     site.find("[data-find=compare]").click()
     site.wait(lambda _: site.path.endswith("/explore/"))
     site.scripts_ran("#explore [data-role=chart]")
-    assert INCOME not in site.driver.current_url
+    assert INCOME not in _address(site, site.driver.current_url)
     assert not _leaks(site, [INCOME])
     assert not _foreign(site)
     keys, cookies, doc = _stored_and_cookies(site)
@@ -85,7 +97,7 @@ def test_calculator_keeps_the_euros_in_the_page(site):
         box.send_keys(amount)
     site.wait(lambda _: "€1" in site.find("[data-role=euros-total]").text)
     assert not [k for k in site.query if k != "from"], "the address carries more than the starting group"
-    assert all(e not in site.driver.current_url for e in EUROS)
+    assert all(e not in _address(site, site.driver.current_url) for e in EUROS)
     assert not _leaks(site, EUROS)
     assert not _foreign(site)
     keys, cookies, doc = _stored_and_cookies(site)
@@ -108,7 +120,7 @@ def test_calculator_sliders_stay_in_the_page(site):
     slider.send_keys(Keys.ARROW_RIGHT * 7)
     site.wait(lambda _: slider.get_attribute("value") != before)
     value = slider.get_attribute("value")
-    assert value not in site.driver.current_url
+    assert value not in _address(site, site.driver.current_url)
     assert not [r for r in site.requests() if r["method"] != "GET"], "the page sent something"
     assert site.storage() == {}
 
