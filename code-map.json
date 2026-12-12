@@ -26133,7 +26133,7 @@
    "tests/test_weights_check.py::test_rule_n_for_the_newest_year"
   ]
  },
- "commit": "32e82ec1dc4a45b7392447eb65eef73cd7f0bc70",
+ "commit": "d000f83ea5eaf78688d44a4d43057743fd65e56c",
  "front-end": {
   "files": {
    "src/components/CountryBar.astro (script 0)": {
