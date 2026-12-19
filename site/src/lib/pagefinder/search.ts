@@ -3,8 +3,7 @@
 // (scripts/page-search.ts does that), so every case can be tested as plain data.
 
 import type { Lang } from "../format";
-import { Finder, isFiller, skeleton } from "./rules";
-import type { Answer, Lexicon, WordList } from "./types";
+import { Finder, isFiller, skeleton, type Answer, type Lexicon, type WordList } from "./rules";
 
 /** Why the page offered is only near what was asked, or why there is none. */
 export type Why = "product" | "near" | "region" | "period" | "group" | "country" | "nothing";

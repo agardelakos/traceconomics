@@ -5,7 +5,7 @@
 
 import { fill, type Lang } from "../lib/format";
 import { PageSearch, type Shown, type Why } from "../lib/pagefinder/search";
-import type { WordList } from "../lib/pagefinder/types";
+import type { WordList } from "../lib/pagefinder/rules";
 
 interface Config {
   lang: Lang;

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PageSearch } from "./search";
-import type { FinderData, WordList } from "./types";
+import type { FinderData, WordList } from "./rules";
 
 // The saved word list, with made-up names: a page is called by its address, a group by its key.
 const saved = JSON.parse(readFileSync(resolve(__dirname, "parity.json"), "utf-8")) as FinderData;

@@ -442,7 +442,7 @@ if (existsSync(dist))
       fail(`search/${lang}.json was not built`);
       continue;
     }
-    /** @type {import("../src/lib/pagefinder/types").WordList} */
+    /** @type {import("../src/lib/pagefinder/rules").WordList} */
     const list = readJson(file);
     for (const p of listProblems(list, (page) => built(`${lang}/${page === "/" ? "" : page}`)))
       fail(`search/${lang}.json ${p}`);

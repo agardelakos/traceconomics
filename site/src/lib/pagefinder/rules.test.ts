@@ -7,8 +7,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Finder, sameWord, skeleton } from "./rules";
-import type { Answer, FinderData } from "./types";
+import { Finder, sameWord, skeleton, type Answer, type FinderData } from "./rules";
 
 interface Saved extends FinderData {
   rules_version: string;

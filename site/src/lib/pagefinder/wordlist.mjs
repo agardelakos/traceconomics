@@ -11,9 +11,9 @@ import yaml from "js-yaml";
 import { phrase, skeleton } from "./rules.ts";
 import { SYNONYMS } from "./synonyms.mjs";
 
-/** @typedef {import("./types").PhraseRow} PhraseRow */
-/** @typedef {import("./types").Setting} Setting */
-/** @typedef {import("./types").WordList} WordList */
+/** @typedef {import("./rules").PhraseRow} PhraseRow */
+/** @typedef {import("./rules").Setting} Setting */
+/** @typedef {import("./rules").WordList} WordList */
 /** @typedef {"en" | "el"} Lang */
 /** @typedef {{ title: string, html: string }} BuiltPage */
 
