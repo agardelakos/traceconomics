@@ -111,28 +111,28 @@ build is always kept.
 
 ## How we know the checks catch a bad release
 
-**Made-up data in every state real data pass through.** The first two release-day builds both
-failed their browser tests, because the real data had moved into a state the made-up test data
-never reached: the HICP a month behind the CPI, then catching up. Once it exposed a real bug, once
-a test's wrong assumption. CI now builds and tests the site on made-up
-data in each such state (`tests/sitedata.py --state`; the states are listed in
-[Test strategy](Test-strategy#test-data-for-the-site)), so that kind of failure shows up in a pull
-request instead.
+**Made-up data in every state real data pass through.** Real data move between states during a
+month and a year: the HICP is a month behind the CPI, then catches up; a new survey year arrives.
+A page or a test can be right in one state and wrong in the next. CI builds and tests the site on
+made-up data in each such state (`tests/sitedata.py --state`; the states are listed in
+[Test strategy](Test-strategy#test-data-for-the-site)), so a mistake shows up in a pull request,
+not on a release day.
 
 **January, replayed on the archive.** January is the riskiest month: both publishers switch to a
-new basket of weights, and the index is linked to the previous December. In November 2026 we replayed twelve past
-Januaries (2015 to 2026) from the archived files, cut back to what was published on each release
-day, and planted the two breaks that matter: the link at the wrong month, and last year's weights
-kept.
+new basket of weights, and the index is linked to the previous December. Two breaks matter: the
+link at the wrong month, and last year's weights kept. Two kinds of check catch them:
 
-- The wrong link failed the checks in every January.
-- Last year's weights kept passed in half of them. A tolerance can't fix this: a correct January
-  misses the official figure by up to 1.1e-4, a broken one by as little as 1.0e-4.
-- So the checks now also fail on a structure no tolerance needs: a year whose weights equal the
-  year before's (both publishers reweight every year), and a check that stops before the newest
-  month we hold. Rerun with those, every broken January failed and every correct one passed (one
-  V1 replay aside, an artefact of the replay: its finest level starts in January 2015, so that cut
-  has no annual rate yet).
+- **The comparison with the official figures** catches a wrong link. It can't be relied on for
+  kept weights: a correct January misses the official figure by up to 1.1e-4, a broken one by as
+  little as 1.0e-4, so no tolerance separates them.
+- **Two checks of structure, with no tolerance,** cover the rest: a year whose weights equal the
+  year before's fails (both publishers reweight every year), and so does a check that stops before
+  the newest month we hold.
+
+The proof is a replay of the twelve Januaries from 2015 to 2026 from the archived files, cut back
+to what was published on each release day: with either break planted, every January fails. Every
+correct one passes, except one the replay itself cuts too short to check (the HICP's finest level
+starts in January 2015, so it has no annual rate yet).
 
 **The new checks are mutation-tested.** Before a check counts, the code it checks is broken on
 purpose and the check must fail; where a break survived, the test was strengthened.
