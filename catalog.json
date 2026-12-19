@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "6292baa5884b0680ff2bd32f84065ac54a5104a5",
- "generated": "2026-12-19T18:27:56Z",
+ "commit": "f729c5ad82da1c79cd7be46cec542304a7c07521",
+ "generated": "2026-12-19T20:59:20Z",
  "missing": [],
  "cases": [
   {
@@ -2335,11 +2335,38 @@
    "layer": null
   },
   {
+   "id": "PW-HOST-007",
+   "suite": "playwright",
+   "title": "the search box answers within the policy",
+   "file": "site/tests/ui/host.ui.ts",
+   "line": 151,
+   "node": "site/tests/ui/host.ui.ts › the search box answers within the policy",
+   "given": [
+    "a deployed copy of the site"
+   ],
+   "when": [
+    "pensioners is typed in the header's search box"
+   ],
+   "then": [
+    "it offers Explore with pensioners chosen",
+    "the browser reports no Content Security Policy violation"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [
+    "smoke"
+   ],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
    "id": "PW-HOST-005",
    "suite": "playwright",
    "title": "security.txt is served as plain text",
    "file": "site/tests/ui/host.ui.ts",
-   "line": 151,
+   "line": 176,
    "node": "site/tests/ui/host.ui.ts › security.txt is served as plain text",
    "given": [
     "a deployed copy of the site"
@@ -2366,7 +2393,7 @@
    "suite": "playwright",
    "title": "Explore redraws for other options within the policy",
    "file": "site/tests/ui/host.ui.ts",
-   "line": 183,
+   "line": 208,
    "node": "site/tests/ui/host.ui.ts › Explore with its default view draws within the policy",
    "given": [
     "a deployed copy of the site"
@@ -3125,11 +3152,35 @@
    "layer": null
   },
   {
+   "id": "PW-NOJS-007",
+   "suite": "playwright",
+   "title": "the search box, which needs a script, stays hidden",
+   "file": "site/tests/ui/noscript.ui.ts",
+   "line": 26,
+   "node": "site/tests/ui/noscript.ui.ts › the search box, which needs a script, stays hidden",
+   "given": [
+    "a browser with scripts turned off"
+   ],
+   "when": [
+    "the home page opens"
+   ],
+   "then": [
+    "the search box is not shown"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
    "id": "PW-NOJS-002",
    "suite": "playwright",
    "title": "the header's quick lists still open",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 26,
+   "line": 40,
    "node": "site/tests/ui/noscript.ui.ts › the header's quick lists still open",
    "given": [
     "a browser with scripts turned off",
@@ -3154,7 +3205,7 @@
    "suite": "playwright",
    "title": "a term's explanation still opens, with its link",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 43,
+   "line": 57,
    "node": "site/tests/ui/noscript.ui.ts › a term's explanation still opens, with its link",
    "given": [
     "a browser with scripts turned off",
@@ -3180,7 +3231,7 @@
    "suite": "playwright",
    "title": "the Groups page says the finder needs a script, and shows the income table",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 61,
+   "line": 75,
    "node": "site/tests/ui/noscript.ui.ts › the Groups page says the finder needs a script, and shows the income table",
    "given": [
     "a browser with scripts turned off"
@@ -3206,7 +3257,7 @@
    "suite": "playwright",
    "title": "a page that needs a script says so and links to the data files",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 100,
+   "line": 114,
    "node": "site/tests/ui/noscript.ui.ts › explore says it needs a script and links to the data files",
    "given": [
     "a browser with scripts turned off"
@@ -3235,7 +3286,7 @@
    "suite": "playwright",
    "title": "the topic page still shows its figures",
    "file": "site/tests/ui/noscript.ui.ts",
-   "line": 128,
+   "line": 142,
    "node": "site/tests/ui/noscript.ui.ts › the topic page still shows its figures",
    "given": [
     "a browser with scripts turned off"
@@ -3311,11 +3362,39 @@
    "layer": null
   },
   {
+   "id": "PW-PRIV-005",
+   "suite": "playwright",
+   "title": "the search box sends nothing that is typed, and stores nothing",
+   "file": "site/tests/ui/privacy.ui.ts",
+   "line": 94,
+   "node": "site/tests/ui/privacy.ui.ts › the search box sends nothing that is typed, and stores nothing",
+   "given": [
+    "the About page's search box"
+   ],
+   "when": [
+    "a search with an unusual word is typed, and the box shows the page found",
+    "the link is followed"
+   ],
+   "then": [
+    "no request made, on either page, carries the word (in its address, body or headers)",
+    "the new page's address holds only the group chosen, not the search",
+    "nothing is kept in the browser's local or session storage",
+    "no cookie is set"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
    "id": "PW-PRIV-003",
    "suite": "playwright",
    "title": "the theme is the only thing kept, under one key",
    "file": "site/tests/ui/privacy.ui.ts",
-   "line": 94,
+   "line": 129,
    "node": "site/tests/ui/privacy.ui.ts › the theme is the only thing kept, under one key",
    "given": [
     "the home page"
@@ -3340,7 +3419,7 @@
    "suite": "playwright",
    "title": "pages ask nothing of other sites",
    "file": "site/tests/ui/privacy.ui.ts",
-   "line": 115,
+   "line": 150,
    "node": "site/tests/ui/privacy.ui.ts › pages ask nothing of other sites",
    "given": [
     "the home page, the inflation-by-group page for Greece, Explore, the calculator, the Groups page, the data page for Greece and the glossary"
@@ -3357,6 +3436,387 @@
    "tags": [],
    "problems": [],
    "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-001",
+   "suite": "playwright",
+   "title": "typing names the page that answers, with nothing to press",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 25,
+   "node": "site/tests/ui/search.ui.ts › en: \"pensioners\" finds Explore with its group",
+   "given": [
+    "a page with the header's search box"
+   ],
+   "when": [
+    "a group is typed in English, Greek or Greeklish, whole or in part"
+   ],
+   "then": [
+    "a link to Explore with that group chosen shows below the box",
+    "the link is in the page's language and names the group"
+   ],
+   "notes": "",
+   "examples": [
+    "en: \"pensioners\" finds Explore with its group",
+    "el: \"συνταξιούχοι\" finds Explore with its group",
+    "en: \"synta3iouxoi enoikiastes\" finds Explore with its group",
+    "en: \"rente\" finds Explore with its group"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-002",
+   "suite": "playwright",
+   "title": "Enter opens the page found, with its settings made",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 49,
+   "node": "site/tests/ui/search.ui.ts › Enter opens the page found, with its settings made",
+   "given": [
+    "the About page"
+   ],
+   "when": [
+    "renters is typed and Enter is pressed at once"
+   ],
+   "then": [
+    "Explore opens",
+    "renters are the one group chosen"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-003",
+   "suite": "playwright",
+   "title": "a page that only comes near says why, and Enter doesn't rush past it",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 77,
+   "node": "site/tests/ui/search.ui.ts › \"price of bread\" gets the closest page and the reason",
+   "given": [
+    "a search the site can only come near: one product, a region, an early year, a group"
+   ],
+   "when": [
+    "it is typed",
+    "Enter is pressed"
+   ],
+   "then": [
+    "the reason shows, and that the link is the closest page",
+    "Enter moves to the link and stays on the page, so the reason is read first"
+   ],
+   "notes": "",
+   "examples": [
+    "\"price of bread\" gets the closest page and the reason",
+    "\"inflation in Athens\" gets the closest page and the reason",
+    "\"inflation 1995\" gets the closest page and the reason",
+    "\"students\" gets the closest page and the reason"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-004",
+   "suite": "playwright",
+   "title": "another country gets the list of countries, not a page about Greece",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 102,
+   "node": "site/tests/ui/search.ui.ts › el: another country gets the list of countries, not a page about Greece",
+   "given": [
+    "a page in each language"
+   ],
+   "when": [
+    "inflation in Cyprus is typed"
+   ],
+   "then": [
+    "it says there is nothing on that country, by its name in the page's language",
+    "it links the countries covered, and no page about Greece"
+   ],
+   "notes": "",
+   "examples": [
+    "el: another country gets the list of countries, not a page about Greece",
+    "en: another country gets the list of countries, not a page about Greece"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-005",
+   "suite": "playwright",
+   "title": "a year that changes nothing is given back as not used",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 126,
+   "node": "site/tests/ui/search.ui.ts › a year that changes nothing is given back as not used",
+   "given": [
+    "the About page"
+   ],
+   "when": [
+    "inflation 2022 is typed"
+   ],
+   "then": [
+    "Explore is offered",
+    "a line says 2022 wasn't used"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-006",
+   "suite": "playwright",
+   "title": "nothing found: ways on, and an email only the reader can send",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 142,
+   "node": "site/tests/ui/search.ui.ts › nothing found: ways on, and an email only the reader can send",
+   "given": [
+    "the About page"
+   ],
+   "when": [
+    "words the site knows nothing about are typed"
+   ],
+   "then": [
+    "it says no page was found, and links the topics and the glossary",
+    "the email link opens a message to the project with the search as its subject"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-007",
+   "suite": "playwright",
+   "title": "the word list is fetched when the box is first used, and once",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 170,
+   "node": "site/tests/ui/search.ui.ts › the word list is fetched when the box is first used, and once",
+   "given": [
+    "the home page, fully loaded"
+   ],
+   "when": [
+    "nothing is touched",
+    "the box is used, left and used again"
+   ],
+   "then": [
+    "no word list has been requested",
+    "it is requested once"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-008",
+   "suite": "playwright",
+   "title": "a word list that doesn't load is said, and can be tried again",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 198,
+   "node": "site/tests/ui/search.ui.ts › the box says so, and trying again works",
+   "given": [
+    "a page whose word list fails to load the first time"
+   ],
+   "when": [
+    "a search is typed",
+    "Try again is pressed"
+   ],
+   "then": [
+    "the box says search didn't load",
+    "the search typed is answered"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-009",
+   "suite": "playwright",
+   "title": "by keyboard: Tab reaches the answer, Escape closes it and keeps the text",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 225,
+   "node": "site/tests/ui/search.ui.ts › by keyboard: Tab reaches the answer, Escape closes it and keeps the text",
+   "given": [
+    "a search with its answer shown, on a wide screen"
+   ],
+   "when": [
+    "Tab is pressed",
+    "focus goes back to the box and Escape is pressed"
+   ],
+   "then": [
+    "the link found has the focus",
+    "the answer closes, the text typed stays and so does the focus"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-010",
+   "suite": "playwright",
+   "title": "a click elsewhere closes the answer",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 250,
+   "node": "site/tests/ui/search.ui.ts › a click elsewhere closes the answer",
+   "given": [
+    "a search with its answer shown over the page, on a wide screen"
+   ],
+   "when": [
+    "the page's title is clicked"
+   ],
+   "then": [
+    "the answer closes"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-011",
+   "suite": "playwright",
+   "title": "a screen reader is told the answer once, when the typing stops",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 267,
+   "node": "site/tests/ui/search.ui.ts › a screen reader is told the answer once, when the typing stops",
+   "given": [
+    "the About page, with a record of everything the box's status says"
+   ],
+   "when": [
+    "price of bread is typed letter by letter"
+   ],
+   "then": [
+    "the status says one sentence: the reason and the page's name"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-012",
+   "suite": "playwright",
+   "title": "on a phone the box is the menu's first item, and its answer sits in the menu",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 297,
+   "node": "site/tests/ui/search.ui.ts › the box is the menu's first item, and its answer pushes the menu down",
+   "given": [
+    "the About page at phone width"
+   ],
+   "when": [
+    "the menu is opened and Tab is pressed",
+    "pensioners is typed"
+   ],
+   "then": [
+    "the box is out of sight before the menu opens, and is the first thing reached in it",
+    "the answer shows between the box and the menu's first link, covering neither"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-013",
+   "suite": "playwright",
+   "title": "the box and its answer fit at every width, in each language",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 329,
+   "node": "site/tests/ui/search.ui.ts › el, 320px: the box and its longest answer fit",
+   "given": [
+    "a page at a width from a small phone to a desktop, the narrowest wide layout included"
+   ],
+   "when": [
+    "a search with a long answer is typed"
+   ],
+   "then": [
+    "the page doesn't scroll sideways",
+    "on a wide screen the menu stays on one line"
+   ],
+   "notes": "",
+   "examples": [
+    "el, 320px: the box and its longest answer fit",
+    "el, 360px: the box and its longest answer fit",
+    "el, 700px: the box and its longest answer fit",
+    "el, 900px: the box and its longest answer fit",
+    "el, 1280px: the box and its longest answer fit",
+    "en, 320px: the box and its longest answer fit",
+    "en, 360px: the box and its longest answer fit",
+    "en, 700px: the box and its longest answer fit",
+    "en, 900px: the box and its longest answer fit",
+    "en, 1280px: the box and its longest answer fit"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
+   "layer": null
+  },
+  {
+   "id": "PW-SEARCH-014",
+   "suite": "playwright",
+   "title": "the open answer passes the accessibility check, in light and dark mode",
+   "file": "site/tests/ui/search.ui.ts",
+   "line": 359,
+   "node": "site/tests/ui/search.ui.ts › the open answer passes the accessibility check: price of bread 2022",
+   "given": [
+    "the About page, in light or dark mode"
+   ],
+   "when": [
+    "a search is typed that finds the closest page, or nothing"
+   ],
+   "then": [
+    "a check against the WCAG 2.2 AA rules finds no problem in the box or its answer"
+   ],
+   "notes": "",
+   "examples": [
+    "the open answer passes the accessibility check: price of bread 2022",
+    "the open answer passes the accessibility check: zebra",
+    "the open answer passes the accessibility check: price of bread 2022",
+    "the open answer passes the accessibility check: zebra"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
    "layer": null
   },
   {
@@ -21659,6 +22119,31 @@
    "layer": "repository"
   },
   {
+   "id": "PY-PF-058",
+   "suite": "pytest",
+   "title": "the saved answers the site's search box is checked against are these rules' own",
+   "file": "tests/test_pagefinder_rules.py",
+   "line": 445,
+   "node": "tests/test_pagefinder_rules.py::test_the_sites_copy_is_held_to_these_rules",
+   "given": [
+    "the file the site's tests compare their copy of the rules with"
+   ],
+   "when": [
+    "its questions are asked of the rules here, with the word list saved in it"
+   ],
+   "then": [
+    "it names this version of the rules",
+    "every saved answer is the one the rules give"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
    "id": "PY-PF-047",
    "suite": "pytest",
    "title": "Two folders whose runs differ only in the run date are the same, and the command exits 0",
@@ -33686,6 +34171,337 @@
     "no years give no text, one year reads «checked 2020», three read «checked 2018–2020», and Greek uses its own words",
     "the causes read rounding, then the revision, then the unknown cause, each with its count",
     "the period reads as its year and the group's code"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-001",
+   "suite": "vitest",
+   "title": "reduce a question to the same simplified words as the Python rules",
+   "file": "site/src/lib/pagefinder/rules.test.ts",
+   "line": 23,
+   "node": "site/src/lib/pagefinder/rules.test.ts › the page finder's rules › reduce a question to the same simplified words as the Python rules",
+   "given": [
+    "questions in Greek, English and Greeklish, with the simplified words Python gave"
+   ],
+   "when": [
+    "each question is simplified in TypeScript"
+   ],
+   "then": [
+    "every question gives the same words"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-002",
+   "suite": "vitest",
+   "title": "match the same pairs of words as the Python rules",
+   "file": "site/src/lib/pagefinder/rules.test.ts",
+   "line": 40,
+   "node": "site/src/lib/pagefinder/rules.test.ts › the page finder's rules › match the same pairs of words as the Python rules",
+   "given": [
+    "pairs of words that start alike, and whether Python takes them for the same word"
+   ],
+   "when": [
+    "each pair is compared in TypeScript"
+   ],
+   "then": [
+    "every pair gets the same verdict, matches and refusals alike"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-003",
+   "suite": "vitest",
+   "title": "answer every saved question as the Python rules do",
+   "file": "site/src/lib/pagefinder/rules.test.ts",
+   "line": 57,
+   "node": "site/src/lib/pagefinder/rules.test.ts › the page finder's rules › answer every saved question as the Python rules do",
+   "given": [
+    "the Python rules' word list and their answers to the saved questions"
+   ],
+   "when": [
+    "the same questions are asked in TypeScript, with the same word list"
+   ],
+   "then": [
+    "every answer is the same: outcome, page, settings and reason"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-004",
+   "suite": "vitest",
+   "title": "completes the word being typed",
+   "file": "site/src/lib/pagefinder/search.test.ts",
+   "line": 47,
+   "node": "site/src/lib/pagefinder/search.test.ts › what the search box shows › completes the word being typed",
+   "given": [
+    "the first letters of a word the finder knows, in English and Greek"
+   ],
+   "when": [
+    "the search is asked what to show"
+   ],
+   "then": [
+    "it shows what the whole word shows",
+    "fewer than three letters show no page",
+    "a word with a space after it is finished, and is not completed"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-005",
+   "suite": "vitest",
+   "title": "never takes a whole small word for the start of another",
+   "file": "site/src/lib/pagefinder/search.test.ts",
+   "line": 76,
+   "node": "site/src/lib/pagefinder/search.test.ts › what the search box shows › never takes a whole small word for the start of another",
+   "given": [
+    "a search that is only a small word: how, the, what"
+   ],
+   "when": [
+    "the search is asked what to show"
+   ],
+   "then": [
+    "it shows that nothing was found, not a page whose word starts alike"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-006",
+   "suite": "vitest",
+   "title": "says which year it didn't use",
+   "file": "site/src/lib/pagefinder/search.test.ts",
+   "line": 92,
+   "node": "site/src/lib/pagefinder/search.test.ts › what the search box shows › says which year it didn't use",
+   "given": [
+    "searches that name a year"
+   ],
+   "when": [
+    "the search is asked what to show"
+   ],
+   "then": [
+    "a year within the data changes nothing, so it is given back as not used",
+    "that holds for a page's name with a year added too",
+    "a year before the data is the reason the page is only the closest, so it was used",
+    "a year in the name of the page found was used"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-007",
+   "suite": "vitest",
+   "title": "gives the reason when there is no page, or only one that comes near",
+   "file": "site/src/lib/pagefinder/search.test.ts",
+   "line": 131,
+   "node": "site/src/lib/pagefinder/search.test.ts › what the search box shows › gives the reason: price of bread",
+   "given": [
+    "a search the site can't answer, or can only come near to"
+   ],
+   "when": [
+    "the search is asked what to show"
+   ],
+   "then": [
+    "it names the reason",
+    "it links the closest page, or none for another country, a future year or an uncovered subject"
+   ],
+   "notes": "",
+   "examples": [
+    "gives the reason: price of bread",
+    "gives the reason: poverty",
+    "gives the reason: inflation in Crete",
+    "gives the reason: inflation 1995",
+    "gives the reason: inflation 2090",
+    "gives the reason: inflation for students",
+    "gives the reason: inflation in Cyprus",
+    "gives the reason: gdp",
+    "gives the reason: asdfgh"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": true,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-008",
+   "suite": "vitest",
+   "title": "links a page in the reader's language, with its settings in the address and in the name",
+   "file": "site/src/lib/pagefinder/search.test.ts",
+   "line": 153,
+   "node": "site/src/lib/pagefinder/search.test.ts › what the search box shows › links a page in the reader's language, with its settings in the address and in the name",
+   "given": [
+    "searches that name groups and settings, and one that names none"
+   ],
+   "when": [
+    "the search is asked what to show"
+   ],
+   "then": [
+    "the address carries the groups and settings as Explore and the calculator read them",
+    "the name lists them; with none, it is the page's own name"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-009",
+   "suite": "vitest",
+   "title": "names only pages the build has",
+   "file": "site/src/lib/pagefinder/wordlist.test.ts",
+   "line": 53,
+   "node": "site/src/lib/pagefinder/wordlist.test.ts › the page finder's word list › names only pages the build has",
+   "given": [
+    "a build without the glossary's entries, and the same build with one of them"
+   ],
+   "when": [
+    "the word list is made for each"
+   ],
+   "then": [
+    "the first names no glossary entry, though the site's texts have them all",
+    "the second names that one entry and no other",
+    "neither list has a problem for the site check to report"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-010",
+   "suite": "vitest",
+   "title": "is refused by the site check when it leads to a page that wasn't built",
+   "file": "site/src/lib/pagefinder/wordlist.test.ts",
+   "line": 78,
+   "node": "site/src/lib/pagefinder/wordlist.test.ts › the page finder's word list › is refused by the site check when it leads to a page that wasn't built",
+   "given": [
+    "a word list, changed to name a page and a setting that don't exist"
+   ],
+   "when": [
+    "the site check looks at it"
+   ],
+   "then": [
+    "both are reported, by name"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-011",
+   "suite": "vitest",
+   "title": "says which country a page is about when two pages share a title",
+   "file": "site/src/lib/pagefinder/wordlist.test.ts",
+   "line": 98,
+   "node": "site/src/lib/pagefinder/wordlist.test.ts › the page finder's word list › says which country a page is about when two pages share a title",
+   "given": [
+    "a topic whose own page and whose page for Greece have the same title"
+   ],
+   "when": [
+    "the word list is made"
+   ],
+   "then": [
+    "the box's name for the page for Greece adds the country, in each language"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-012",
+   "suite": "vitest",
+   "title": "has synonyms only for pages the site's sources can build",
+   "file": "site/src/lib/pagefinder/wordlist.test.ts",
+   "line": 117,
+   "node": "site/src/lib/pagefinder/wordlist.test.ts › the page finder's word list › has synonyms only for pages the site's sources can build",
+   "given": [
+    "every page named in the hand-written synonyms"
+   ],
+   "when": [
+    "each is looked up in the site's sources (content files, checks, questions, menu)"
+   ],
+   "then": [
+    "all are found: a renamed page can't quietly leave its synonyms behind"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": null
+  },
+  {
+   "id": "VT-FINDER-013",
+   "suite": "vitest",
+   "title": "knows the same Explore settings as Explore's own script",
+   "file": "site/src/lib/pagefinder/wordlist.test.ts",
+   "line": 151,
+   "node": "site/src/lib/pagefinder/wordlist.test.ts › the page finder's word list › knows the same Explore settings as Explore's own script",
+   "given": [
+    "the measures, views, default groups and group limit the word list types in"
+   ],
+   "when": [
+    "they are compared with the constants in Explore's script"
+   ],
+   "then": [
+    "they are the same"
    ],
    "notes": "",
    "examples": [],
