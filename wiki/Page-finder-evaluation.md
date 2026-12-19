@@ -2,9 +2,14 @@
 
 Part of the maintainer's [testing showcase](Testing-showcase). The page finder reads a question in
 English, Greek or Greeklish ("inflation for pensioners") and names the page of the site that answers
-it, with that page's settings, or says that the site doesn't have it. It isn't on the site. It picks
-from a closed list of pages and settings read from a build of the site, and never writes an address or
-a number of its own.
+it, with that page's settings, or says that the site doesn't have it. It picks from a closed list of
+pages and settings read from a build of the site, and never writes an address or a number of its own.
+
+The site's search box runs the rules, with no model ([Site patterns](Site-patterns), "PageSearch").
+It is a copy in TypeScript, `site/src/lib/pagefinder/`, held to the Python rules by a saved file of
+their answers (`tests/pagefinder/parity.py` writes it, VT-FINDER-003 asks the same questions). Its
+word list is its own and follows the site; the one scored here stays fixed, so scores can be compared
+over time.
 
 It is here because a model is a component like any other: it needs an oracle, a regression check that
 runs without its author, and proof that it behaves the same on every machine. The code, the questions

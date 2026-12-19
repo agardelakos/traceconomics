@@ -24,6 +24,20 @@ test(
 );
 
 test(
+  "the search box, which needs a script, stays hidden",
+  gwt({
+    id: "PW-NOJS-007",
+    given: "a browser with scripts turned off",
+    when: "the home page opens",
+    then: "the search box is not shown",
+  }),
+  async ({ page }) => {
+    await page.goto("/en/");
+    await expect(page.locator("[data-page-search]")).toBeHidden();
+  },
+);
+
+test(
   "the header's quick lists still open",
   gwt({
     id: "PW-NOJS-002",

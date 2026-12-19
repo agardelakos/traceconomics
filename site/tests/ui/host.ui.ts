@@ -7,7 +7,7 @@
 // demand could need what the page's first load didn't).
 import { existsSync, readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, gwt, m1, REMOTE, test } from "./helpers";
+import { expect, gwt, m1, REMOTE, t, test } from "./helpers";
 
 const smoke = { tag: "@smoke" };
 const SITEMAP = new URL("../../dist/sitemap.xml", import.meta.url);
@@ -145,6 +145,31 @@ test(
       found.push(...(await violations()).map((v) => `${path}: ${v}`));
     }
     expect(found).toEqual([]);
+  },
+);
+
+test(
+  "the search box answers within the policy",
+  {
+    ...smoke,
+    ...gwt({
+      id: "PW-HOST-007",
+      given: "a deployed copy of the site",
+      when: "pensioners is typed in the header's search box",
+      then: [
+        "it offers Explore with pensioners chosen",
+        "the browser reports no Content Security Policy violation",
+      ],
+    }),
+  },
+  async ({ page }) => {
+    const violations = await watch(page);
+    await page.goto("/en/about/");
+    await page
+      .getByRole("searchbox", { name: t("en", "search.label"), exact: true })
+      .pressSequentially("pensioners");
+    await expect(page.locator('[data-search="link"]')).toHaveAttribute("href", /groups=pensioners/);
+    expect(await violations()).toEqual([]);
   },
 );
 

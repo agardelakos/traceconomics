@@ -92,6 +92,41 @@ test(
 );
 
 test(
+  "the search box sends nothing that is typed, and stores nothing",
+  gwt({
+    id: "PW-PRIV-005",
+    given: "the About page's search box",
+    when: [
+      "a search with an unusual word is typed, and the box shows the page found",
+      "the link is followed",
+    ],
+    then: [
+      "no request made, on either page, carries the word (in its address, body or headers)",
+      "the new page's address holds only the group chosen, not the search",
+      "nothing is kept in the browser's local or session storage",
+      "no cookie is set",
+    ],
+  }),
+  async ({ page, context, coverage }) => {
+    const WORD = "quixotic";
+    const requests = record(page);
+    await page.goto("/en/about/");
+    const box = page.getByRole("searchbox", { name: t("en", "search.label"), exact: true });
+    await box.pressSequentially(`${WORD} pensioners`);
+    const link = page.locator('[data-search="link"]');
+    await expect(link).toBeVisible();
+    await coverage.flush();
+    await link.click();
+    await page.waitForURL(/explore/);
+    await page.waitForLoadState("networkidle");
+    expect(page.url()).not.toContain(WORD);
+    expect(requests.filter((r) => carries(r, WORD)).map((r) => r.url())).toEqual([]);
+    expect(await storage(page)).toEqual({ local: [], session: [] });
+    expect(await context.cookies()).toEqual([]);
+  },
+);
+
+test(
   "the theme is the only thing kept, under one key",
   gwt({
     id: "PW-PRIV-003",

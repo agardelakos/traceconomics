@@ -40,6 +40,9 @@
 //     <nav> in pages (navigation comes from components); breadcrumb markup only in its component.
 // 13. UI rules on the built pages: a page inside a section of a topic for one country shows the
 //     bar's third row once, with one item marked as the page being read.
+// 14. The page finder's word lists (/search/<language>.json): every page they can send a reader to
+//     was built in that language and has a name to show, and every setting they can make is one
+//     Explore offers.
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative, dirname, resolve } from "node:path";
@@ -55,6 +58,7 @@ import {
   visible,
 } from "../src/lib/twin-terms.mjs";
 import { finalN } from "../src/lib/final-n.mjs";
+import { listProblems } from "../src/lib/pagefinder/wordlist.mjs";
 import { isInnerPage, sourceProblems, stripProblems } from "../src/lib/ui-rules.mjs";
 import {
   compare as compareFigures,
@@ -429,6 +433,20 @@ if (existsSync(dist)) {
   }
   if (inner === 0) fail("no built page inside a section: the strip rule (13) checked nothing");
 }
+
+// 14. The page finder's word lists.
+if (existsSync(dist))
+  for (const lang of ["el", "en"]) {
+    const file = join(dist, "search", `${lang}.json`);
+    if (!existsSync(file)) {
+      fail(`search/${lang}.json was not built`);
+      continue;
+    }
+    /** @type {import("../src/lib/pagefinder/types").WordList} */
+    const list = readJson(file);
+    for (const p of listProblems(list, (page) => built(`${lang}/${page === "/" ? "" : page}`)))
+      fail(`search/${lang}.json ${p}`);
+  }
 
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);

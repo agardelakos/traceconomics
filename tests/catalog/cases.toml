@@ -612,3 +612,88 @@ selenium = ["SEL-M5-019"]
 title = "the data page describes the topic's files for search engines, naming every publisher"
 playwright = ["PW-M5-020"]
 selenium = ["SEL-M5-020"]
+
+[TC-SEARCH-001]
+title = "typing names the page that answers, with nothing to press"
+playwright = ["PW-SEARCH-001"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-002]
+title = "Enter opens the page found, with its settings made"
+playwright = ["PW-SEARCH-002"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-003]
+title = "a page that only comes near says why, and Enter doesn't rush past it"
+playwright = ["PW-SEARCH-003"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-004]
+title = "another country gets the list of countries, not a page about Greece"
+playwright = ["PW-SEARCH-004"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-005]
+title = "a year that changes nothing is given back as not used"
+playwright = ["PW-SEARCH-005"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-006]
+title = "nothing found: ways on, and an email only the reader can send"
+playwright = ["PW-SEARCH-006"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-007]
+title = "the search's word list is fetched when the box is first used, and once"
+playwright = ["PW-SEARCH-007"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-008]
+title = "a word list that doesn't load is said, and can be tried again"
+playwright = ["PW-SEARCH-008"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-009]
+title = "by keyboard: Tab reaches the search's answer, Escape closes it and keeps the text"
+playwright = ["PW-SEARCH-009"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-010]
+title = "a click elsewhere closes the search's answer"
+playwright = ["PW-SEARCH-010"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-011]
+title = "a screen reader is told the search's answer once, when the typing stops"
+playwright = ["PW-SEARCH-011"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-012]
+title = "on a phone the search box is the menu's first item, and its answer sits in the menu"
+playwright = ["PW-SEARCH-012"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-013]
+title = "the search box and its answer fit at every width, in each language"
+playwright = ["PW-SEARCH-013"]
+why = "the search box is tested in the primary suite only"
+
+[TC-SEARCH-014]
+title = "the search's open answer passes the accessibility check"
+playwright = ["PW-SEARCH-014"]
+why = "the search box is tested in the primary suite only"
+
+[TC-PRIV-005]
+title = "the search box sends nothing that is typed, and stores nothing"
+playwright = ["PW-PRIV-005"]
+why = "the search box is tested in the primary suite only"
+
+[TC-NOJS-008]
+title = "without scripts, the search box stays hidden"
+playwright = ["PW-NOJS-007"]
+why = "the search box is tested in the primary suite only"
+
+[TC-HOST-007]
+title = "the search box answers without breaking the Content Security Policy"
+playwright = ["PW-HOST-007"]
+why = "the search box is tested in the primary suite only"

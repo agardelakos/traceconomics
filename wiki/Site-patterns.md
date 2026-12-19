@@ -13,7 +13,7 @@ without doing anything), **checked** (the build fails without it), or **written 
 
 | Level        | Where                                                                                                                   | Built by                                                        |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Header       | every page: Home, Topics and Countries (each with a quick list), Glossary, Data, About                                  | `site/src/components/SiteHeader.astro`                          |
+| Header       | every page: Home, Topics and Countries (each with a quick list), Glossary, Data, About, and the search box              | `site/src/components/SiteHeader.astro`, `PageSearch.astro`      |
 | The bar      | a country's pages: the country, then a tab for each of its topics; a topic's page across countries: one tab per country | `CountryBar.astro`, `TopicBar.astro`                            |
 | Section tabs | a topic's pages for one country: its sections (Overview, Method, …)                                                     | `CountryBar.astro`, from `sections` in `site/src/lib/topics.ts` |
 | The strip    | a page inside a section (a method option, a check, a question): every page of that section                              | `CountryBar.astro`, from `site/src/lib/strips.ts`               |
@@ -52,6 +52,25 @@ link).
   About.
 - **Don't** on a country's pages: the bar already says where the reader is.
 - **Accessibility:** a `<nav>` named "Breadcrumb" in the reader's language.
+
+### PageSearch
+
+`site/src/components/PageSearch.astro`, script `site/src/scripts/page-search.ts`: the header's search
+box. It matches what is typed to one page of the site, with its settings, as it is typed; there is no
+button. It searches page names, groups, settings and subjects, not the pages' text.
+
+- **What is typed stays in the browser.** The word list, one file per language, is fetched when the
+  box is first used; what is typed is sent nowhere. The email it offers when nothing is found opens
+  in the reader's own mail program.
+- **It never passes a near miss off as an answer.** A page that only comes near shows the reason
+  first; another country gets the list of countries, never a page about Greece; a year that changes
+  nothing is said. Enter opens a page only when it is the answer.
+- **The word list is made from the build** (`site/src/lib/pagefinder/wordlist.mjs`): menu labels, page
+  titles, group names and glossary terms, so a new page is found by its name with nothing to add. Words
+  the site doesn't use itself go in `synonyms.mjs` beside it.
+- **Accessibility:** a `<search>` landmark; the answer is read out once the typing stops, not after
+  every letter; last in the menu's row on a wide screen and first in the phone's menu, in the page's
+  order as well as on the screen. Without a script it isn't shown.
 
 ### JumpLinks
 
@@ -124,6 +143,7 @@ charts set their own sizes and colours; that is data, not layout.
 | No `<nav>` in a page: navigation comes from components                                                                 | site check 12                                                                  |
 | The breadcrumb only from its component                                                                                 | site check 12                                                                  |
 | Every page inside a section shows the strip once, with one item marked                                                 | the build (`strips.ts`), then site check 13 on the built pages                 |
+| Every page the search box can lead to was built, every setting it makes is one Explore offers                          | site check 14 (`site/src/lib/pagefinder/wordlist.mjs`)                         |
 | A section with inner pages is declared, and has a row                                                                  | the build; Vitest (`site/src/lib/strips.test.ts`)                              |
 
 Each rule is shown failing on a bad example and passing on a good one in Vitest
