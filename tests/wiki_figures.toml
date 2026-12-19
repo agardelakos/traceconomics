@@ -28,10 +28,10 @@
 "2010" = "the first month of the published series, a fact about the published data"
 
 ["How-a-release-goes-live"]
-"2026" = "history: when the Januaries were replayed, and the last of them"
-"2015" = "history: the first January replayed"
-"1.1e-4" = "history: the replay's measured miss for a correct January"
-"1.0e-4" = "history: the replay's measured miss for last year's basket kept"
+"2026" = "the last January the replay covers"
+"2015" = "the first January the replay covers"
+"1.1e-4" = "the replay's measured miss for a correct January"
+"1.0e-4" = "the replay's measured miss for last year's basket kept"
 
 ["Ratchets-and-docs-as-code"]
 "9" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
@@ -49,5 +49,3 @@
 ["Test-strategy"]
 "2.2" = "the standard's version, WCAG 2.2"
 "11" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
-"73.9%" = "history: the Python coverage first measured, 2026-11-07"
-"97.4%" = "history: the Python coverage measured when it reached the floor, 2026-11-07"

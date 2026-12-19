@@ -184,6 +184,12 @@ Site:
   Stylelint and site checks 12 and 13 enforce them.
 - Ask before changing layout, navigation or wording: those need a maintainer's agreement in an issue.
 
+Wiki (`wiki/`):
+
+- State how things are now and why. No history, earlier versions, or accounts of trials and errors
+  ("at first", "we found", "since <date>"); when something changes, rewrite the text. A measured
+  result stays only where it is the reason for a rule.
+
 ## Never touch or do
 
 - Files in `tests/fixtures/` (any change breaks `tests/test_fixtures.py` and their provenance), even
