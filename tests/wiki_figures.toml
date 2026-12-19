@@ -45,6 +45,7 @@
 "2.5.8" = "a WCAG success criterion's number"
 "12" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
 "13" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
+"14" = "a site check's number; the Checks page lists every check by its number, read from site/scripts/checks.mjs"
 
 ["Test-strategy"]
 "2.2" = "the standard's version, WCAG 2.2"

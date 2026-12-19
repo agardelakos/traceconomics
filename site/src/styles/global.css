@@ -237,6 +237,45 @@ main {
   font: inherit;
   cursor: pointer;
 }
+/* PageSearch: the box in the header's menu, with its answer below it. */
+.page-search {
+  flex: 1 1 280px; /* at 900px the Greek menu leaves a little more than this */
+  max-width: 340px;
+  margin-left: auto;
+}
+.page-search search {
+  display: block;
+  position: relative;
+}
+.page-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.page-search-field svg {
+  position: absolute;
+  left: var(--space-3);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.page-search-field input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  padding-left: calc(var(--space-6) + var(--space-1));
+}
+.page-search-panel {
+  padding: var(--space-3);
+  overflow-wrap: break-word;
+}
+.page-search-panel p {
+  margin: 0;
+}
+.page-search-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h);
+  font-weight: var(--weight-semibold);
+}
 .menu-settings fieldset {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-m);
@@ -314,8 +353,24 @@ main {
   .nav-list .nav-all {
     display: none;
   }
+  .page-search {
+    flex: none;
+    max-width: none;
+    margin: 0 0 var(--space-2);
+  }
 }
 @media (width >= 900px) {
+  /* Over the page, so nothing below moves as the answer changes. */
+  .page-search-panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 5;
+    margin-top: var(--space-1);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-1);
+  }
   .menu-button,
   .menu-settings {
     display: none !important;

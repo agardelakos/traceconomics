@@ -5,6 +5,7 @@ package-lock.json
 # Served byte for byte as written (headers, security.txt, scripts that site checks read).
 public/
 # Generated.
+src/lib/pagefinder/parity.json
 dist/
 coverage/
 test-results/

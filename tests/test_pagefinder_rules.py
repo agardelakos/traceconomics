@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
-from pagefinder import rules  # a package beside this file
+from pagefinder import parity, rules  # a package beside this file
 
 pytestmark = pytest.mark.unit
 
@@ -440,3 +440,20 @@ def test_everyday_searches_on_the_real_site(questions, status, page):
         assert (answer["status"], answer.get("page")) == (status, page), question
         if status == "not_available":
             assert answer["reason"] == "topic", question
+
+
+@pytest.mark.repository
+def test_the_sites_copy_is_held_to_these_rules() -> None:
+    """PY-PF-058: the saved answers the site's search box is checked against are these rules' own
+
+    Given the file the site's tests compare their copy of the rules with
+    When its questions are asked of the rules here, with the word list saved in it
+    Then it names this version of the rules
+    And every saved answer is the one the rules give
+    """
+    saved = json.loads((rules.ROOT / "site/src/lib/pagefinder/parity.json").read_text(encoding="utf-8"))
+    assert saved["rules_version"] == rules.VERSION, "run tests/pagefinder/parity.py"
+    finder = parity.finder_from(saved)
+    assert len(saved["answers"]) > 900
+    different = [q for q, answer in saved["answers"] if finder.find(q) != answer]
+    assert different == []

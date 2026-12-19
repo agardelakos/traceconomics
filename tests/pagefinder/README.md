@@ -15,6 +15,7 @@ any model exists, and the first finder: rules, no model.
 | `catalog.py`, `catalog.json` | Every answer a finder may give, read from a built site (never typed) |
 | `cases.py`, `cases/*.toml` | The evaluation set: hand-written questions, each with its one right answer |
 | `rules.py`, `synonyms.toml` | The rule-based finder: the baseline, no model; words read from the site, only the rest in `synonyms.toml` |
+| `parity.py` | Saves the rules' word list and answers for the site's search box, whose TypeScript copy of the rules must give the same (`site/src/lib/pagefinder/`). Run it again when the rules change |
 | `run.py`, `results/` | Runs a finder over one split and saves every answer; runs on `test` are logged in `results/test-log.jsonl` |
 | `score.py` | Accuracy with 95% Wilson intervals per slice, test type, language, form and writer; pair consistency; a status table; with `--against`, two finders compared question by question (McNemar's exact test) |
 | `cascade.py` | Two finders' saved runs combined: the first's refusals, the second's other answers |

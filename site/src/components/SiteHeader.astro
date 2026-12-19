@@ -13,9 +13,11 @@
 //
 // On a phone the navigation and the settings fold into one menu button. The menu is a popover,
 // so it opens without a script; on wider screens the same element is shown in the page as a row.
-// The theme controls need a script, so they stay hidden until it runs (scripts/theme.ts).
+// The search box is the menu's last item on a wide screen and its first on a phone (PageSearch).
+// The theme controls and the search need a script, so they stay hidden until it runs.
 import { href, isOffered, t, type Lang } from "../lib/i18n";
 import { flag } from "../lib/flags";
+import PageSearch from "./PageSearch.astro";
 import { countries, countryHref, TOPICS, topicHref } from "../lib/topics";
 
 interface Props {
@@ -285,6 +287,7 @@ const check =
           </a>
         </li>
       ))}
+      <PageSearch lang={lang} />
     </ul>
     <div class="menu-settings container" data-role="theme" hidden>
       <fieldset>
@@ -302,5 +305,7 @@ const check =
 
 <script>
   import { start } from "../scripts/theme";
+  import { startPageSearch } from "../scripts/page-search";
   start([...document.querySelectorAll<HTMLElement>('[data-role="theme"]')]);
+  startPageSearch(document.querySelector<HTMLElement>("[data-page-search]")!);
 </script>

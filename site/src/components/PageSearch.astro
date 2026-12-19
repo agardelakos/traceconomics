@@ -1,0 +1,86 @@
+---
+// The header's search box: type, and it names the page that answers (scripts/page-search.ts; the
+// rules are in lib/pagefinder/). An item of the header's menu: last in the row on a wide screen,
+// first in the phone's menu. Hidden until its script runs.
+import { href, t, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const config = {
+  lang,
+  list: `/search/${lang}.json`,
+  // The script makes the link when nothing is found, so no page carries the address unasked.
+  mail: "support@traceconomics.com",
+  text: {
+    label: t(lang, "search.label"),
+    closest: t(lang, "search.closest"),
+    product: t(lang, "search.product"),
+    region: t(lang, "search.region"),
+    period: t(lang, "search.period"),
+    group: t(lang, "search.group"),
+    // Filled in by the script, so the {name} stays.
+    country: t(lang, "search.country", { country: "{country}" }),
+    unused: t(lang, "search.unused", { text: "{text}" }),
+  },
+};
+// The sentences with links in them: the text around each {name} and the link that replaces it.
+const LINKS: Record<string, { to: string; text: string }> = {
+  topics: { to: href(lang, "topics"), text: t(lang, "search.nothing.topics") },
+  glossary: { to: href(lang, "glossary"), text: t(lang, "search.nothing.glossary") },
+  countries: { to: href(lang, "countries"), text: t(lang, "search.countries.link") },
+};
+const KEEP = Object.fromEntries(Object.keys(LINKS).map((k) => [k, `{${k}}`]));
+const parts = (key: string) => t(lang, key, KEEP).split(/\{(\w+)\}/);
+---
+
+<li class="page-search" data-page-search={JSON.stringify(config)} hidden>
+  <search>
+    <div class="page-search-field">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+        <path d="M12 12l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <input
+        type="search"
+        data-search="input"
+        aria-label={t(lang, "search.label")}
+        placeholder={t(lang, "search.label")}
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        maxlength="200"
+      />
+    </div>
+    <div class="page-search-panel" data-search="panel" hidden>
+      <p data-search="message" hidden></p>
+      <a class="page-search-link" data-search="link" href={href(lang)} hidden></a>
+      <p class="small muted" data-search="unused" hidden></p>
+      <p data-search="countries" hidden>
+        {parts("search.countries").map((s, i) =>
+          i % 2 ? <a href={LINKS[s].to}>{LINKS[s].text}</a> : s,
+        )}
+      </p>
+      <div data-search="nothing" hidden>
+        <p>
+          {parts("search.nothing").map((s, i) =>
+            i % 2 ? <a href={LINKS[s].to}>{LINKS[s].text}</a> : s,
+          )}
+        </p>
+        <p>
+          <a data-search="mail" href={href(lang, "about")}>
+            {t(lang, "search.mail")}
+          </a>
+        </p>
+      </div>
+      <div data-search="failed" hidden>
+        <p>{t(lang, "search.failed")}</p>
+        <button type="button" class="button" data-search="retry">
+          {t(lang, "chart.retry")}
+        </button>
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" data-search="status"></p>
+  </search>
+</li>
