@@ -9,6 +9,9 @@ This file is binding for every contribution, by a person or with the help of a t
 pages (architecture, design principles, adding a source, test strategy) are in the
 [wiki](https://github.com/agardelakos/traceconomics/wiki). The wiki's pages are kept in
 [`wiki/`](wiki/) and copied to the wiki automatically: to change one, send a pull request.
+A wiki page says how things are now and why, not how they came to be: no history, no earlier
+versions, no accounts of trials and errors. When something changes, rewrite the text rather than
+adding to it. A measured result stays only where it is the reason for a rule.
 
 Everyone taking part in the project follows the [code of conduct](CODE_OF_CONDUCT.md).
 

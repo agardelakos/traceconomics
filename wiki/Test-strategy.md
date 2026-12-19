@@ -213,9 +213,7 @@ Both totals take the same colours: red below <!-- gen: value tests/coverage/over
 yellow from there, green from <!-- gen: value tests/coverage/overview.py GOOD % -->95%<!-- /gen -->. The site's figure fails its
 build below <!-- gen: value site/scripts/coverage-options.mjs FLOOR % -->90%<!-- /gen -->, and the Python run
 below <!-- gen: value tests/coverage/overview.py RATCHET % -->90%<!-- /gen --> (`RATCHET` in `tests/coverage/overview.py`). That
-Python floor is a **ratchet**: when coverage was first measured, on 2026-11-07, the total was
-73.9%, so the run failed below that baseline instead; it was raised as tests were added, never
-lowered to pass a run, and reached the site's floor the same day (measured at 97.4%).
+Python floor is a **ratchet**: it may be raised as tests are added, never lowered to pass a run.
 
 CI's `coverage` job writes the split on the run's page and keeps the Python HTML report (artifact
 `python-coverage`, each line showing the layers and tests that ran it; the site's is `site-coverage`); on
