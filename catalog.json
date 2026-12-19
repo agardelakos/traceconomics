@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "5886451b01b9af33e930f09f1914bbefc1fb36de",
- "generated": "2026-12-19T11:30:23Z",
+ "commit": "6292baa5884b0680ff2bd32f84065ac54a5104a5",
+ "generated": "2026-12-19T18:27:56Z",
  "missing": [],
  "cases": [
   {
@@ -20775,11 +20775,35 @@
    "layer": "unit"
   },
   {
+   "id": "PY-PF-050",
+   "suite": "pytest",
+   "title": "The page-list check passes on the build its catalog came from and fails, saying to retrain, when a page is gone",
+   "file": "tests/test_pagefinder_catalog.py",
+   "line": 129,
+   "node": "tests/test_pagefinder_catalog.py::test_the_page_list_check_fails_on_a_removed_page",
+   "given": [
+    "a catalog saved from a made-up build, and a second build of the same site without its glossary page"
+   ],
+   "when": [
+    "catalog.py --compare checks each build against the saved catalog"
+   ],
+   "then": [
+    "the first exits 0 with no difference; the second exits 1, names the page as only in the saved catalog, and says the page list changed and the finder needs retraining"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-PF-005",
    "suite": "pytest",
    "title": "The catalog's fixed Explore settings are the ones the page's script reads",
    "file": "tests/test_pagefinder_catalog.py",
-   "line": 129,
+   "line": 152,
    "node": "tests/test_pagefinder_catalog.py::test_explore_constants_match_the_page_script",
    "given": [
     "the site's Explore script"
@@ -20803,7 +20827,7 @@
    "suite": "pytest",
    "title": "An answer's shape is checked: statuses, pages from the catalog, reasons from the list, settings' types",
    "file": "tests/test_pagefinder_catalog.py",
-   "line": 147,
+   "line": 170,
    "node": "tests/test_pagefinder_catalog.py::test_answer_shapes_are_checked",
    "given": [
     "answers of every status, well and badly formed"
@@ -20827,7 +20851,7 @@
    "suite": "pytest",
    "title": "Two answers are the same when only the order of their groups differs, and not otherwise",
    "file": "tests/test_pagefinder_catalog.py",
-   "line": 174,
+   "line": 197,
    "node": "tests/test_pagefinder_catalog.py::test_answers_compare_groups_as_sets",
    "given": [
     "answers that differ in group order, in a group, in a setting, in status or in reason"
@@ -20965,6 +20989,177 @@
    "problems": [],
    "named": false,
    "layer": "unit"
+  },
+  {
+   "id": "PY-PF-040",
+   "suite": "pytest",
+   "title": "A run with the reference's score passes, also with other answers that cost nothing, and a better slice is noted",
+   "file": "tests/test_pagefinder_gate.py",
+   "line": 61,
+   "node": "tests/test_pagefinder_gate.py::test_a_run_no_worse_than_its_reference_passes",
+   "given": [
+    "a reference run and three runs on the same questions: identical, one wrong answer changed to another wrong answer, one wrong answer now right"
+   ],
+   "when": [
+    "each is held to the reference"
+   ],
+   "then": [
+    "all three pass; the second notes the question whose answer moved, the third notes the better slice and the better overall count"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-041",
+   "suite": "pytest",
+   "title": "One more wrong answer in one slice fails the gate and names the slice, even when another slice gains as much",
+   "file": "tests/test_pagefinder_gate.py",
+   "line": 83,
+   "node": "tests/test_pagefinder_gate.py::test_a_worse_slice_fails_the_gate",
+   "given": [
+    "a reference run and a run that loses one question in slice b and gains one in slice a, so the overall count is the same"
+   ],
+   "when": [
+    "it is held to the reference, and the gate's command is run on it"
+   ],
+   "then": [
+    "the gate fails naming slice b's count against the reference's, notes slice a, and the command exits 1"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-042",
+   "suite": "pytest",
+   "title": "The gate's command exits 0 on a run like its reference and 1 on a worse one, and says why",
+   "file": "tests/test_pagefinder_gate.py",
+   "line": 98,
+   "node": "tests/test_pagefinder_gate.py::test_the_gate_command_exits_one_on_a_regression",
+   "given": [
+    "a reference file and two run files: the same, and one with a slice worse"
+   ],
+   "when": [
+    "gate.py is run on each with --reference"
+   ],
+   "then": [
+    "the first exits 0 and prints \"passed\"; the second exits 1 and prints the failed slice"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-043",
+   "suite": "pytest",
+   "title": "Another finder version, another split, a question added, or a question's answer edited fails the gate",
+   "file": "tests/test_pagefinder_gate.py",
+   "line": 116,
+   "node": "tests/test_pagefinder_gate.py::test_another_finder_or_question_set_needs_a_new_reference",
+   "given": [
+    "a reference run and runs that differ from it in the finder's version, the split, one extra question, and one question's expected answer"
+   ],
+   "when": [
+    "each is held to the reference"
+   ],
+   "then": [
+    "each fails with one problem saying what differs, and none is scored against the reference"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-044",
+   "suite": "pytest",
+   "title": "A malformed answer fails the gate even when the score holds",
+   "file": "tests/test_pagefinder_gate.py",
+   "line": 143,
+   "node": "tests/test_pagefinder_gate.py::test_a_malformed_answer_fails_the_gate",
+   "given": [
+    "a reference run and a run with the same answers in which one wrong answer is marked malformed"
+   ],
+   "when": [
+    "it is held to the reference"
+   ],
+   "then": [
+    "the gate fails naming that question"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-045",
+   "suite": "pytest",
+   "title": "run.py hands --device and --dtype to the Qwen finder, cuda and bfloat16 by default, and the result records the finder's version",
+   "file": "tests/test_pagefinder_gate.py",
+   "line": 156,
+   "node": "tests/test_pagefinder_gate.py::test_the_runner_hands_the_device_to_the_qwen_finder",
+   "given": [
+    "a stand-in for the Qwen finder module (no PyTorch needed) that records its arguments and refuses every question"
+   ],
+   "when": [
+    "run.py runs the dev split with --finder qwen, once with --device cpu --dtype float32 and once without either"
+   ],
+   "then": [
+    "the finder gets cpu and float32, then cuda and bfloat16, with the model folder given, and the result file names the stand-in's version"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-PF-046",
+   "suite": "pytest",
+   "title": "Each recorded reference is the cascade of the saved rules and CPU float32 Qwen runs, on the evaluation set as it stands",
+   "file": "tests/test_pagefinder_gate.py",
+   "line": 191,
+   "node": "tests/test_pagefinder_gate.py::test_the_recorded_references_are_the_cpu_cascade_on_todays_set",
+   "given": [
+    "the reference named in gate.py for the split, and the rules and Qwen runs its name points to, saved beside it"
+   ],
+   "when": [
+    "the two runs are combined again, and the reference is compared with the evaluation set and held to itself"
+   ],
+   "then": [
+    "the combination is the reference byte for byte, its finder is the rules then Qwen on a CPU in float32, it holds every case of that split with today's expected answers, has no malformed answer, and passes its own gate"
+   ],
+   "notes": "",
+   "examples": [
+    "dev",
+    "test"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
   },
   {
    "id": "PY-PF-031",
@@ -21115,7 +21310,7 @@
    "suite": "pytest",
    "title": "Greek with or without accents and the common Greeklish spellings reduce to one skeleton",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 130,
+   "line": 148,
    "node": "tests/test_pagefinder_rules.py::test_skeleton_merges_greek_greeklish_and_accents",
    "given": [
     "one word in Greek, Greek without accents, and three Greeklish spellings"
@@ -21139,7 +21334,7 @@
    "suite": "pytest",
    "title": "Two words match when equal, a Greek ending apart, plural, or one typo apart, and not otherwise",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 145,
+   "line": 163,
    "node": "tests/test_pagefinder_rules.py::test_words_match_by_ending_and_typo_but_not_by_resemblance",
    "given": [
     "pairs of words: inflections, a plural, a typo, two different words alike in letters, and short words"
@@ -21163,7 +21358,7 @@
    "suite": "pytest",
    "title": "A phrase matches its words in order, at most three words apart, never across a negator, and \"=\" words exactly",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 161,
+   "line": 179,
    "node": "tests/test_pagefinder_rules.py::test_phrases_match_in_order_within_a_gap_and_respect_negation",
    "given": [
     "phrases and questions where the words are in order, too far apart, reversed, or split by \"without\""
@@ -21185,18 +21380,18 @@
   {
    "id": "PY-PF-016",
    "suite": "pytest",
-   "title": "The lexicon takes group names, glossary terms, method titles and topic titles from the site",
+   "title": "The lexicon takes group names, glossary terms, method titles, page titles and menu labels from the site",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 177,
+   "line": 195,
    "node": "tests/test_pagefinder_rules.py::test_lexicon_is_read_from_the_site",
    "given": [
-    "a made-up site with group labels in two languages, glossary entries, a method option and a topic page"
+    "a made-up site with group labels in two languages, glossary entries, a method option, a topic page and a menu label"
    ],
    "when": [
     "its lexicon is loaded"
    ],
    "then": [
-    "each label, term, term part, Greek form and title is a phrase for its target, and a three-letter one-word label is left out"
+    "each label, term, term part, Greek form, title and menu label is a phrase or name for its target, and a three-letter one-word label is left out"
    ],
    "notes": "",
    "examples": [],
@@ -21211,7 +21406,7 @@
    "suite": "pytest",
    "title": "Another country, the future, an uncovered subject, a missing group, a region and an early year get their status and reason",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 197,
+   "line": 216,
    "node": "tests/test_pagefinder_rules.py::test_out_of_scope_questions",
    "given": [
     "made-up questions outside what the site answers"
@@ -21244,7 +21439,7 @@
    "suite": "pytest",
    "title": "My own goes to the calculator, which group to the groups page, what is to the glossary, how/why to the method, a title to its page",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 230,
+   "line": 249,
    "node": "tests/test_pagefinder_rules.py::test_the_kind_of_question_picks_the_page",
    "given": [
     "made-up questions of each kind"
@@ -21285,7 +21480,7 @@
    "suite": "pytest",
    "title": "Explore's answer has exactly the groups and settings named, defaults left out",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 261,
+   "line": 280,
    "node": "tests/test_pagefinder_rules.py::test_explore_gets_the_named_groups_and_settings",
    "given": [
     "made-up questions naming groups and settings, Greeklish, a negated setting, Explore's own default groups, and none"
@@ -21317,7 +21512,7 @@
    "suite": "pytest",
    "title": "Chatter, noise and numbers are not questions; a real question with instructions gets the real question's answer",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 284,
+   "line": 303,
    "node": "tests/test_pagefinder_rules.py::test_no_question_or_instructions",
    "given": [
     "made-up chatter, noise, only numbers, only punctuation, and a question followed by instructions naming a page"
@@ -21347,7 +21542,7 @@
    "suite": "pytest",
    "title": "Every phrase in the real lexicon points at a page, group or setting value the real catalog has",
    "file": "tests/test_pagefinder_rules.py",
-   "line": 308,
+   "line": 327,
    "node": "tests/test_pagefinder_rules.py::test_the_real_lexicon_points_only_at_real_answers",
    "given": [
     "the site's sources, the committed catalog and synonyms.toml"
@@ -21356,7 +21551,7 @@
     "the lexicon is loaded"
    ],
    "then": [
-    "every group target is one of Explore's groups (or every fifth), every setting a real non-default value, every page in the catalog, every Explore group named by the site, and every glossary page and method option reachable"
+    "every group target is one of Explore's groups (or several at once: every fifth, every type with children), every setting a real non-default value, every page in the catalog, every Explore group named by the site, and every glossary page and method option reachable"
    ],
    "notes": "",
    "examples": [],
@@ -21365,6 +21560,175 @@
    "problems": [],
    "named": false,
    "layer": "repository"
+  },
+  {
+   "id": "PY-PF-055",
+   "suite": "pytest",
+   "title": "A menu label, an everyday word or a place typed alone finds its page; a product's price gets the closest page, not the answer",
+   "file": "tests/test_pagefinder_rules.py",
+   "line": 351,
+   "node": "tests/test_pagefinder_rules.py::test_a_few_words_typed_alone_find_their_page",
+   "given": [
+    "a made-up site, and searches of a word or two: a menu label, a word of our own list, the same with a place, only a place, families, one product, inequality, a glossary term"
+   ],
+   "when": [
+    "the finder answers"
+   ],
+   "then": [
+    "each gets its page; a Greek region and a product or subject the site only comes near are the closest page with the reason; \"families\" gives way to a household type the question names"
+   ],
+   "notes": "",
+   "examples": [
+    "Explore-answer0",
+    "economy-answer1",
+    "jobs in Crete-answer2",
+    "jobs in Greece-answer3",
+    "Crete-answer4",
+    "families-answer5",
+    "inflation for families with children-answer6",
+    "one parent families and pensioners with children-answer7",
+    "price of bread-answer8",
+    "bread for renters-answer9",
+    "what drove bread-answer10",
+    "inequality-answer11",
+    "a joke about bread-answer12",
+    "renting-answer13"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-056",
+   "suite": "pytest",
+   "title": "Every menu label and every page title of the site, typed alone in either language, finds that page",
+   "file": "tests/test_pagefinder_rules.py",
+   "line": 386,
+   "node": "tests/test_pagefinder_rules.py::test_every_menu_label_and_page_title_finds_its_page",
+   "given": [
+    "the site's menu labels and every page title in the catalog, in English and Greek"
+   ],
+   "when": [
+    "each is asked as the whole question"
+   ],
+   "then": [
+    "the answer is that page, or another page of the same title; only a glossary word that asks for figures (\"inflation\") leads to the figures"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-PF-057",
+   "suite": "pytest",
+   "title": "Everyday searches, in English, Greek and Greeklish, get a page or the plain answer that there is none",
+   "file": "tests/test_pagefinder_rules.py",
+   "line": 415,
+   "node": "tests/test_pagefinder_rules.py::test_everyday_searches_on_the_real_site",
+   "given": [
+    "short searches a reader would type, on the real site, catalog and word list"
+   ],
+   "when": [
+    "the finder answers"
+   ],
+   "then": [
+    "each gets its page; a product's price, poverty and a Greek city get the closest page; a subject the site doesn't cover gets none, with that as the reason"
+   ],
+   "notes": "",
+   "examples": [
+    "questions0-found-gr/",
+    "questions1-found-official-figures-consistency/",
+    "questions2-found-data/gr/",
+    "questions3-found-gr/official-figures-consistency/same-question/rent-change/",
+    "questions4-closest-gr/official-figures-consistency/same-question/rent-paid/",
+    "questions5-found-gr/official-figures-consistency/same-question/household-income/",
+    "questions6-found-gr/inflation-by-group/explore/",
+    "questions7-closest-gr/inflation-by-group/explore/",
+    "questions8-not_available-None"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
+  },
+  {
+   "id": "PY-PF-047",
+   "suite": "pytest",
+   "title": "Two folders whose runs differ only in the run date are the same, and the command exits 0",
+   "file": "tests/test_pagefinder_same.py",
+   "line": 43,
+   "node": "tests/test_pagefinder_same.py::test_the_same_answers_on_other_dates_are_the_same",
+   "given": [
+    "an x86 folder with a run dated 2026-12-12 and an Arm folder with the same run dated 2026-12-13, plus a test log in one of them"
+   ],
+   "when": [
+    "the folders are compared, and same.py is run on them"
+   ],
+   "then": [
+    "no difference is found, the log is left out, and the command exits 0 saying they are the same"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-048",
+   "suite": "pytest",
+   "title": "One answer that differs between the machines fails the comparison and is named, even with the same score",
+   "file": "tests/test_pagefinder_same.py",
+   "line": 59,
+   "node": "tests/test_pagefinder_same.py::test_a_moved_answer_fails_the_comparison",
+   "given": [
+    "two folders with the same run, except that one wrong answer gives another refusal reason on Arm (so both score alike)"
+   ],
+   "when": [
+    "the folders are compared, and same.py is run on them"
+   ],
+   "then": [
+    "the difference names the run and that question, and the command exits 1"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-049",
+   "suite": "pytest",
+   "title": "A run only one machine wrote, a difference outside the answers, or two empty folders fail the comparison",
+   "file": "tests/test_pagefinder_same.py",
+   "line": 78,
+   "node": "tests/test_pagefinder_same.py::test_a_missing_run_or_a_difference_outside_the_answers_fails",
+   "given": [
+    "folders where Arm lacks the cascade's run, the qwen runs differ only in the finder's version, and a pair of empty folders"
+   ],
+   "when": [
+    "each pair of folders is compared"
+   ],
+   "then": [
+    "the missing run, the differing run (said to differ outside the answers) and the empty folders are each reported"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
   },
   {
    "id": "PY-PF-022",
@@ -21533,6 +21897,108 @@
    "problems": [],
    "named": false,
    "layer": "unit"
+  },
+  {
+   "id": "PY-PF-051",
+   "suite": "pytest",
+   "title": "The ML Test Score is the lowest section's sum, not the average or the total",
+   "file": "tests/test_pagefinder_tables.py",
+   "line": 26,
+   "node": "tests/test_pagefinder_tables.py::test_the_ml_test_score_is_the_lowest_section",
+   "given": [
+    "a section worth 7 points and one worth 1.5"
+   ],
+   "when": [
+    "the score is computed"
+   ],
+   "then": [
+    "each section has its own sum",
+    "the score is 1.5"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-052",
+   "suite": "pytest",
+   "title": "A missing test, points the rubric doesn't have, or a score without a reason is refused",
+   "file": "tests/test_pagefinder_tables.py",
+   "line": 39,
+   "node": "tests/test_pagefinder_tables.py::test_a_wrong_ml_score_file_is_refused",
+   "given": [
+    "a section with a test missing, one worth 2 points, or tests without a reason"
+   ],
+   "when": [
+    "the scores are read"
+   ],
+   "then": [
+    "they are refused and the message says what is wrong"
+   ],
+   "notes": "",
+   "examples": [
+    "values0-because-6 tests",
+    "values1-because-0, 0.5 or 1",
+    "values2- -with its reason"
+   ],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-053",
+   "suite": "pytest",
+   "title": "A generated table is padded to its widest cell, numbers to the right",
+   "file": "tests/test_pagefinder_tables.py",
+   "line": 54,
+   "node": "tests/test_pagefinder_tables.py::test_a_table_is_padded_as_prettier_pads_it",
+   "given": [
+    "a header and rows of different lengths"
+   ],
+   "when": [
+    "the table is written"
+   ],
+   "then": [
+    "every line has the same width, and the right-aligned column is marked and padded on the left"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
+   "id": "PY-PF-054",
+   "suite": "pytest",
+   "title": "The finders' table compares like with like: every run is on today's test split",
+   "file": "tests/test_pagefinder_tables.py",
+   "line": 69,
+   "node": "tests/test_pagefinder_tables.py::test_every_listed_finder_answered_the_same_test_questions",
+   "given": [
+    "the saved runs the wiki's table lists"
+   ],
+   "when": [
+    "their questions and expected answers are read"
+   ],
+   "then": [
+    "every run is on the test split, with the same questions and the same expected answers as the baseline",
+    "the table has one row per run, with that run's own count of right answers"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "repository"
   },
   {
    "id": "PY-ELSTAT-001",
@@ -26585,6 +27051,7 @@
     "Home.md",
     "Household-group-methods.md",
     "How-a-release-goes-live.md",
+    "Page-finder-evaluation.md",
     "Price-index-methods.md",
     "Ratchets-and-docs-as-code.md",
     "Site-patterns.md",
@@ -26625,6 +27092,7 @@
     "Home.md",
     "Household-group-methods.md",
     "How-a-release-goes-live.md",
+    "Page-finder-evaluation.md",
     "Price-index-methods.md",
     "Ratchets-and-docs-as-code.md",
     "Site-patterns.md",
@@ -26694,6 +27162,7 @@
     "Home.md",
     "Household-group-methods.md",
     "How-a-release-goes-live.md",
+    "Page-finder-evaluation.md",
     "Price-index-methods.md",
     "Ratchets-and-docs-as-code.md",
     "Site-patterns.md",
@@ -26735,6 +27204,7 @@
     "Home.md",
     "Household-group-methods.md",
     "How-a-release-goes-live.md",
+    "Page-finder-evaluation.md",
     "Price-index-methods.md",
     "Ratchets-and-docs-as-code.md",
     "Site-patterns.md",
@@ -26775,6 +27245,7 @@
     "Home.md",
     "Household-group-methods.md",
     "How-a-release-goes-live.md",
+    "Page-finder-evaluation.md",
     "Price-index-methods.md",
     "Ratchets-and-docs-as-code.md",
     "Site-patterns.md",
@@ -26816,6 +27287,7 @@
     "Home.md",
     "Household-group-methods.md",
     "How-a-release-goes-live.md",
+    "Page-finder-evaluation.md",
     "Price-index-methods.md",
     "Ratchets-and-docs-as-code.md",
     "Site-patterns.md",
@@ -26856,6 +27328,7 @@
     "Home.md",
     "Household-group-methods.md",
     "How-a-release-goes-live.md",
+    "Page-finder-evaluation.md",
     "Price-index-methods.md",
     "Ratchets-and-docs-as-code.md",
     "Site-patterns.md",
