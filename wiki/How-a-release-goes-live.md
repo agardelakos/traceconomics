@@ -7,11 +7,8 @@ release build decides by itself whether it may go live, and how we tested that d
 **The switch.** Every build makes the decision; the setting `[release] auto_promote` says what
 happens with it: <!-- gen: auto-promote -->`off`, `shadow` and `on`<!-- /gen -->. Off, a maintainer promotes every build;
 in **shadow** mode, each build reports what it would have done and why, and a maintainer still
-promotes it; on, a build that passes the rules goes live by itself. Which one production uses is a
-deployment setting. History: production ran in shadow mode from 2026-11-20, so that its
-decisions could be compared with a maintainer's on three release days. The first showed a missing
-rule (a build that changed nothing a reader sees would have gone live); with that fixed, the switch
-was turned on on 2026-12-19.
+promotes it; on, a build that passes the rules goes live by itself.
+Production runs with the switch on.
 
 ## From a publisher's release to a build
 
