@@ -202,9 +202,10 @@ def test_the_recorded_references_are_the_cpu_cascade_on_todays_set(split):
     m = re.fullmatch(rf"(\d{{4}}-\d{{2}}-\d{{2}})-cascade-rules-(.+)-{split}\.json", ref_path.name)
     assert m, ref_path.name
     date, qwen_name = m.groups()
+    # The model's run can be older than the rules': its answers don't change with them.
+    qwen_runs = sorted(p for p in RESULTS.glob(f"????-??-??-{qwen_name}-{split}.json") if p.name[:10] <= date)
     rules_run, qwen_run = (
-        json.loads((RESULTS / f"{date}-{name}-{split}.json").read_text(encoding="utf-8"))
-        for name in ("rules", qwen_name)
+        json.loads(p.read_text(encoding="utf-8")) for p in (RESULTS / f"{date}-rules-{split}.json", qwen_runs[-1])
     )
     assert run.dumps(cascade.combine(rules_run, qwen_run)) == ref_path.read_text(encoding="utf-8")
     assert reference["finder"]["name"] == "cascade(rules>qwen)"

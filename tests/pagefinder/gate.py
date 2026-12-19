@@ -42,12 +42,12 @@ sys.path.insert(0, str(HERE.parent))
 from pagefinder import schema  # noqa: E402  (after the path line above, so the script also runs on its own)
 
 # The recorded reference for each split, in results/: the cascade (rules, then Qwen on a CPU in
-# float32) as run on the maintainer's desktop when the showcase check was set up. Each is
-# "<date>-cascade-rules-<qwen run>-<split>.json", built from "<date>-rules-<split>.json" and
-# "<date>-<qwen run>-<split>.json" beside it.
+# float32) as run on the maintainer's desktop. Each is "<date>-cascade-rules-<qwen run>-<split>.json",
+# built from "<date>-rules-<split>.json" and the latest "<qwen run>-<split>.json" up to that date,
+# beside it: new rules are combined with the model's saved answers, which they don't change.
 REFERENCES = {
-    "dev": "2026-12-12-cascade-rules-qwen-cpu-fp32-dev.json",
-    "test": "2026-12-12-cascade-rules-qwen-cpu-fp32-test.json",
+    "dev": "2026-12-19-cascade-rules-qwen-cpu-fp32-dev.json",
+    "test": "2026-12-19-cascade-rules-qwen-cpu-fp32-test.json",
 }
 
 

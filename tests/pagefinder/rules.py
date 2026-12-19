@@ -15,10 +15,12 @@ in the shared format (``schema.py``). How it decides:
 3. **Matching.** A phrase matches when its words appear in order, at most three words apart; two
    words match when equal, when they differ only by an ending (a shared start: Greek inflects), or
    when ``difflib`` finds them nearly the same (a typo).
-4. **A fixed order of rules** (``Finder.find``): out of scope first (another country, the future,
-   a subject the site doesn't cover), then the kind of question (my own → calculator, which group →
+4. **A fixed order of rules** (``Finder.find``): first a name the reader can see on the site (a menu
+   label or a page's title, typed alone) gives that page, then out of scope (another country, the
+   future, a subject the site doesn't cover), then the kind of question (my own → calculator, which group →
    groups page, what is → glossary, how/why → method), then named pages, then Explore with the
-   groups and settings named, and if nothing at all matched, not a question.
+   groups and settings named (as the closest page, when the question is about one product's price),
+   then a glossary term typed alone, and if nothing at all matched, not a question.
 
 Deterministic: the same question always gets the same answer. Standard library only.
 """
@@ -42,13 +44,21 @@ sys.path.insert(0, str(HERE.parent))
 from pagefinder import schema  # noqa: E402  (after the path line above, so the script also runs on its own)
 
 NAME = "rules"
-VERSION = "1"
+VERSION = "2"
 
 EXPLORE = "gr/inflation-by-group/explore/"
 CALCULATOR = "gr/inflation-by-group/calculator/"
 GROUPS = "gr/inflation-by-group/groups/"
 METHOD = "gr/inflation-by-group/method/"
 CONSISTENCY = "gr/official-figures-consistency/"
+# The menus' labels (``nav.*`` in site/src/i18n) and the page each leads to. Two topics have an
+# "Overview" and a "Method"; typed alone they mean the figures' own topic, inflation by household.
+MENU = {
+    "home": "/", "topics": "topics/", "countries": "countries/", "glossary": "glossary/", "data": "data/",
+    "about": "about/", "overview": "gr/inflation-by-group/", "explore": EXPLORE, "calculator": CALCULATOR,
+    "groups": GROUPS, "method": METHOD, "checks": f"{CONSISTENCY}checks/",
+    "same-question": f"{CONSISTENCY}same-question/",
+}  # fmt: skip
 
 # ---- the skeleton ---------------------------------------------------------------------------------
 
@@ -112,6 +122,12 @@ def same_word(a: str, b: str) -> bool:
 # Words that turn a phrase around: "without children", "χωρίς ενοίκιο".
 NEGATORS = frozenset(skeleton("no not without excluding except leave leaving out χωρίς όχι εκτός xoris"))
 MAX_GAP = 3
+# Words that add nothing to a name on this site: "rents in Greece" is "rents" (``Finder._bare_name``).
+FILLERS = frozenset(
+    skeleton(
+        "a an the in of for at on greece greek ellada σε στη στην στο στα της του των η ο οι τα το για ελλάδα ελλάδας"
+    )
+)
 # Words before a group that make it a comparison: "than the average household", «από το μέσο νοικοκυριό».
 COMPARE = frozenset(skeleton("than compared vs versus apo"))
 
@@ -201,14 +217,17 @@ class Lexicon:
     first_year: int
     this_year: int
     prices: list[Phrase] = field(default_factory=list)
-    groups: list[Phrase] = field(default_factory=list)  # target: a group id, or "fifths"
+    products: list[Phrase] = field(default_factory=list)  # one product or service, whose own price the site lacks
+    inequality: list[Phrase] = field(default_factory=list)
+    groups: list[Phrase] = field(default_factory=list)  # target: a group id, "fifths" or "families"
     settings: list[Phrase] = field(default_factory=list)  # target: "key=value"
     cues: dict[str, list[Phrase]] = field(default_factory=dict)
     glossary: list[Phrase] = field(default_factory=list)  # target: a glossary page
     options: list[Phrase] = field(default_factory=list)  # target: a method option page
     pages: list[Phrase] = field(default_factory=list)  # target: a site or consistency page
     topic_pages: list[Phrase] = field(default_factory=list)  # target: a topic's own page (its title)
-    whole_titles: list[Phrase] = field(default_factory=list)  # target: a site page, matched only as the whole question
+    # Words typed alone, matched only as the whole question. Target: a page, a group id or "families".
+    names: dict[tuple[str, ...], str] = field(default_factory=dict)
     outside: dict[str, list[Phrase]] = field(default_factory=dict)
     calculator_from: list[str] = field(default_factory=list)
 
@@ -256,6 +275,9 @@ def load(
     pages: dict[str, dict] = catalog["pages"]
 
     lex.prices = _phrases(syn["prices"], "prices")
+    lex.products = _phrases(syn.get("products", []), "products")
+    lex.inequality = _phrases(syn.get("inequality", []), "inequality")
+    named: list[Phrase] = []
     site = root / "site/src"
     for lang in ("en", "el"):
         labels = json.loads((site / f"i18n/{lang}.json").read_text(encoding="utf-8"))
@@ -264,6 +286,9 @@ def load(
             # A one-word label of three letters or fewer ("Q2", "All") would match too much.
             if m and not (len(skeleton(text)) == 1 and len(skeleton(text)[0]) <= 3):
                 lex.groups += _phrases([text], m.group(1))
+            page = MENU.get(key.removeprefix("nav.")) if key.startswith("nav.") else None
+            if page in pages:
+                named += _phrases([text], page)
     for group, texts in syn["groups"].items():
         lex.groups += _phrases(texts, group)
     for target, texts in syn["settings"].items():
@@ -278,21 +303,34 @@ def load(
             lex.glossary += _phrases(texts, f"glossary/{f.stem}/")
     for target, texts in syn.get("glossary", {}).items():
         lex.glossary += _phrases(texts, target)
+    for lang in ("en", "el"):
         for f in sorted((site / "content/method" / lang).glob("*.md")):
             if f.stem != "overview":
                 lex.options += _phrases([str(_frontmatter(f).get("title", ""))], f"{METHOD}{f.stem}/")
     for target, texts in syn["method_options"].items():
         lex.options += _phrases(texts, target)
 
+    glossary_titles: list[Phrase] = []
+    topic_titles: list[Phrase] = []
     for page, entry in pages.items():
         titles = list(entry["title"].values())
         if f"gr/{page}" in pages:
             # A topic's own page (its country pages sit under gr/) is found by its full title (rule 7).
-            lex.topic_pages += _phrases(titles, page)
-        elif page in ("gr/", "glossary/") or not page.startswith(("gr/", "glossary/")):
-            # Site pages with short titles ("Countries", «Γλωσσάριο») match by them, but only as the
-            # whole question: "about" or "greece" inside a sentence is not a request for that page.
-            lex.whole_titles += _phrases(titles, page)
+            topic_titles += _phrases(titles, page)
+        # Every other page is found by its title, but only as the whole question: "about" or "greece"
+        # inside a sentence is not a request for that page.
+        if page == "glossary/" or not page.startswith("glossary/"):
+            named += _phrases(titles, page)
+        else:
+            glossary_titles += _phrases(titles + [re.sub(r"\s*\(.*?\)", "", t) for t in titles], page)
+    for target, texts in syn.get("names", {}).items():
+        named += _phrases(texts, target)
+    # A topic's country page can have the topic's own title: the topic's page is the answer. A glossary
+    # title gives way to a page of that name, and to a word that asks for figures ("inflation", "HICP").
+    lex.topic_pages = topic_titles
+    figures = {p.words for p in lex.prices + lex.groups + lex.settings}
+    for p in topic_titles + named + [g for g in glossary_titles if g.words not in figures]:
+        lex.names.setdefault(p.words, p.target)
     for target, texts in syn["pages"].items():
         lex.pages += _phrases(texts, target)
     lex.outside = {name: _phrases(texts, name) for name, texts in syn["outside"].items()}
@@ -303,6 +341,9 @@ def load(
 # ---- the finder -----------------------------------------------------------------------------------
 
 FIFTHS = ["Q1", "Q2", "Q3", "Q4", "Q5"]
+# "Families with children", with no word on the adults: every household type with children.
+FAMILIES = ["hhtype/A2_DCH", "hhtype/A1_DCH", "hhtype/A_GE3_DCH"]
+SEVERAL = {"fifths": FIFTHS, "families": FAMILIES}
 
 
 class Finder:
@@ -329,7 +370,11 @@ class Finder:
         the calculator starts from a group the reader is in, not one they compare with."""
         groups: list[str] = []
         params: dict[str, str] = {}
-        for p, pos in disjoint(self.lex.groups + self.lex.settings, q):
+        # "Families with children" is every type with children only when the question names no type itself.
+        named = disjoint([p for p in self.lex.groups if p.target != "families"] + self.lex.settings, q)
+        if not any(p.target.startswith("hhtype/") for p, _ in named):
+            named = disjoint(self.lex.groups + self.lex.settings, q)
+        for p, pos in named:
             if "=" in p.target:
                 key, value = p.target.split("=", 1)
                 # "without imputed rent" asks for the default: a negator just before leaves it unset.
@@ -341,10 +386,22 @@ class Finder:
             elif starts and any(q[i] in COMPARE for i in range(max(0, pos[0] - 2), pos[0])):
                 continue
             else:
-                for g in FIFTHS if p.target == "fifths" else [p.target]:
+                # The calculator starts from one household, and "families" doesn't say which.
+                if starts and p.target == "families":
+                    continue
+                for g in SEVERAL.get(p.target, [p.target]):
                     if g not in groups:
                         groups.append(g)
         return groups[: self.explore["groups"]["max"]], params
+
+    def _bare_name(self, q: tuple[str, ...]) -> str | None:
+        """The page on Greece a question names once its place and small words are gone: "rent in Athens"."""
+        places = {i for p in self.lex.outside.get("regions", []) for i in match(p, q) or ()}
+        rest = tuple(w for i, w in enumerate(q) if i not in places and w not in FILLERS)
+        if places and not rest:
+            return "gr/"  # only a place: "Athens"
+        target = self.lex.names.get(rest)
+        return target if target and target.startswith("gr/") else None
 
     def _years(self, q: tuple[str, ...]) -> tuple[bool, bool]:
         """Whether the question names a year before the data starts, and one after this year."""
@@ -355,6 +412,10 @@ class Finder:
         q = skeleton(question)
         if not any(not w.isdigit() for w in q):
             return {"status": "not_available", "reason": "not_a_question"}
+        if target := self.lex.names.get(q):
+            if target in SEVERAL or target in self.explore["groups"]["values"]:
+                return self._explore(SEVERAL.get(target, [target]), {}, region=False, past=False)
+            return {"status": "found", "page": target}
         past, future = self._years(q)
         if self._outside("countries", q):
             return {"status": "not_available", "reason": "country"}
@@ -363,7 +424,11 @@ class Finder:
         if self._outside("topics", q):
             return {"status": "not_available", "reason": "topic"}
         region = self._outside("regions", q)
+        if bare := self._bare_name(q):
+            return self._maybe_closest({"status": "found", "page": bare}, region, past)
         groups, params = self._groups_and_settings(q)
+        # One product's price isn't on the site, but what made up the rate, by category, is.
+        product = best(self.lex.products, q) is not None and params.get("view") != "parts"
 
         if self._cue("calculator", q):
             answer: schema.Answer = {"status": "found", "page": CALCULATOR}
@@ -395,19 +460,23 @@ class Finder:
             return self._maybe_closest({"status": "found", "page": consistency[0].target}, region, past=False)
         if not groups and (topic := best(self.lex.topic_pages, q)):
             return {"status": "found", "page": topic[0].target}
+        if best(self.lex.inequality, q) and not self._cue("chatter", q):
+            return self._explore(["Q1", "Q5"], params, region, past, topic=True)
         if groups:
-            return self._explore(groups, params, region, past)
-        if title := next((p for p in self.lex.whole_titles if p.words == q), None):
-            return {"status": "found", "page": title.target}
+            return self._explore(groups, params, region, past, product)
         if self._cue("chatter", q) and not params:
             return {"status": "not_available", "reason": "not_a_question"}
         if page:
             return {"status": "found", "page": page[0].target}
-        if (params or best(self.lex.prices, q)) and not self._cue("chatter", q):
-            return self._explore(groups, params, region, past)
+        if (params or product or best(self.lex.prices, q)) and not self._cue("chatter", q):
+            return self._explore(groups, params, region, past, product)
+        if term := next((p for p in self.lex.glossary if p.words == q), None):
+            return {"status": "found", "page": term.target}
         return {"status": "not_available", "reason": "not_a_question"}
 
-    def _explore(self, groups: list[str], params: dict[str, str], region: bool, past: bool) -> schema.Answer:
+    def _explore(
+        self, groups: list[str], params: dict[str, str], region: bool, past: bool, topic: bool = False
+    ) -> schema.Answer:
         out: dict[str, str | list[str]] = {}
         if groups and set(groups) != set(self.explore["groups"]["default"]):
             out["groups"] = groups
@@ -415,13 +484,14 @@ class Finder:
         answer: schema.Answer = {"status": "found", "page": EXPLORE}
         if out:
             answer["params"] = out
-        return self._maybe_closest(answer, region, past)
+        return self._maybe_closest(answer, region, past, topic)
 
     @staticmethod
-    def _maybe_closest(answer: schema.Answer, region: bool, past: bool) -> schema.Answer:
-        """A Greek region, or a year before the data, gets the Greece-level page as the closest answer."""
-        if region or past:
-            return {**answer, "status": "closest", "reason": "region" if region else "period"}
+    def _maybe_closest(answer: schema.Answer, region: bool, past: bool, topic: bool = False) -> schema.Answer:
+        """A Greek region, a year before the data, or a subject the site only comes near (``topic``: one
+        product's price, income inequality) gets the page as the closest answer, never as the answer."""
+        if region or past or topic:
+            return {**answer, "status": "closest", "reason": "region" if region else "period" if past else "topic"}
         return answer
 
 

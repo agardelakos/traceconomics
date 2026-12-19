@@ -5,3 +5,5 @@
 {"date": "2026-12-12", "file": "2026-12-12-rules-test.json", "finder": "rules", "version": "1", "why": "part 3: the CPU reference for the showcase gate (the test split becomes a regression set)"}
 {"date": "2026-12-12", "file": "2026-12-12-qwen-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4-cpu", "why": "part 3: the CPU reference for the showcase gate (the test split becomes a regression set)"}
 {"date": "2026-12-12", "file": "2026-12-12-qwen-cpu-fp32-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4-cpu-fp32", "why": "part 3: float32 on a CPU, to see whether x86 and Arm agree (bf16 differed on PF-0096)"}
+{"date": "2026-12-19", "file": "2026-12-19-rules-test.json", "finder": "rules", "version": "2", "why": "rules version 2 (menu names, page titles, everyday words): the new reference for the showcase gate"}
+{"date": "2026-12-19", "file": "2026-12-19-rules-test.json", "finder": "rules", "version": "2", "why": "rules version 2 again: the first run lost PF-0012 and PF-0178, which were looked at and their cause fixed"}

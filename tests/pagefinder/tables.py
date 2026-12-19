@@ -33,14 +33,14 @@ from pagefinder import gate, score  # noqa: E402  (after the path line above, so
 
 RESULTS = HERE / "results"
 ML_TESTS = HERE / "ml_test_score.toml"
-BASELINE = "2026-12-12-rules-test.json"
+BASELINE = "2026-12-19-rules-test.json"
 # Every finder's run on the test split, in the table's order: what the table calls it, its saved run.
 # The trained Qwen model as the showcase runs it (a CPU, float32).
 FINDERS = [
     ("Rules, no model", BASELINE),
     ("**Cascade: the rules' refusals, then Qwen** (the one checked)", gate.REFERENCES["test"]),
     ("Qwen3-0.6B, trained (LoRA)", "2026-12-12-qwen-cpu-fp32-test.json"),
-    ("Cascade: the rules' refusals, then mmBERT", "2026-12-02-cascade-rules-mmbert-test.json"),
+    ("Cascade: the rules' refusals, then mmBERT", "2026-12-19-cascade-rules-mmbert-test.json"),
     ("Qwen3.6-35B, not trained for this, told the answer rules", "2026-12-02-llm-test.json"),
     ("mmBERT-small, trained", "2026-12-02-mmbert-test.json"),
 ]

@@ -78,6 +78,9 @@ or left out.
    country's page, so the answer stays right when a country is added.
 8. **Out of scope:**
    - a subject the site doesn't cover → `not_available`, reason `topic`;
+   - the price of one product or service ("price of bread"), or inequality → `closest`, reason
+     `topic`: Explore, or Explore with the poorest and richest fifths. Never `found`: overall
+     inflation isn't the price of bread;
    - a Greek region or city → `closest`, the page that answers it for Greece as a whole, with its
      settings, reason `region`;
    - another country → `not_available`, reason `country` (Greek figures for another country would
@@ -90,10 +93,15 @@ or left out.
    question's, never a page the instructions name.
 10. **Greece is the only country**, so a question that asks for figures, a method or a check
     without naming a country means Greece's page (rule 7's topic-only questions aside).
+11. **A name typed alone → the page of that name.** A menu label or a page's title, as the whole
+    question, finds that page before any other rule ("explore", "income groups"). Only a glossary
+    word that asks for figures ("inflation") leads to the figures.
 
 ## Known limits of the rule-based finder
 
 It was written by the same writer as the evaluation set and tuned on `dev`, so its score is an
-upper bound for rules, not a fair contest. Words it can't tell apart without context stay wrong
+upper bound for rules, not a fair contest. Version 2 was also corrected on two `test` questions
+(PF-0012, PF-0178) it had got wrong: for the rules, `test` is a regression set. The short everyday
+searches it was extended for are test cases (PY-PF-055 to 057), not part of the evaluation set. Words it can't tell apart without context stay wrong
 on purpose rather than being special-cased: "us" (the country or the pronoun), "u" for υ in
 Greeklish (it also stands for ου).
