@@ -34,6 +34,7 @@
 
 - [Testing showcase](Testing-showcase)
 - [Agent evals](Agent-evals)
+- [Page finder evaluation](Page-finder-evaluation)
   <!-- showcase:start -->
   <!-- showcase:end -->
   <!-- codemap:start -->

@@ -30,6 +30,7 @@ The blocks (each reads the files it names; nothing of the package is imported or
     daily-check                      how often the daily check reads each ELSTAT page, from the ELSTAT adapter
     auto-promote                     the settings of `[release] auto_promote`, from the config code
     modules <dir> [glob]             a folder's modules and packages, each with its docstring's first line
+    pagefinder <table>               the page finder's results, from its saved runs (tests/pagefinder/tables.py)
 
 `--figures` serves the typed-numbers ratchet: every number a page types outside a block, a code span,
 a link or a date, which tests/wiki_figures.toml must list with its reason.
@@ -309,6 +310,22 @@ def modules(folder: str, pattern: str = "*") -> str:
     return "\n".join(out)
 
 
+def pagefinder(table: str) -> str:
+    """One table or figure of the page finder's results, made from its saved runs."""
+    # Imported here: the page finder is the testing showcase's, and no other block needs it.
+    sys.path.insert(0, str(ROOT / "tests"))
+    try:
+        from pagefinder import tables
+    finally:
+        sys.path.pop(0)
+    if table not in tables.TABLES:
+        raise BlockError(f"no page finder table {table!r} (known: {', '.join(tables.TABLES)})")
+    try:
+        return tables.TABLES[table]()
+    except (OSError, ValueError, KeyError) as e:
+        raise BlockError(f"page finder table {table}: {e}") from None
+
+
 BLOCKS = {
     "value": value,
     "argdefault": argdefault,
@@ -323,6 +340,7 @@ BLOCKS = {
     "daily-check": daily_check,
     "auto-promote": auto_promote,
     "modules": modules,
+    "pagefinder": pagefinder,
 }
 
 

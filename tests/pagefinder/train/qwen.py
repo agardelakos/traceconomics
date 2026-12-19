@@ -38,6 +38,9 @@ from pagefinder import cases as cases_mod, encode, run, schema  # noqa: E402  (a
 
 NAME = "qwen"
 END = "<|im_end|>"
+# The number formats the trained weights (bf16) may be run in: the short name for the version, the
+# torch type. float32 holds every bf16 weight exactly; only the arithmetic is wider.
+DTYPES = {"bfloat16": ("bf16", torch.bfloat16), "float32": ("fp32", torch.float32)}
 
 
 def prompt(tok: Any, question: str) -> str:
@@ -60,14 +63,24 @@ class Finder:
 
     name = NAME
 
-    def __init__(self, model_dir: Path, constrained: bool = True) -> None:
+    def __init__(
+        self, model_dir: Path, constrained: bool = True, device: str = "cuda", dtype: str = "bfloat16"
+    ) -> None:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         meta = json.loads((model_dir / "finder.json").read_text(encoding="utf-8"))
-        self.version = meta["version"] + ("" if constrained else "-free")
+        # The device and the number format are part of the version: bf16 arithmetic differs between
+        # a GPU and a CPU (and between CPUs), so their answers are compared, never mixed up.
+        self.version = (
+            meta["version"]
+            + ("" if constrained else "-free")
+            + ("" if device == "cuda" else f"-{device}")
+            + ("" if dtype == "bfloat16" else f"-{DTYPES[dtype][0]}")
+        )
+        self.device = device
         catalog = json.loads((model_dir / "catalog.json").read_text(encoding="utf-8"))
         self.tok = AutoTokenizer.from_pretrained(model_dir / "model")
-        self.model = AutoModelForCausalLM.from_pretrained(model_dir / "model", dtype=torch.bfloat16).cuda().eval()
+        self.model = AutoModelForCausalLM.from_pretrained(model_dir / "model", dtype=DTYPES[dtype][1]).to(device).eval()
         self._setup(catalog, constrained)
 
     def _setup(self, catalog: dict[str, Any], constrained: bool) -> None:
@@ -85,7 +98,7 @@ class Finder:
             import xgrammar as xgr
 
             kwargs["logits_processor"] = [xgr.contrib.hf.LogitsProcessor(self.compiled)]
-        ids = self.tok(prompt(self.tok, question), return_tensors="pt").input_ids.cuda()
+        ids = self.tok(prompt(self.tok, question), return_tensors="pt").input_ids.to(self.device)
         out = self.model.generate(
             ids, max_new_tokens=120, do_sample=False, eos_token_id=self.tok.convert_tokens_to_ids(END), **kwargs
         )
@@ -209,7 +222,7 @@ def _merge(base_dir: Path, ckpt: Path):
 
 def _in_memory_finder(model, tok, catalog: dict[str, Any]) -> Finder:
     f = Finder.__new__(Finder)
-    f.model, f.tok, f.version = model, tok, "training"
+    f.model, f.tok, f.version, f.device = model, tok, "training", "cuda"
     f._setup(catalog, constrained=True)
     return f
 

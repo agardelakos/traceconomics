@@ -13,9 +13,45 @@ first_year = 2009
 # Words that mean the reader asks about prices at all: with no group or setting named, they lead to
 # Explore with its default groups.
 prices = [
-  "inflation", "prices", "price rise", "cost of living", "price increases",
+  "inflation", "prices", "price rise", "cost of living", "price increases", "deflation",
   "πληθωρισμός", "τιμές", "ακρίβεια", "ακρίβυνε", "ακριβαίνει", "ανατιμήσεις",
+  "κόστος ζωής", "αποπληθωρισμός",
 ]
+
+# One product or service: the site has no price of its own for it, so overall inflation is only the
+# closest page, never the answer. Not "housing" alone: it has the same skeleton as "using".
+products = [
+  "food", "groceries", "supermarket", "bread", "milk", "meat", "eggs", "coffee", "olive oil", "fuel", "petrol",
+  "gasoline", "diesel", "heating oil", "electricity", "natural gas", "energy", "water", "housing costs", "medicines", "clothes",
+  "cigarettes", "airline tickets",
+  "τρόφιμα", "σούπερ μάρκετ", "ψωμί", "ψωμιού", "γάλα", "γάλακτος", "κρέας", "κρέατος", "αυγά", "avga", "καφές", "καφέ", "ελαιόλαδο", "λάδι",
+  "καύσιμα", "βενζίνη", "πετρέλαιο", "ρεύμα", "ρεύματος", "revma", "revmatos", "φυσικό αέριο", "ενέργεια", "νερό", "στέγαση", "φάρμακα", "ρούχα", "τσιγάρα",
+  "ακτοπλοϊκά εισιτήρια", "αεροπορικά εισιτήρια",
+]
+# Income inequality isn't measured here; how prices rose for the poorest and the richest is near it.
+inequality = ["inequality", "poverty", "gini", "ανισότητα", "ανισότητες", "=φτώχεια"]
+
+# What a reader types alone for a page whose name is another: matched only as the whole question.
+# The menu's labels and the pages' own titles are read from the site.
+[names]
+"gr/" = ["greek", "economy", "the economy", "greek economy", "the greek economy", "economy of greece",
+         "οικονομία", "ελληνική οικονομία", "η ελληνική οικονομία", "οικονομία ελλάδας"]
+"data/gr/" = ["greece data", "elstat", "eurostat", "hellenic statistical authority", "sources", "data sources", "ελστατ",
+              "πηγές", "ελληνική στατιστική αρχή"]
+"official-figures-consistency/" = ["consistency", "official figures", "official statistics", "official data",
+                                   "συνέπεια", "επίσημα στοιχεία", "επίσημοι αριθμοί", "επίσημες στατιστικές"]
+
+"data/" = ["api"]
+"about/" = ["email", "privacy"]
+"topics/" = ["statistics", "στατιστικά"]
+"inflation-by-group/" = ["household", "households", "νοικοκυριό", "νοικοκυριά"]
+"glossary/household-budget-survey/" = ["survey", "έρευνα"]
+"glossary/purchasing-power-standard/" = ["purchasing power", "αγοραστική δύναμη"]
+"families" = ["families", "family", "kids", "children", "οικογένειες", "οικογένεια", "παιδιά"]
+"gr/official-figures-consistency/same-question/household-income/" = ["income", "incomes", "εισόδημα", "εισοδήματα"]
+"gr/official-figures-consistency/same-question/rent-paid/" = ["rent", "average rent", "ενοίκιο", "μέσο ενοίκιο"]
+"gr/official-figures-consistency/same-question/rent-change/" = ["rents", "rent prices", "rent inflation",
+                                                               "ενοίκια", "τιμές ενοικίων"]
 
 [groups]
 "Q1" = ["poorest", "poor", "low income", "lowest income", "bottom fifth", "bottom 20", "poorest 20",
@@ -44,6 +80,10 @@ prices = [
 # Every income fifth at once.
 "fifths" = ["all five fifths", "all five income fifths", "each fifth", "every fifth", "income fifth",
             "income fifths", "by fifth", "quintiles", "πεμπτημόρια", "ανά πεμπτημόριο"]
+
+# Every household type with children, when the question doesn't say how many adults.
+"families" = ["families with children", "families with kids", "households with children", "households with kids",
+              "οικογένειες με παιδιά", "νοικοκυριά με παιδιά"]
 
 # Explore's settings: the phrase sets the value; a setting at its default is never set.
 [settings]
@@ -180,9 +220,9 @@ topics = [
   "gdp", "economic growth", "wages", "wage", "salary", "salaries", "minimum wage", "interest rate",
   "interest rates", "ecb", "house prices", "property prices", "stock market", "stocks", "bitcoin", "crypto",
   "public debt", "deficit", "exports", "imports", "tourism", "taxes", "pension amount", "average pension",
-  "weather", "population", "exchange rate",
-  "ααπ", "μισθοί", "μισθός", "κατώτατος μισθός", "επιτόκια", "εκτ", "τιμές ακινήτων", "χρηματιστήριο",
-  "χρέος", "έλλειμμα", "εξαγωγές", "τουρισμός", "φόροι", "ύψος σύνταξης", "καιρός", "πληθυσμός",
+  "weather", "population", "exchange rate", "mortgage", "mortgages", "loans",
+  "αεπ", "μισθοί", "μισθός", "κατώτατος μισθός", "επιτόκια", "εκτ", "τιμές ακινήτων", "χρηματιστήριο",
+  "χρέος", "έλλειμμα", "εξαγωγές", "τουρισμός", "φόροι", "ύψος σύνταξης", "καιρός", "πληθυσμός", "δάνεια", "στεγαστικό δάνειο",
 ]
 groups = [
   "students", "student", "farmers", "disabled", "disabilities", "disability", "immigrants", "migrants",
