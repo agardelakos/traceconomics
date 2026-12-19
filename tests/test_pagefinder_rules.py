@@ -15,19 +15,30 @@ from pagefinder import rules  # a package beside this file
 pytestmark = pytest.mark.unit
 
 E, C, G = rules.EXPLORE, rules.CALCULATOR, rules.GROUPS
+SAME = f"{rules.CONSISTENCY}same-question/"
+UNEMPLOYMENT = f"{SAME}unemployment/"
 
 SYNONYMS = """
 first_year = 2009
 prices = ["inflation", "πληθωρισμός"]
+products = ["bread"]
+inequality = ["inequality"]
+[names]
+"gr/" = ["economy"]
+"gr/official-figures-consistency/same-question/unemployment/" = ["jobs"]
+"families" = ["families"]
 [groups]
 "Q1" = ["poorest"]
 "Q5" = ["richest"]
 "tenure/renter" = ["renters", "ενοικιαστές"]
 "pensioners/pensioners" = ["pensioners", "συνταξιούχοι"]
 "fifths" = ["each fifth"]
+"hhtype/A1_DCH" = ["one parent"]
+"families" = ["families with children"]
 [settings]
 "imputed_rent=included" = ["imputed rent"]
 "m=rch_m" = ["monthly"]
+"view=parts" = ["what drove"]
 [cues]
 calculator = ["my own", "=calculator"]
 groups_page = ["which group"]
@@ -58,7 +69,10 @@ def make_site(root: Path) -> tuple[Path, Path, Path]:
     i18n.mkdir(parents=True)
     groups = {"Q1": "Poorest fifth", "Q5": "Richest fifth", "tenure/renter": "Renters", "all/all": "All households"}
     (i18n / "en.json").write_text(
-        json.dumps({**{f"group.{k}": v for k, v in groups.items()}, "group.short.all/all": "All"}), encoding="utf-8"
+        json.dumps(
+            {**{f"group.{k}": v for k, v in groups.items()}, "group.short.all/all": "All", "nav.explore": "Explore"}
+        ),
+        encoding="utf-8",
     )
     (i18n / "el.json").write_text(json.dumps({"group.tenure/renter": "Ενοικιαστές"}), encoding="utf-8")
     for lang, term, other, forms in (
@@ -96,12 +110,16 @@ def make_site(root: Path) -> tuple[Path, Path, Path]:
             **t,
             "params": {
                 "groups": {
-                    "values": ["Q1", "Q2", "Q3", "Q4", "Q5", "all/all", "tenure/renter", "pensioners/pensioners"],
+                    "values": [
+                        *["Q1", "Q2", "Q3", "Q4", "Q5", "all/all", "tenure/renter", "pensioners/pensioners"],
+                        *["hhtype/A1_DCH", "hhtype/A2_DCH", "hhtype/A_GE3_DCH"],
+                    ],
                     "default": ["Q1", "Q5", "all/all"],
                     "max": 6,
                 },
                 "imputed_rent": {"values": ["excluded", "included"], "default": "excluded"},
                 "m": {"values": ["rch_a", "rch_m", "index"], "default": "rch_a"},
+                "view": {"values": ["rate", "parts"], "default": "rate"},
             },
         },
         C: {
@@ -175,11 +193,11 @@ def test_phrases_match_in_order_within_a_gap_and_respect_negation():
 
 
 def test_lexicon_is_read_from_the_site(tmp_path):
-    """PY-PF-016: The lexicon takes group names, glossary terms, method titles and topic titles from the site
+    """PY-PF-016: The lexicon takes group names, glossary terms, method titles, page titles and menu labels from the site
 
-    Given a made-up site with group labels in two languages, glossary entries, a method option and a topic page
+    Given a made-up site with group labels in two languages, glossary entries, a method option, a topic page and a menu label
     When its lexicon is loaded
-    Then each label, term, term part, Greek form and title is a phrase for its target, and a three-letter one-word label is left out
+    Then each label, term, term part, Greek form, title and menu label is a phrase or name for its target, and a three-letter one-word label is left out
     """
     lex = rules.load(*make_site(tmp_path))
     targets = lambda ps, text: {p.target for p in ps if p.words == rules.phrase(text, "").words}  # noqa: E731  (lookup helper)
@@ -190,7 +208,8 @@ def test_lexicon_is_read_from_the_site(tmp_path):
     assert targets(lex.glossary, "renting") == {"glossary/tenure/"}
     assert targets(lex.options, "Imputed rent") == {f"{rules.METHOD}imputed-rent/"}
     assert targets(lex.topic_pages, "Πληθωρισμός ανά νοικοκυριό") == {"inflation-by-group/"}
-    assert targets(lex.whole_titles, "Γλωσσάριο") == {"glossary/"}
+    assert lex.names[rules.skeleton("Γλωσσάριο")] == "glossary/"
+    assert lex.names[rules.skeleton("Explore")] == E
     assert (lex.first_year, lex.this_year) == (2009, 2026)
 
 
@@ -311,18 +330,113 @@ def test_the_real_lexicon_points_only_at_real_answers():
 
     Given the site's sources, the committed catalog and synonyms.toml
     When the lexicon is loaded
-    Then every group target is one of Explore's groups (or every fifth), every setting a real non-default value, every page in the catalog, every Explore group named by the site, and every glossary page and method option reachable
+    Then every group target is one of Explore's groups (or several at once: every fifth, every type with children), every setting a real non-default value, every page in the catalog, every Explore group named by the site, and every glossary page and method option reachable
     """
     lex = rules.load()
     catalog = json.loads((rules.HERE / "catalog.json").read_text(encoding="utf-8"))
     pages = catalog["pages"]
     explore = pages[E]["params"]
-    assert {p.target for p in lex.groups} - {"fifths"} <= set(explore["groups"]["values"])
+    assert {p.target for p in lex.groups} - set(rules.SEVERAL) <= set(explore["groups"]["values"])
     assert {p.target for p in lex.groups} >= set(explore["groups"]["values"])
     for p in lex.settings:
         key, value = p.target.split("=")
         assert value in explore[key]["values"] and value != explore[key]["default"], p
-    for p in lex.glossary + lex.options + lex.pages + lex.topic_pages + lex.whole_titles:
+    for p in lex.glossary + lex.options + lex.pages + lex.topic_pages:
         assert p.target in pages, p
+    assert set(lex.names.values()) - set(rules.SEVERAL) <= set(pages)
     assert {p.target for p in lex.glossary} == {k for k in pages if k.startswith("glossary/") and k != "glossary/"}
     assert {p.target for p in lex.options} == {k for k in pages if k.startswith(rules.METHOD) and k != rules.METHOD}
+
+
+@pytest.mark.parametrize(
+    ("question", "answer"),
+    [
+        ("Explore", {"status": "found", "page": E}),
+        ("economy", {"status": "found", "page": "gr/"}),
+        ("jobs in Crete", {"status": "closest", "page": UNEMPLOYMENT, "reason": "region"}),
+        ("jobs in Greece", {"status": "found", "page": UNEMPLOYMENT}),
+        ("Crete", {"status": "closest", "page": "gr/", "reason": "region"}),
+        ("families", {"status": "found", "page": E, "params": {"groups": rules.FAMILIES}}),
+        ("inflation for families with children", {"status": "found", "page": E, "params": {"groups": rules.FAMILIES}}),
+        (
+            "one parent families and pensioners with children",
+            {"status": "found", "page": E, "params": {"groups": ["hhtype/A1_DCH", "pensioners/pensioners"]}},
+        ),
+        ("price of bread", {"status": "closest", "page": E, "reason": "topic"}),
+        (
+            "bread for renters",
+            {"status": "closest", "page": E, "reason": "topic", "params": {"groups": ["tenure/renter"]}},
+        ),
+        ("what drove bread", {"status": "found", "page": E, "params": {"view": "parts"}}),
+        ("inequality", {"status": "closest", "page": E, "reason": "topic", "params": {"groups": ["Q1", "Q5"]}}),
+        ("a joke about bread", {"status": "not_available", "reason": "not_a_question"}),
+        ("renting", {"status": "found", "page": "glossary/tenure/"}),
+    ],
+)
+def test_a_few_words_typed_alone_find_their_page(finder, question, answer):
+    """PY-PF-055: A menu label, an everyday word or a place typed alone finds its page; a product's price gets the closest page, not the answer
+
+    Given a made-up site, and searches of a word or two: a menu label, a word of our own list, the same with a place, only a place, families, one product, inequality, a glossary term
+    When the finder answers
+    Then each gets its page; a Greek region and a product or subject the site only comes near are the closest page with the reason; "families" gives way to a household type the question names
+    """
+    assert finder.find(question) == answer
+
+
+@pytest.mark.repository
+def test_every_menu_label_and_page_title_finds_its_page():
+    """PY-PF-056: Every menu label and every page title of the site, typed alone in either language, finds that page
+
+    Given the site's menu labels and every page title in the catalog, in English and Greek
+    When each is asked as the whole question
+    Then the answer is that page, or another page of the same title; only a glossary word that asks for figures ("inflation") leads to the figures
+    """
+    finder = rules.default()
+    pages = json.loads((rules.HERE / "catalog.json").read_text(encoding="utf-8"))["pages"]
+    same_title: dict[tuple[str, ...], set[str]] = {}
+    for page, entry in pages.items():
+        for title in entry["title"].values():
+            same_title.setdefault(rules.skeleton(title), set()).add(page)
+    missed = {
+        title
+        for page, entry in pages.items()
+        for title in entry["title"].values()
+        if finder.find(title).get("page") not in same_title[rules.skeleton(title)]
+    }
+    assert missed == {"Inflation", "Πληθωρισμός"}
+    for lang in ("en", "el"):
+        labels = json.loads((rules.ROOT / f"site/src/i18n/{lang}.json").read_text(encoding="utf-8"))
+        unknown = {k for k in labels if k.startswith("nav.")} - {f"nav.{k}" for k in rules.MENU}
+        assert unknown == {"nav.label", "nav.menu", "nav.quick"}, "a new menu label: add its page to rules.MENU"
+        for key, page in rules.MENU.items():
+            assert finder.find(labels[f"nav.{key}"]) == {"status": "found", "page": page}, labels[f"nav.{key}"]
+
+
+@pytest.mark.repository
+@pytest.mark.parametrize(
+    ("questions", "status", "page"),
+    [
+        (("Greece", "Ελλάδα", "ellada", "greek economy", "οικονομία"), "found", "gr/"),
+        (("official figures", "επίσημα στοιχεία", "συνέπεια"), "found", "official-figures-consistency/"),
+        (("ELSTAT", "ΕΛΣΤΑΤ", "Eurostat", "πηγές"), "found", "data/gr/"),
+        (("rents", "ενοίκια", "rents in Greece", "ενοίκια στην Ελλάδα"), "found", f"{SAME}rent-change/"),
+        (("rent in Athens", "ενοίκιο Αθήνα"), "closest", f"{SAME}rent-paid/"),
+        (("income", "εισόδημα"), "found", f"{SAME}household-income/"),
+        (("families with kids", "οικογένειες με παιδιά", "παιδιά", "κόστος ζωής"), "found", E),
+        (("price of bread", "τιμή ρεύματος", "timi revmatos", "fuel", "τρόφιμα", "poverty", "φτώχεια"), "closest", E),
+        (("GDP", "ΑΕΠ", "μισθός", "mortgage"), "not_available", None),
+    ],
+)
+def test_everyday_searches_on_the_real_site(questions, status, page):
+    """PY-PF-057: Everyday searches, in English, Greek and Greeklish, get a page or the plain answer that there is none
+
+    Given short searches a reader would type, on the real site, catalog and word list
+    When the finder answers
+    Then each gets its page; a product's price, poverty and a Greek city get the closest page; a subject the site doesn't cover gets none, with that as the reason
+    """
+    finder = rules.default()
+    for question in questions:
+        answer = finder.find(question)
+        assert (answer["status"], answer.get("page")) == (status, page), question
+        if status == "not_available":
+            assert answer["reason"] == "topic", question

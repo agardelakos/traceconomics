@@ -2,3 +2,8 @@
 {"date": "2026-12-02", "file": "2026-12-02-mmbert-test.json", "finder": "mmbert", "version": "mmbert-v2-lr5e-5", "why": "G2: part 2 review gate (does a trained model beat the rules?)"}
 {"date": "2026-12-02", "file": "2026-12-02-qwen-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4", "why": "G2: part 2 review gate (does a trained model beat the rules?)"}
 {"date": "2026-12-02", "file": "2026-12-02-llm-test.json", "finder": "llm", "version": "qwen3.6-35b-a3b-ud-q4_k_xl", "why": "G2: part 2 review gate (untuned large-model baseline)"}
+{"date": "2026-12-12", "file": "2026-12-12-rules-test.json", "finder": "rules", "version": "1", "why": "part 3: the CPU reference for the showcase gate (the test split becomes a regression set)"}
+{"date": "2026-12-12", "file": "2026-12-12-qwen-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4-cpu", "why": "part 3: the CPU reference for the showcase gate (the test split becomes a regression set)"}
+{"date": "2026-12-12", "file": "2026-12-12-qwen-cpu-fp32-test.json", "finder": "qwen", "version": "qwen-v2-lr2e-4-cpu-fp32", "why": "part 3: float32 on a CPU, to see whether x86 and Arm agree (bf16 differed on PF-0096)"}
+{"date": "2026-12-19", "file": "2026-12-19-rules-test.json", "finder": "rules", "version": "2", "why": "rules version 2 (menu names, page titles, everyday words): the new reference for the showcase gate"}
+{"date": "2026-12-19", "file": "2026-12-19-rules-test.json", "finder": "rules", "version": "2", "why": "rules version 2 again: the first run lost PF-0012 and PF-0178, which were looked at and their cause fixed"}

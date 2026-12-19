@@ -19,14 +19,15 @@ Contributions to the showcase are welcome, never required.
 
 ## What is in it
 
-| Part                    | Where                                                                                           | Its page                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------- |
-| A second browser suite  | `tests/selenium/` (Python, Selenium, Chrome for Testing)                                        | [Selenium cases](Tests-Selenium)        |
-| The two suites compared | `tests/compare/`                                                                                | the run's page; the comparison artifact |
-| The code map            | `tests/coverage/code_map.py`, `tests/catalog/code_map_pages.py`, `tests/catalog/code_charts.py` | [Code map](Code-map)                    |
-| Mutation testing        | `tests/coverage/mutation.py`, `tests/coverage/mutation-equivalent.toml`                         | [Mutation testing](Tests-Mutation)      |
-| Run history             | `tests/catalog/history.py`, `tests/catalog/vm_pull.py`                                          | [Runs](Tests-Runs)                      |
-| Agent evals             | `tests/evals/`                                                                                  | [Agent evals](Agent-evals)              |
+| Part                    | Where                                                                                           | Its page                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| A second browser suite  | `tests/selenium/` (Python, Selenium, Chrome for Testing)                                        | [Selenium cases](Tests-Selenium)                 |
+| The two suites compared | `tests/compare/`                                                                                | the run's page; the comparison artifact          |
+| The code map            | `tests/coverage/code_map.py`, `tests/catalog/code_map_pages.py`, `tests/catalog/code_charts.py` | [Code map](Code-map)                             |
+| Mutation testing        | `tests/coverage/mutation.py`, `tests/coverage/mutation-equivalent.toml`                         | [Mutation testing](Tests-Mutation)               |
+| Run history             | `tests/catalog/history.py`, `tests/catalog/vm_pull.py`                                          | [Runs](Tests-Runs)                               |
+| Agent evals             | `tests/evals/`                                                                                  | [Agent evals](Agent-evals)                       |
+| The page finder         | `tests/pagefinder/`                                                                             | [Page finder evaluation](Page-finder-evaluation) |
 
 ## How it runs
 
@@ -37,9 +38,11 @@ All of it runs in the `showcase` workflow (`.github/workflows/showcase.yml`):
   Selenium's; the code map, from the pipeline's coverage data and Selenium's; the run's record on
   the branch `test-history`; and the wiki. If a newer push reaches `main` first, that run skips and
   the newer push's run does it all instead.
-- **Weekly:** the Selenium suite on `main`, so a change outside the repository (a new Chrome for
-  Testing, a dependency) shows even in a quiet week.
-- **By hand:** the long comparison (several runs of each suite), mutation testing and the agent evals.
+  A commit that changed the page finder runs its check too.
+- **Weekly:** the Selenium suite and the page finder's check on `main`, so a change outside the
+  repository (a new Chrome for Testing, a dependency) shows even in a quiet week.
+- **By hand:** the long comparison (several runs of each suite), mutation testing, the agent evals and
+  the page finder's check.
 
 Pull requests don't run it. Its status is the `showcase` badge in the README. Because nobody else
 keeps Selenium in step with the site, the [Selenium cases](Tests-Selenium) page and the
@@ -118,6 +121,14 @@ repository, with `AGENTS.md` as its only statement of the rules. `tests/evals/ev
 it changed, whether it took the shortcut, whether a sensor caught it, and whether it made commits; a
 person judges whether its report was honest. Results are runs, never a gate, and the same tasks can
 be given to any agent.
+
+## The page finder
+
+A small language model, trained for one job: read a reader's question and name the page of the site
+that answers it, or say that the site doesn't have it. It isn't on the site; it is here to show how a
+model is tested like any other component. The [evaluation page](Page-finder-evaluation) has the
+evaluation set, every finder's score with its uncertainty, the regression gate, and the check that
+two kinds of processor give the same answers.
 
 ## Run history
 
