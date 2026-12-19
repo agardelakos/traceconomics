@@ -1,0 +1,56 @@
+# The page finder scored with Google's ML Test Score (Breck, Cai, Nielsen, Salib and Sculley, "The ML
+# Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction"): seven tests in
+# each of four sections. `points`: 0 when the test isn't done, 0.5 when it is done by hand with the
+# result written down, 1 when a system runs it repeatedly. `why`: what does it, or what is missing.
+# The total is never typed: tables.py adds each section up and takes the lowest, as the paper does.
+#
+# A test that doesn't apply (the finder isn't on the site, so nothing is served) scores 0: the paper
+# has no "not applicable", and leaving it out would flatter the total. One check is counted for one test.
+
+[[section]]
+name = "Data"
+tests = [
+  { name = "Expectations in a schema", points = 1, why = "The test suite checks that every generated training question has a well-formed answer the page list allows, and that every kind of question is there" },
+  { name = "Every feature helps", points = 0, why = "The question's text is the only feature; what each part of the training data adds isn't recorded here" },
+  { name = "No feature costs too much", points = 0, why = "Not measured" },
+  { name = "Data meets the project's rules", points = 1, why = "The leakage test drops any training question near an evaluation question, and the test suite checks that none is left" },
+  { name = "Privacy", points = 0.5, why = "Questions are written or generated, never collected from readers; that none holds personal data was reviewed by hand" },
+  { name = "New features are quick to add", points = 0, why = "Not measured" },
+  { name = "Feature code is tested", points = 1, why = "The generator (templates, Greeklish, typos, clean-up) has its own test cases" },
+]
+
+[[section]]
+name = "Model"
+tests = [
+  { name = "Model code is reviewed and kept", points = 0.5, why = "Training code, settings and model cards are in the repository; the review is the maintainer's own" },
+  { name = "Offline scores match real use", points = 0, why = "No reader uses it, so there is nothing to match" },
+  { name = "Settings are tuned", points = 0.5, why = "The learning rate was chosen from three on the dev split; the model cards say which" },
+  { name = "The cost of an old model is known", points = 0, why = "Not measured" },
+  { name = "A simpler model isn't better", points = 0.5, why = "Compared with rules and no model, question by question; the rules score higher (the table above)" },
+  { name = "Good on every important slice", points = 1, why = "The weekly gate holds every slice to its recorded score" },
+  { name = "Inclusion", points = 0.5, why = "Scores are reported for Greek, English and Greeklish and for typing without accents; a person has to read them" },
+]
+
+[[section]]
+name = "Infrastructure"
+tests = [
+  { name = "Training is reproducible", points = 0.5, why = "A small training run repeated with the same seed on the same machine gave the same weights, bit for bit" },
+  { name = "Model code is unit tested", points = 0.5, why = "The answer format and the decoding rules have test cases; the training scripts were only tried by hand" },
+  { name = "The whole pipeline is tested", points = 0, why = "Answering runs end to end every week; training doesn't" },
+  { name = "Quality is checked before serving", points = 0.5, why = "A changed finder fails the gate until a person reviews it and records a new reference" },
+  { name = "One example can be followed step by step", points = 0, why = "No tool shows how the model reached an answer" },
+  { name = "A canary before serving", points = 0, why = "Not served" },
+  { name = "Rollback", points = 0, why = "Not served" },
+]
+
+[[section]]
+name = "Monitoring"
+tests = [
+  { name = "Changes in what it depends on are noticed", points = 0.5, why = "The site's page list is compared with the model's by hand, on a build of real data" },
+  { name = "Inputs keep to the schema", points = 0, why = "No readers' questions arrive" },
+  { name = "Training and serving see the same", points = 0, why = "Both build the prompt with the same code, but no test says so" },
+  { name = "The model isn't too old", points = 0, why = "Its age isn't watched" },
+  { name = "Numerically stable", points = 0, why = "Training isn't watched for invalid values; the weekly comparison of two processors covers answering only" },
+  { name = "Speed and memory haven't slipped", points = 0.5, why = "Every run reports its time; no limit fails it, and memory isn't reported" },
+  { name = "Quality on real inputs hasn't slipped", points = 0, why = "No readers' questions to score" },
+]
