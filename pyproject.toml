@@ -16,7 +16,7 @@ dependencies = [
     "duckdb==1.5.6",
     "keyring==25.7.0",
     "openpyxl==3.1.5",
-    "pypdf==6.21.4",
+    "pypdf==7.2.0",
     "tzdata==2026.6",
     "xlrd==2.0.2",
 ]
