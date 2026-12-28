@@ -39,7 +39,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -269,18 +269,31 @@ def feeds_store(archive: Archive, results) -> list[str]:
 LISTS_RELEASE_INPUTS = ("elstat", "page-")
 
 
-def blocking(failed: list[tuple[str, str]]) -> list[str]:
+# Sources whose archived copy may stand in while their server is down. DG EMPL's one table is
+# yearly, so an outage there mustn't hold back the monthly inflation figures. The other sources
+# publish what a release day is about, so a build without them would miss the point.
+MAY_LAG = frozenset({"ec-empl"})
+
+
+def blocking(failed: list[tuple[str, str]], outages: Iterable[tuple[str, str]] = ()) -> list[str]:
     """Which failed datasets (`source/dataset`) leave a release input stale, so no release is built.
 
     A dataset any store dataset is built from blocks, whichever file failed (a failed download
     has no file name to match), and so does an ELSTAT publication page. Any other failure (a
     calendar, a terms page, the microdata catalogue) is reported, but the build goes ahead: a
     source that feeds nothing mustn't hold back a release of the ones that do.
+
+    `outages`: the failures where only the publisher's server was down and an archived copy
+    exists (`RunContext.outages`). For a source in `MAY_LAG` they don't block either; any other
+    failure of it, such as a changed format, still does.
     """
+    lagging = {(s, d) for s, d in outages if s in MAY_LAG}
     specs = catalog.datasets().values()
     src, prefix = LISTS_RELEASE_INPUTS
     out = []
     for source, dataset in failed:
+        if (source, dataset) in lagging:
+            continue
         if (source == src and dataset.startswith(prefix)) or any(s.covers(source, dataset) for s in specs):
             out.append(f"{source}/{dataset}")
     return sorted(set(out))

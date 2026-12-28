@@ -329,6 +329,17 @@ def test_only_failed_release_inputs_block_the_build():
     ]
 
 
+def test_an_outage_blocks_the_build_unless_the_source_may_lag():
+    """PY-REL-040: an outage blocks the release build, except at a source that may lag
+
+    Given DG EMPL's table and a Eurostat HICP dataset, both failed because their servers were down
+    When the blocking failures are picked
+    Then only Eurostat's is listed: DG EMPL's archived copy stands in
+    """
+    failed = [("ec-empl", "lmp_rjru"), ("eurostat", "prc_hicp_minr")]
+    assert release.blocking(failed, failed) == ["eurostat/prc_hicp_minr"]
+
+
 def test_promoting_to_production_publishes_on_the_public_address(tmp_path, host):
     """PY-REL-009: a promote to production deploys the build and checks it on the public address
 

@@ -139,14 +139,14 @@ def test_an_unreachable_host_is_a_fetch_error(tmp_path, waits):
 
     Given a local port nothing listens on
     When the client downloads from it
-    Then it raises a FetchError naming robots.txt, the first thing it asks for
+    Then it raises Unavailable, a FetchError, naming robots.txt, the first thing it asks for
     """
     import socket
 
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    with pytest.raises(FetchError, match=r"robots\.txt"):
+    with pytest.raises(base.Unavailable, match=r"robots\.txt"):
         HttpClient("t", pause_seconds=0).download(f"http://127.0.0.1:{port}/f", tmp_path / "f")
 
 
@@ -371,3 +371,71 @@ def test_a_redirect_from_https_to_http_is_refused():
     with pytest.raises(base._Refused, match="from https to http"):
         base._Redirects(client).redirect_request(req, None, 302, "Found", {}, "http://example.invalid/b")
     assert asked == []
+
+
+def test_a_redirect_to_an_outage_page_is_an_outage_not_a_file(server, waits, tmp_path, monkeypatch):
+    """PY-HTTP-016: a redirect to a publisher's outage page is reported as an outage, never taken for the file
+
+    Given a file at 127.0.0.1 that redirects to an outage page on localhost, which answers 200 with a notice
+    And localhost listed as a host of outage pages
+    When a client with three tries downloads the file
+    Then it asks three times and raises Unavailable, saying the publisher's server is unavailable
+    And nothing is asked of the outage page's host, and no file is left at the destination
+    """
+    url, script, log = server
+    script["/f"] = [(307, {"Location": url.replace("127.0.0.1", "localhost") + "/sorry"}, b"")]
+    script["/sorry"] = [(200, {}, b"<html>Server temporarily unavailable</html>")]
+    monkeypatch.setattr(base, "OUTAGE_HOSTS", frozenset({"localhost"}))
+    client = HttpClient("t", pause_seconds=0, retries=3)
+    with pytest.raises(base.Unavailable, match="the publisher's server is unavailable"):
+        client.download(url + "/f", tmp_path / "f")
+    assert [p for p, _ in log] == ["/robots.txt", "/f", "/f", "/f"]
+    assert not (tmp_path / "f").exists()
+
+
+def test_a_file_back_after_an_outage_page_is_downloaded(server, waits, tmp_path, monkeypatch):
+    """PY-HTTP-019: a file that is back on a later try, after an outage page, is downloaded
+
+    Given a file that redirects to an outage page once, then is served
+    When the client downloads it
+    Then the file holds the served bytes
+    """
+    url, script, _ = server
+    away = (307, {"Location": url.replace("127.0.0.1", "localhost") + "/sorry"}, b"")
+    script["/f"] = [away, (200, {}, b"payload")]
+    monkeypatch.setattr(base, "OUTAGE_HOSTS", frozenset({"localhost"}))
+    HttpClient("t", pause_seconds=0).download(url + "/f", tmp_path / "f")
+    assert (tmp_path / "f").read_bytes() == b"payload"
+
+
+def test_the_commissions_outage_page_is_known():
+    """PY-HTTP-017: the European Commission's outage page is recognised by its host
+
+    Given a request to DG EMPL's API
+    When its server redirects it to https://sorry.ec.europa.eu/
+    Then the redirect is taken as an outage, without asking that host for its robots.txt
+    """
+    import urllib.request
+
+    client = HttpClient("t", pause_seconds=0)
+    asked = []
+    client._check_robots = asked.append
+    req = urllib.request.Request("https://webgate.ec.europa.eu/empl/redisstat/api")
+    with pytest.raises(base._OutagePage):
+        base._Redirects(client).redirect_request(req, None, 307, "", {}, "https://sorry.ec.europa.eu/")
+    assert asked == []
+
+
+@pytest.mark.parametrize("status, outage", [(503, True), (404, False), (429, False)])
+def test_only_a_server_that_is_down_counts_as_an_outage(server, waits, tmp_path, status, outage):
+    """PY-HTTP-018: a server error is an outage; a missing file or a rate limit is not
+
+    Given a file that always answers 503, 404 or 429
+    When the client downloads it
+    Then it raises Unavailable for 503, and a plain FetchError for the others
+    """
+    url, script, _ = server
+    script["/f"] = [(status, {}, b"")]
+    with pytest.raises(FetchError) as caught:
+        HttpClient("t", pause_seconds=0).download(url + "/f", tmp_path / "f")
+    assert isinstance(caught.value, base.Unavailable) is outage

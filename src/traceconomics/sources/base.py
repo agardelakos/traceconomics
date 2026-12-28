@@ -34,10 +34,25 @@ MAX_DOWNLOAD = 1 << 30
 # catches a server that goes silent). An assumption: the largest file seen still arrives at
 # 35 KB/s in this time, slower than any source has been.
 DEADLINE_SECONDS = 1800.0
+# Where a publisher sends every request while its servers are down. The page answers 200 with a
+# notice, so without this list it would be read as the file asked for, in an unknown format.
+# The European Commission's page: seen on 2026-12-28, in place of DG EMPL's whole API.
+OUTAGE_HOSTS = frozenset({"sorry.ec.europa.eu"})
 
 
 class FetchError(Exception):
     """A download that failed after its retries, or that the host's robots.txt doesn't allow."""
+
+
+class Unavailable(FetchError):
+    """A download that failed because the publisher's server is down or can't be reached.
+
+    It says nothing about the file: a missing file (4xx) or a refused download is a plain FetchError.
+    """
+
+
+class _OutagePage(Exception):
+    """A redirect to a publisher's outage page: retried, like a server error."""
 
 
 class _Refused(Exception):
@@ -83,10 +98,15 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
         self.client = client
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        """The request for the redirect's target (urllib has already made `newurl` absolute), or `_Refused`."""
+        """The request for the redirect's target (urllib has already made `newurl` absolute).
+
+        Raises `_Refused`, or `_OutagePage` if the target is a publisher's outage page.
+        """
         old, new = urlsplit(req.full_url), urlsplit(newurl)
         if old.scheme == "https" and new.scheme != "https":
             raise _Refused(f"redirected from https to {new.scheme}: {newurl}")
+        if new.hostname in OUTAGE_HOSTS:
+            raise _OutagePage(f"the publisher's server is unavailable (redirected to its outage page, {newurl})")
         try:
             self.client._check_robots(newurl)
         except FetchError as exc:
@@ -119,10 +139,11 @@ class HttpClient:
     def download(self, url: str, dest: Path) -> Response:
         """Stream a URL to a file.
 
-        Raises FetchError after the last retry.
+        Raises FetchError after the last retry: `Unavailable` if the publisher's server was down.
         """
         self._check_robots(url)
         last_error: Exception | None = None
+        failure: type[FetchError] = FetchError
         for attempt in range(self.retries):
             if attempt:
                 time.sleep(self.pause_seconds * 5 * attempt)
@@ -130,15 +151,16 @@ class HttpClient:
                 return self._get(url, dest)
             except urllib.error.HTTPError as exc:
                 last_error = exc
+                failure = Unavailable if exc.code >= 500 else FetchError
                 if exc.code < 500 and exc.code != 429:
                     break  # a client error won't fix itself
             except _Refused as exc:
-                last_error = exc
+                last_error, failure = exc, FetchError
                 break  # a limit or a refused redirect won't change on a retry
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
-                last_error = exc
+            except (_OutagePage, urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+                last_error, failure = exc, Unavailable
         dest.unlink(missing_ok=True)
-        raise FetchError(f"{url}: {last_error}")
+        raise failure(f"{url}: {last_error}")
 
     def get_bytes(self, url: str, tmp: Path) -> tuple[Response, bytes]:
         """Download a URL through the file `tmp` and return the response and the bytes; `tmp` is deleted.
@@ -198,10 +220,10 @@ class HttpClient:
             except urllib.error.HTTPError as exc:
                 # No robots.txt (4xx) means no restrictions; a server error means we can't tell.
                 if exc.code >= 500:
-                    raise FetchError(f"{host}/robots.txt: {exc}") from exc
+                    raise Unavailable(f"{host}/robots.txt: {exc}") from exc
                 rp = None
             except (urllib.error.URLError, TimeoutError) as exc:
-                raise FetchError(f"{host}/robots.txt: {exc}") from exc
+                raise Unavailable(f"{host}/robots.txt: {exc}") from exc
             self._robots[host] = rp
             self._last_request = time.monotonic()
         rp = self._robots[host]
@@ -225,6 +247,9 @@ class RunContext:
     # The archived (source, dataset) of each failure, in step with `failures`: what the job reads
     # to tell a failure that leaves a release input stale from one that feeds nothing.
     failed: list[tuple[str, str]] = field(default_factory=list)
+    # The failures of `failed` where only the publisher's server was down and an archived copy
+    # exists: nothing suggests the copy is wrong, only that it may be behind.
+    outages: list[tuple[str, str]] = field(default_factory=list)
     alerts: list[str] = field(default_factory=list)
     # Release topics ("elstat-cpi", "eurostat-hicp", ...) whose files came with new content in
     # this run: the evidence that a release day's release has arrived (job.awaited).
@@ -233,10 +258,15 @@ class RunContext:
     notes: list[str] = field(default_factory=list)
     planned: list[str] = field(default_factory=list)
 
-    def fail(self, source: str, dataset: str, detail: str) -> None:
-        """Report a failure of one archived dataset (every failure goes through here)."""
+    def fail(self, source: str, dataset: str, detail: str | FetchError) -> None:
+        """Report a failure of one archived dataset (every failure goes through here).
+
+        Pass a failed download's exception itself, so an outage is told from other failures.
+        """
         self.failures.append(f"{source}/{dataset}: {detail}")
         self.failed.append((source, dataset))
+        if isinstance(detail, Unavailable) and self.archive.latest(source, dataset) is not None:
+            self.outages.append((source, dataset))
 
     def fetch_and_store(
         self,
@@ -263,7 +293,7 @@ class RunContext:
             resp = self.http.download(url, tmp)
         except FetchError as exc:
             self.archive.log_failure(source, dataset, url, str(exc))
-            self.fail(source, dataset, str(exc))
+            self.fail(source, dataset, exc)
             return None, None
         data = tmp.read_bytes() if tmp.stat().st_size <= 5_000_000 else None
         content_sha = None

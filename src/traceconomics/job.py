@@ -7,7 +7,8 @@ from 13:00. A day the computer was off is caught up at the next trigger and
 reported as missed. A run where a release input failed doesn't count as good,
 so the next trigger tries again; a failure of a source that feeds no release
 input (a calendar, a terms page) is reported, but the run counts as good and
-its release build goes ahead.
+its release build goes ahead. So does one where only the server of a source that
+may lag (`release.MAY_LAG`) was down: its archived copy stands in.
 
 A release day must bring its release. Each topic (ELSTAT's CPI, Eurostat's
 HICP, ...) keeps the last release day whose files arrived with new content
@@ -309,9 +310,9 @@ def run(
 ) -> dict:
     """One archive run.
 
-    Its result is "ok", "ok-with-failures" (only sources that feed no release input failed: the
-    run counts as good and a release build goes ahead) or "failures" (a release input failed: no
-    build, and the run stays due).
+    Its result is "ok", "ok-with-failures" (nothing that failed blocks a release, by
+    `release.blocking`: the run counts as good and a release build goes ahead) or "failures" (a
+    release input failed: no build, and the run stays due).
 
     `out_today`: started by the poll, which saw today's release before the run time; today's
     release days count as released.
@@ -378,7 +379,7 @@ def run(
         archive.clean_tmp()
         floor = state.get("last_good_run")
         _run_sources(ctx, state)
-        blocked = release.blocking(ctx.failed)
+        blocked = release.blocking(ctx.failed, ctx.outages)
         confirm_releases(state, ctx, released_through, now, floor, early=early and out_today, blocked=bool(blocked))
         visits = export_analytics(config, archive, state, now)
         downloads = export_analytics(config, archive, state, now, analytics.DOWNLOADS)
@@ -475,7 +476,8 @@ def _report_check(
     """Record the daily check in the run's record, email when it found something, and say which build it calls for.
 
     A quiet check (nothing new, nothing failed) sends no email: the heartbeat shows it ran. A
-    failed release input calls for no build, as on a due run: the store would miss a refresh.
+    failed release input that blocks (`release.blocking`) calls for no build, as on a due run:
+    the store would miss a refresh.
     """
     from traceconomics import release  # imports this module; loaded only when needed
 
@@ -484,7 +486,7 @@ def _report_check(
     record["check"] = {"stored": len(stored), "unchanged": len(unchanged), "failures": ctx.failures}
     if not (stored or ctx.failures):
         return None
-    blocked = release.blocking(ctx.failed)
+    blocked = release.blocking(ctx.failed, ctx.outages)
     why = Due(False, [], [], "the daily check between release days, for files changed off the calendars")
     report = render_report(
         config, now, why, False, stored, unchanged, ctx, archive.stored_since(state.get("backup_mark")), blocked
@@ -652,7 +654,8 @@ def render_report(config, now, due, force, stored, unchanged, ctx, to_back_up, b
     rest = [msg for msg, key in zip(ctx.failures, keys, strict=True) if key not in blocked]
     if rest:
         then = "they alone don't stop a release build" if stops else "a release build goes ahead"
-        rest = [f"These feed no release input: {then}, and each is tried again on the next due run.", *rest]
+        why = "These feed no release input, or their publisher's server is down and the archived copy stands in"
+        rest = [f"{why}: {then}, and each is tried again on the next due run.", *rest]
     sections = (
         ("ALERTS", ctx.alerts),
         ("FAILURES, blocking the release", stops),
