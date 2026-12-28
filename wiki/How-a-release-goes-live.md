@@ -31,7 +31,9 @@ Production runs with the switch on.
 4. **The new files are archived as received**, and a release build starts. Only a failed fetch
    of something the release is built from stops it (a data file, or the publisher's page that
    lists them): that run alerts and the next one tries again. A failure elsewhere (a calendar, a
-   terms page) is reported, and the build goes ahead, naming what wasn't refreshed. A build that
+   terms page) is reported, and the build goes ahead, naming what wasn't refreshed. The same goes
+   for the European Commission's yearly table of registered unemployed when only its server is down
+   and an archived copy exists: an outage there mustn't hold back the monthly figures. A build that
    finds another one running is queued, not dropped. The survey tables (`weights run`, `silc run`) are
    never rebuilt beside a run or a build: they refuse to start, and a daily run that finds one going
    waits for it to finish, and alerts if it doesn't. `surveys run` rebuilds them on the server as one

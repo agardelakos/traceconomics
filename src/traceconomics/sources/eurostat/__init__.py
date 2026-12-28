@@ -172,7 +172,7 @@ def check_and_fetch(
         _, xml = ctx.http.get_bytes(flow, tmp)
     except FetchError as exc:
         ctx.archive.log_failure(source, dataset, flow, str(exc))
-        ctx.fail(source, dataset, str(exc))
+        ctx.fail(source, dataset, exc)
         return
     updated = last_update(xml)
     if updated is None:

@@ -495,6 +495,92 @@ def test_a_source_feeding_no_release_input_fails_and_the_build_goes_ahead(tmp_pa
     assert "alert" in outbox(c)[-1].name
 
 
+def dg_empl_down(fake_http, monkeypatch):
+    """DG EMPL's server answers every request with its outage page; the other publishers are up."""
+    download = fake_http.download
+
+    def answer(url, dest):
+        if url.startswith(ec_empl.API):
+            raise base.Unavailable(f"{url}: the publisher's server is unavailable")
+        return download(url, dest)
+
+    monkeypatch.setattr(fake_http, "download", answer)
+
+
+def test_an_outage_at_dg_empl_does_not_hold_back_a_release(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-061: on a release day with DG EMPL's server down, its archived copy stands in and the build goes ahead
+
+    Given release builds turned on, and an archive filled by a first run, DG EMPL's table included
+    When Eurostat's HICP release comes while DG EMPL's server is down
+    Then the result is "ok-with-failures" and the last good run is that day
+    And a second release build starts, its reason naming DG EMPL's table as not refreshed
+    And the report, flagged as an alert, says the server is unavailable and lists the failure as not blocking
+    """
+    c, _beats, builds = _follow_ups(tmp_path, monkeypatch)
+    job.run(c, now=at(2026, 10, 18, 14))
+    eurostat_update(fake_http)
+    dg_empl_down(fake_http, monkeypatch)
+    r = job.run(c, now=at(2026, 11, 4, 14))
+    assert r["result"] == "ok-with-failures"
+    assert job.load_state(c.archive_dir)["last_good_run"] == "2026-11-04"
+    assert len(builds) == 2 and builds[1].endswith("; not refreshed: ec-empl/lmp_rjru")
+    report = report_of(c)
+    assert "FAILURES, not blocking:" in report and "FAILURES, blocking the release:" not in report
+    assert "ec-empl/lmp_rjru: " in report and "the publisher's server is unavailable" in report
+    assert "alert" in outbox(c)[-1].name
+
+
+def test_an_outage_at_dg_empl_blocks_while_no_copy_is_archived(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-062: DG EMPL's server being down blocks the build while its table was never archived
+
+    Given release builds turned on, an empty archive, and DG EMPL's server down
+    When the scheduled job runs for the first time
+    Then the result is "failures" and no release build starts
+    And the report lists the failure as blocking the release
+    """
+    c, _beats, builds = _follow_ups(tmp_path, monkeypatch)
+    dg_empl_down(fake_http, monkeypatch)
+    assert job.run(c, now=at(2026, 10, 18, 14))["result"] == "failures"
+    assert builds == [] and "FAILURES, blocking the release:" in report_of(c)
+
+
+def test_a_changed_format_at_dg_empl_still_blocks(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-063: a changed format at DG EMPL blocks the build, though a copy of its table is archived
+
+    Given release builds turned on, and an archive filled by a first run, DG EMPL's table included
+    When Eurostat's HICP release comes while DG EMPL's dataflow has lost its update date
+    Then the result is "failures" and no second build starts
+    And the report lists the failure, as a possible format change, under those blocking the release
+    """
+    c, _beats, builds = _follow_ups(tmp_path, monkeypatch)
+    job.run(c, now=at(2026, 10, 18, 14))
+    eurostat_update(fake_http)
+    fake_http.files = {"/dataflow/EMPL/": b"<Structure/>", **fake_http.files}
+    assert job.run(c, now=at(2026, 11, 4, 14))["result"] == "failures"
+    assert len(builds) == 1
+    blocking = report_of(c).split("FAILURES, blocking the release:")[1]
+    assert "ec-empl/lmp_rjru: no UPDATE_DATA" in blocking
+
+
+def test_the_daily_check_builds_through_an_outage_at_dg_empl(tmp_path, fake_http, monkeypatch):
+    """PY-JOB-064: the daily check starts a build for a corrected file while DG EMPL's server is down
+
+    Given the daily check and release builds on, and an archive filled by a first run
+    When Eurostat corrected its HICP off the calendars while DG EMPL's server is down
+    Then a release build starts, its reason naming DG EMPL's table as not refreshed
+    And an alert email reports the failure
+    """
+    c, _beats, builds = _follow_ups(tmp_path, monkeypatch)
+    c = checking(c)
+    job.run(c, now=at(2026, 10, 18, 14))
+    eurostat_update(fake_http, when=b"2026-10-19T11:00:00+0200", content=b"tsv.gz bytes, corrected")
+    dg_empl_down(fake_http, monkeypatch)
+    r = job.run(c, now=at(2026, 10, 19, 14))
+    assert len(r["check"]["failures"]) == 1
+    assert len(builds) == 2 and builds[1].endswith("; not refreshed: ec-empl/lmp_rjru")
+    assert "alert" in outbox(c)[-1].name
+
+
 def test_a_failed_terms_page_does_not_hide_a_late_release(tmp_path, fake_http):
     """PY-JOB-049: a terms page failing on a release day doesn't hide that the release is late
 
