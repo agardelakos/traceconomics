@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "3491c81bd519573a7e5a3ca372bec1f7ab863d81",
- "generated": "2026-12-23T16:29:38Z",
+ "commit": "3ba765d27a4466501c0361fc84d5e2f187e29cdc",
+ "generated": "2026-12-28T14:40:38Z",
  "missing": [],
  "cases": [
   {
@@ -12404,7 +12404,7 @@
     "the client downloads from it"
    ],
    "then": [
-    "it raises a FetchError naming robots.txt, the first thing it asks for"
+    "it raises Unavailable, a FetchError, naming robots.txt, the first thing it asks for"
    ],
    "notes": "",
    "examples": [],
@@ -12708,6 +12708,108 @@
    ],
    "notes": "",
    "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-016",
+   "suite": "pytest",
+   "title": "a redirect to a publisher's outage page is reported as an outage, never taken for the file",
+   "file": "tests/test_http_client.py",
+   "line": 376,
+   "node": "tests/test_http_client.py::test_a_redirect_to_an_outage_page_is_an_outage_not_a_file",
+   "given": [
+    "a file at 127.0.0.1 that redirects to an outage page on localhost, which answers 200 with a notice",
+    "localhost listed as a host of outage pages"
+   ],
+   "when": [
+    "a client with three tries downloads the file"
+   ],
+   "then": [
+    "it asks three times and raises Unavailable, saying the publisher's server is unavailable",
+    "nothing is asked of the outage page's host, and no file is left at the destination"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-019",
+   "suite": "pytest",
+   "title": "a file that is back on a later try, after an outage page, is downloaded",
+   "file": "tests/test_http_client.py",
+   "line": 396,
+   "node": "tests/test_http_client.py::test_a_file_back_after_an_outage_page_is_downloaded",
+   "given": [
+    "a file that redirects to an outage page once, then is served"
+   ],
+   "when": [
+    "the client downloads it"
+   ],
+   "then": [
+    "the file holds the served bytes"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-017",
+   "suite": "pytest",
+   "title": "the European Commission's outage page is recognised by its host",
+   "file": "tests/test_http_client.py",
+   "line": 411,
+   "node": "tests/test_http_client.py::test_the_commissions_outage_page_is_known",
+   "given": [
+    "a request to DG EMPL's API"
+   ],
+   "when": [
+    "its server redirects it to https://sorry.ec.europa.eu/"
+   ],
+   "then": [
+    "the redirect is taken as an outage, without asking that host for its robots.txt"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-HTTP-018",
+   "suite": "pytest",
+   "title": "a server error is an outage; a missing file or a rate limit is not",
+   "file": "tests/test_http_client.py",
+   "line": 429,
+   "node": "tests/test_http_client.py::test_only_a_server_that_is_down_counts_as_an_outage",
+   "given": [
+    "a file that always answers 503, 404 or 429"
+   ],
+   "when": [
+    "the client downloads it"
+   ],
+   "then": [
+    "it raises Unavailable for 503, and a plain FetchError for the others"
+   ],
+   "notes": "",
+   "examples": [
+    "503-True",
+    "404-False",
+    "429-False"
+   ],
    "defects": [],
    "tags": [],
    "problems": [],
@@ -13667,11 +13769,112 @@
    "layer": "integration"
   },
   {
+   "id": "PY-JOB-061",
+   "suite": "pytest",
+   "title": "on a release day with DG EMPL's server down, its archived copy stands in and the build goes ahead",
+   "file": "tests/test_job.py",
+   "line": 510,
+   "node": "tests/test_job.py::test_an_outage_at_dg_empl_does_not_hold_back_a_release",
+   "given": [
+    "release builds turned on, and an archive filled by a first run, DG EMPL's table included"
+   ],
+   "when": [
+    "Eurostat's HICP release comes while DG EMPL's server is down"
+   ],
+   "then": [
+    "the result is \"ok-with-failures\" and the last good run is that day",
+    "a second release build starts, its reason naming DG EMPL's table as not refreshed",
+    "the report, flagged as an alert, says the server is unavailable and lists the failure as not blocking"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-JOB-062",
+   "suite": "pytest",
+   "title": "DG EMPL's server being down blocks the build while its table was never archived",
+   "file": "tests/test_job.py",
+   "line": 533,
+   "node": "tests/test_job.py::test_an_outage_at_dg_empl_blocks_while_no_copy_is_archived",
+   "given": [
+    "release builds turned on, an empty archive, and DG EMPL's server down"
+   ],
+   "when": [
+    "the scheduled job runs for the first time"
+   ],
+   "then": [
+    "the result is \"failures\" and no release build starts",
+    "the report lists the failure as blocking the release"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-JOB-063",
+   "suite": "pytest",
+   "title": "a changed format at DG EMPL blocks the build, though a copy of its table is archived",
+   "file": "tests/test_job.py",
+   "line": 547,
+   "node": "tests/test_job.py::test_a_changed_format_at_dg_empl_still_blocks",
+   "given": [
+    "release builds turned on, and an archive filled by a first run, DG EMPL's table included"
+   ],
+   "when": [
+    "Eurostat's HICP release comes while DG EMPL's dataflow has lost its update date"
+   ],
+   "then": [
+    "the result is \"failures\" and no second build starts",
+    "the report lists the failure, as a possible format change, under those blocking the release"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
+   "id": "PY-JOB-064",
+   "suite": "pytest",
+   "title": "the daily check starts a build for a corrected file while DG EMPL's server is down",
+   "file": "tests/test_job.py",
+   "line": 565,
+   "node": "tests/test_job.py::test_the_daily_check_builds_through_an_outage_at_dg_empl",
+   "given": [
+    "the daily check and release builds on, and an archive filled by a first run"
+   ],
+   "when": [
+    "Eurostat corrected its HICP off the calendars while DG EMPL's server is down"
+   ],
+   "then": [
+    "a release build starts, its reason naming DG EMPL's table as not refreshed",
+    "an alert email reports the failure"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "integration"
+  },
+  {
    "id": "PY-JOB-049",
    "suite": "pytest",
    "title": "a terms page failing on a release day doesn't hide that the release is late",
    "file": "tests/test_job.py",
-   "line": 498,
+   "line": 584,
    "node": "tests/test_job.py::test_a_failed_terms_page_does_not_hide_a_late_release",
    "given": [
     "a first run that archived ELSTAT's CPI documents",
@@ -13697,7 +13900,7 @@
    "suite": "pytest",
    "title": "no adapter appends to a run's failures directly",
    "file": "tests/test_job.py",
-   "line": 516,
+   "line": 602,
    "node": "tests/test_job.py::test_every_source_failure_names_its_dataset",
    "given": [
     "the source adapters and the job module"
@@ -13722,7 +13925,7 @@
    "suite": "pytest",
    "title": "a dry run plans but fetches and stores nothing",
    "file": "tests/test_job.py",
-   "line": 530,
+   "line": 616,
    "node": "tests/test_job.py::test_dry_run_stores_nothing",
    "given": [
     "fake publishers"
@@ -13748,7 +13951,7 @@
    "suite": "pytest",
    "title": "a morning run doesn't cover that day's release",
    "file": "tests/test_job.py",
-   "line": 546,
+   "line": 632,
    "node": "tests/test_job.py::test_morning_run_doesnt_cover_that_days_release",
    "given": [
     "fake publishers"
@@ -13772,7 +13975,7 @@
    "suite": "pytest",
    "title": "marking the backup done leaves nothing stored since the mark",
    "file": "tests/test_job.py",
-   "line": 558,
+   "line": 644,
    "node": "tests/test_job.py::test_backup_mark",
    "given": [
     "an archive filled by a run"
@@ -13796,7 +13999,7 @@
    "suite": "pytest",
    "title": "the heartbeat, backup and release build follow a run with new data",
    "file": "tests/test_job.py",
-   "line": 585,
+   "line": 671,
    "node": "tests/test_job.py::test_heartbeat_backup_and_release_follow_a_run_with_new_data",
    "given": [
     "release builds turned on, and stand-ins for the heartbeat, the backup and the release build"
@@ -13822,7 +14025,7 @@
    "suite": "pytest",
    "title": "a run with nothing new has no release and no backup",
    "file": "tests/test_job.py",
-   "line": 601,
+   "line": 687,
    "node": "tests/test_job.py::test_a_run_with_nothing_new_has_no_release_and_no_backup",
    "given": [
     "release builds turned on, stand-ins for the follow-ups, and an archive filled by a run"
@@ -13848,7 +14051,7 @@
    "suite": "pytest",
    "title": "a day with no run due still sends its heartbeat",
    "file": "tests/test_job.py",
-   "line": 619,
+   "line": 705,
    "node": "tests/test_job.py::test_a_day_with_no_run_due_still_sends_its_heartbeat",
    "given": [
     "release builds turned on, stand-ins for the follow-ups, and an archive filled by a run"
@@ -13873,7 +14076,7 @@
    "suite": "pytest",
    "title": "release builds are off by default",
    "file": "tests/test_job.py",
-   "line": 638,
+   "line": 724,
    "node": "tests/test_job.py::test_release_is_off_by_default",
    "given": [
     "a configuration with no release section"
@@ -13898,7 +14101,7 @@
    "suite": "pytest",
    "title": "a day with no run due still exports visit counts and backs them up",
    "file": "tests/test_job.py",
-   "line": 661,
+   "line": 747,
    "node": "tests/test_job.py::test_a_quiet_day_still_exports_visit_counts_and_backs_them_up",
    "given": [
     "a job state with no release due, an analytics stand-in that stores one day of visits and has downloads off, and stand-ins for the backup and heartbeat"
@@ -13925,7 +14128,7 @@
    "suite": "pytest",
    "title": "a lost analytics bookmark is rebuilt from the archive",
    "file": "tests/test_job.py",
-   "line": 700,
+   "line": 786,
    "node": "tests/test_job.py::test_the_bookmark_is_rebuilt_from_the_archive",
    "given": [
     "no bookmark in the job state, and stored visit days of which one was a later manual fill of an older day and one is today's"
@@ -13949,7 +14152,7 @@
    "suite": "pytest",
    "title": "a failing analytics export alerts only when days are running out",
    "file": "tests/test_job.py",
-   "line": 727,
+   "line": 813,
    "node": "tests/test_job.py::test_a_failing_export_alerts_only_when_days_are_running_out",
    "given": [
     "a visits bookmark that is recent, several days old, or missing",
@@ -13979,7 +14182,7 @@
    "suite": "pytest",
    "title": "each analytics feed has its own bookmark and alert",
    "file": "tests/test_job.py",
-   "line": 747,
+   "line": 833,
    "node": "tests/test_job.py::test_each_feed_has_its_own_bookmark_and_alert",
    "given": [
     "a visits bookmark, no downloads bookmark and a stored downloads day five days back",
@@ -14006,7 +14209,7 @@
    "suite": "pytest",
    "title": "in December the job knows next year's release days from ELSTAT's calendar PDF",
    "file": "tests/test_job.py",
-   "line": 802,
+   "line": 888,
    "node": "tests/test_job.py::test_december_knows_next_years_release_days_from_the_pdf",
    "given": [
     "ELSTAT's calendar page showing 2026 only, linking the 2026 and 2027 calendar PDFs"
@@ -14034,7 +14237,7 @@
    "suite": "pytest",
    "title": "each calendar PDF is downloaded once; later runs read the archived copy",
    "file": "tests/test_job.py",
-   "line": 827,
+   "line": 913,
    "node": "tests/test_job.py::test_each_calendar_pdf_is_downloaded_once",
    "given": [
     "a first run that archived the 2026 and 2027 calendar PDFs"
@@ -14059,7 +14262,7 @@
    "suite": "pytest",
    "title": "in early January, before the page shows the new year, the year's PDF gives its release days",
    "file": "tests/test_job.py",
-   "line": 845,
+   "line": 931,
    "node": "tests/test_job.py::test_january_before_the_page_switches",
    "given": [
     "ELSTAT's calendar page still showing 2026, linking the 2027 calendar PDF"
@@ -14084,7 +14287,7 @@
    "suite": "pytest",
    "title": "a future release day ELSTAT moved is dropped; past release days stay",
    "file": "tests/test_job.py",
-   "line": 861,
+   "line": 947,
    "node": "tests/test_job.py::test_a_moved_release_day_is_dropped_and_past_ones_kept",
    "given": [
     "a first run on 2026-11-20 whose calendar page had the November CPI release on 2026-12-11"
@@ -14109,7 +14312,7 @@
    "suite": "pytest",
    "title": "a calendar PDF that can't be read raises an alert, and its dates aren't used",
    "file": "tests/test_job.py",
-   "line": 882,
+   "line": 968,
    "node": "tests/test_job.py::test_an_unreadable_calendar_pdf_alerts",
    "given": [
     "ELSTAT's calendar page linking a 2027 calendar \"PDF\" that is an HTML error page"
@@ -14134,7 +14337,7 @@
    "suite": "pytest",
    "title": "a calendar PDF linked at a new address is downloaded once more, then not again",
    "file": "tests/test_job.py",
-   "line": 899,
+   "line": 985,
    "node": "tests/test_job.py::test_a_reuploaded_pdf_is_downloaded_once_more",
    "given": [
     "a first run that archived the 2027 calendar PDF"
@@ -14158,7 +14361,7 @@
    "suite": "pytest",
    "title": "a release build's time to go live counts from 12:00 Greek time on the newest release day it covers",
    "file": "tests/test_job.py",
-   "line": 917,
+   "line": 1003,
    "node": "tests/test_job.py::test_a_release_build_counts_from_the_publishers_release_time",
    "given": [
     "runs covering the release days 2026-10-14 and 2026-11-10, or no release day"
@@ -14183,7 +14386,7 @@
    "suite": "pytest",
    "title": "the poll sends no request before 12:00, from the run time on, or on a day without a release",
    "file": "tests/test_job.py",
-   "line": 943,
+   "line": 1029,
    "node": "tests/test_job.py::test_the_poll_asks_nothing_outside_its_window_or_on_other_days",
    "given": [
     "a first run that archived ELSTAT's CPI documents, and ELSTAT's CPI release day on 2026-11-10"
@@ -14207,7 +14410,7 @@
    "suite": "pytest",
    "title": "a release on time: the poll sees a new document on the CPI page and runs the job at once",
    "file": "tests/test_job.py",
-   "line": 960,
+   "line": 1046,
    "node": "tests/test_job.py::test_a_release_seen_by_the_poll_is_archived_at_once",
    "given": [
     "a first run that archived ELSTAT's CPI documents, and ELSTAT's CPI release day on 2026-11-10"
@@ -14234,7 +14437,7 @@
    "suite": "pytest",
    "title": "a late release: the poll asks at most 12 times an hour, ignores a page change without a new document, and the 13:00 run still alerts",
    "file": "tests/test_job.py",
-   "line": 988,
+   "line": 1074,
    "node": "tests/test_job.py::test_a_release_the_poll_never_sees_is_left_to_the_run_time",
    "given": [
     "ELSTAT's CPI release day on 2026-11-10, and a CPI page whose titles changed but whose documents didn't"
@@ -14259,7 +14462,7 @@
    "suite": "pytest",
    "title": "Eurostat's HICP seen by the poll; ELSTAT's CPI, due the same day, isn't called late before the run time",
    "file": "tests/test_job.py",
-   "line": 1010,
+   "line": 1096,
    "node": "tests/test_job.py::test_a_run_the_poll_starts_doesnt_call_todays_other_releases_late",
    "given": [
     "Eurostat's HICP release day and ELSTAT's CPI release day both on 2026-11-04"
@@ -14285,7 +14488,7 @@
    "suite": "pytest",
    "title": "the 13:00 run during a poll's build: its build is queued, not lost",
    "file": "tests/test_job.py",
-   "line": 1037,
+   "line": 1123,
    "node": "tests/test_job.py::test_a_build_asked_for_while_another_runs_is_queued",
    "given": [
     "release builds turned on, and a build already running (the release builds' lock held)"
@@ -14310,7 +14513,7 @@
    "suite": "pytest",
    "title": "the job's lock names what holds it; a lock from before holders were named, or a stale one, reads as such",
    "file": "tests/test_job.py",
-   "line": 1068,
+   "line": 1154,
    "node": "tests/test_job.py::test_the_lock_names_its_holder",
    "given": [
     "a lock taken by a weights run, a lock holding only a process id, and a lock older than the stale limit"
@@ -14335,7 +14538,7 @@
    "suite": "pytest",
    "title": "a due run that finds a weights run holding the lock waits for it, then runs",
    "file": "tests/test_job.py",
-   "line": 1090,
+   "line": 1176,
    "node": "tests/test_job.py::test_a_due_run_waits_for_a_weights_run_then_runs",
    "given": [
     "a weights run holding the job's lock, which ends while the due run waits"
@@ -14360,7 +14563,7 @@
    "suite": "pytest",
    "title": "a due run that finds a surveys run holding the lock waits for it, then runs",
    "file": "tests/test_job.py",
-   "line": 1114,
+   "line": 1200,
    "node": "tests/test_job.py::test_a_due_run_waits_for_a_surveys_run_then_runs",
    "given": [
     "a surveys run holding the job's lock (its silc run, weights run and check inputs), which ends while the due run waits"
@@ -14385,7 +14588,7 @@
    "suite": "pytest",
    "title": "a due run gives up after waiting the whole wait for a survey run, alerts and stores nothing",
    "file": "tests/test_job.py",
-   "line": 1140,
+   "line": 1226,
    "node": "tests/test_job.py::test_a_due_run_gives_up_on_a_survey_run_that_never_ends_and_alerts",
    "given": [
     "a silc run holding the job's lock that never ends"
@@ -14411,7 +14614,7 @@
    "suite": "pytest",
    "title": "a due run that finds another archive run holding the lock skips at once, without waiting or alerting",
    "file": "tests/test_job.py",
-   "line": 1164,
+   "line": 1250,
    "node": "tests/test_job.py::test_a_due_run_skips_at_once_beside_another_archive_run",
    "given": [
     "another archive run (a poll's run, say) holding the job's lock"
@@ -14436,7 +14639,7 @@
    "suite": "pytest",
    "title": "with the daily check off, a day with no run due sends no request to a publisher",
    "file": "tests/test_job.py",
-   "line": 1205,
+   "line": 1291,
    "node": "tests/test_job.py::test_without_the_daily_check_a_quiet_day_asks_no_publisher",
    "given": [
     "the daily check off (the default), and an archive filled by a first run"
@@ -14461,7 +14664,7 @@
    "suite": "pytest",
    "title": "a daily check that finds nothing changed reads every release input, sends no email and starts no build",
    "file": "tests/test_job.py",
-   "line": 1221,
+   "line": 1307,
    "node": "tests/test_job.py::test_a_quiet_daily_check_reads_the_release_inputs_and_sends_no_email",
    "given": [
     "the daily check and release builds on, and an archive filled by a first run"
@@ -14488,7 +14691,7 @@
    "suite": "pytest",
    "title": "a file corrected in place between release days is archived the next day, and its build starts",
    "file": "tests/test_job.py",
-   "line": 1247,
+   "line": 1333,
    "node": "tests/test_job.py::test_a_file_corrected_in_place_is_archived_and_built_but_is_no_release",
    "given": [
     "the daily check and release builds on, and an archive filled by a first run"
@@ -14515,7 +14718,7 @@
    "suite": "pytest",
    "title": "the daily check reads the survey's page once a week, the CPI's every day",
    "file": "tests/test_job.py",
-   "line": 1271,
+   "line": 1357,
    "node": "tests/test_job.py::test_the_survey_page_is_checked_once_a_week",
    "given": [
     "the daily check on, and an archive filled by a first run"
@@ -14540,7 +14743,7 @@
    "suite": "pytest",
    "title": "a new document the check archives the day before its release day counts as that release",
    "file": "tests/test_job.py",
-   "line": 1292,
+   "line": 1378,
    "node": "tests/test_job.py::test_a_release_archived_early_by_the_check_counts_on_its_day",
    "given": [
     "ELSTAT's CPI release day on 2026-11-10, the daily check on, and an archive kept up to date to 2026-11-09"
@@ -14566,7 +14769,7 @@
    "suite": "pytest",
    "title": "a file corrected in place the day before a release day doesn't count as that release",
    "file": "tests/test_job.py",
-   "line": 1315,
+   "line": 1401,
    "node": "tests/test_job.py::test_a_correction_in_place_never_makes_a_late_release_look_arrived",
    "given": [
     "ELSTAT's CPI release day on 2026-11-10, the daily check on, and an archive kept up to date to 2026-11-09"
@@ -14591,7 +14794,7 @@
    "suite": "pytest",
    "title": "a release input failing in the daily check sends an alert, starts no build and is tried again the next day",
    "file": "tests/test_job.py",
-   "line": 1332,
+   "line": 1418,
    "node": "tests/test_job.py::test_a_failed_daily_check_alerts_and_tries_the_page_again",
    "given": [
     "the daily check and release builds on, and an archive filled by a first run"
@@ -14617,7 +14820,7 @@
    "suite": "pytest",
    "title": "a build the daily check calls for while another build runs is queued, not lost",
    "file": "tests/test_job.py",
-   "line": 1357,
+   "line": 1443,
    "node": "tests/test_job.py::test_a_daily_check_build_beside_a_running_build_is_queued",
    "given": [
     "the daily check and release builds on, a first run's archive, and a build running (the release builds' lock held)"
@@ -14642,7 +14845,7 @@
    "suite": "pytest",
    "title": "a dry run on a day with no run due lists the daily check's requests and sends none",
    "file": "tests/test_job.py",
-   "line": 1383,
+   "line": 1469,
    "node": "tests/test_job.py::test_a_dry_run_on_a_quiet_day_plans_the_check",
    "given": [
     "the daily check on, and an archive filled by a first run"
@@ -23959,11 +24162,35 @@
    "layer": "unit"
   },
   {
+   "id": "PY-REL-040",
+   "suite": "pytest",
+   "title": "an outage blocks the release build, except at a source that may lag",
+   "file": "tests/test_release.py",
+   "line": 332,
+   "node": "tests/test_release.py::test_an_outage_blocks_the_build_unless_the_source_may_lag",
+   "given": [
+    "DG EMPL's table and a Eurostat HICP dataset, both failed because their servers were down"
+   ],
+   "when": [
+    "the blocking failures are picked"
+   ],
+   "then": [
+    "only Eurostat's is listed: DG EMPL's archived copy stands in"
+   ],
+   "notes": "",
+   "examples": [],
+   "defects": [],
+   "tags": [],
+   "problems": [],
+   "named": false,
+   "layer": "unit"
+  },
+  {
    "id": "PY-REL-009",
    "suite": "pytest",
    "title": "a promote to production deploys the build and checks it on the public address",
    "file": "tests/test_release.py",
-   "line": 332,
+   "line": 343,
    "node": "tests/test_release.py::test_promoting_to_production_publishes_on_the_public_address",
    "given": [
     "a good build, and a configuration whose public address is https://example.org"
@@ -23988,7 +24215,7 @@
    "suite": "pytest",
    "title": "a promote to an unknown target is refused",
    "file": "tests/test_release.py",
-   "line": 351,
+   "line": 362,
    "node": "tests/test_release.py::test_a_promote_to_an_unknown_target_is_refused",
    "given": [
     "a good build"
@@ -24013,7 +24240,7 @@
    "suite": "pytest",
    "title": "staging and production serve their own builds",
    "file": "tests/test_release.py",
-   "line": 366,
+   "line": 377,
    "node": "tests/test_release.py::test_staging_and_production_serve_their_own_builds",
    "given": [
     "two good builds, the first promoted to production and the second to staging"
@@ -24040,7 +24267,7 @@
    "suite": "pytest",
    "title": "a promote record from before targets reads as staging",
    "file": "tests/test_release.py",
-   "line": 394,
+   "line": 405,
    "node": "tests/test_release.py::test_a_promote_record_from_before_targets_reads_as_staging",
    "given": [
     "an old single promote record"
@@ -24065,7 +24292,7 @@
    "suite": "pytest",
    "title": "the browser tests run before the upload and again on the preview",
    "file": "tests/test_release.py",
-   "line": 409,
+   "line": 420,
    "node": "tests/test_release.py::test_the_browser_tests_run_before_upload_and_again_on_the_preview",
    "given": [
     "steps that all succeed"
@@ -24093,7 +24320,7 @@
    "suite": "pytest",
    "title": "a build held back by its browser tests publishes nothing and keeps its files",
    "file": "tests/test_release.py",
-   "line": 432,
+   "line": 443,
    "node": "tests/test_release.py::test_a_build_held_back_by_its_browser_tests_publishes_nothing_and_keeps_its_files",
    "given": [
     "steps where ui-test fails"
@@ -24120,7 +24347,7 @@
    "suite": "pytest",
    "title": "a retest runs the remaining steps on the build's own files",
    "file": "tests/test_release.py",
-   "line": 453,
+   "line": 464,
    "node": "tests/test_release.py::test_a_retest_runs_the_rest_on_the_files_the_build_made",
    "given": [
     "a build held back at ui-test",
@@ -24149,7 +24376,7 @@
    "suite": "pytest",
    "title": "a retest after the upload tests the version already uploaded",
    "file": "tests/test_release.py",
-   "line": 485,
+   "line": 496,
    "node": "tests/test_release.py::test_a_retest_after_the_upload_tests_the_version_already_uploaded",
    "given": [
     "a build that failed at smoke, after its upload"
@@ -24173,7 +24400,7 @@
    "suite": "pytest",
    "title": "a retest refuses what a retest can't fix",
    "file": "tests/test_release.py",
-   "line": 501,
+   "line": 512,
    "node": "tests/test_release.py::test_a_retest_refuses_what_a_retest_cant_fix",
    "given": [
     "a good build, a build that failed at check-v1, an unknown build id",
@@ -24201,7 +24428,7 @@
    "suite": "pytest",
    "title": "a promote is confirmed when the target serves the build",
    "file": "tests/test_release.py",
-   "line": 531,
+   "line": 542,
    "node": "tests/test_release.py::test_a_promote_is_confirmed_only_when_the_target_serves_the_build",
    "given": [
     "a good build and a host that serves each promoted build's files"
@@ -24226,7 +24453,7 @@
    "suite": "pytest",
    "title": "a promote is refused while the target serves another build",
    "file": "tests/test_release.py",
-   "line": 546,
+   "line": 557,
    "node": "tests/test_release.py::test_a_promote_is_refused_while_the_target_serves_another_build",
    "given": [
     "a good build, already promoted to production and confirmed there"
@@ -24252,7 +24479,7 @@
    "suite": "pytest",
    "title": "a promote to production needs the public address",
    "file": "tests/test_release.py",
-   "line": 573,
+   "line": 584,
    "node": "tests/test_release.py::test_a_promote_to_production_needs_the_public_address",
    "given": [
     "a good build and a release configuration with no production address"
@@ -24277,7 +24504,7 @@
    "suite": "pytest",
    "title": "the public address is read from the configuration without a trailing slash",
    "file": "tests/test_release.py",
-   "line": 594,
+   "line": 605,
    "node": "tests/test_release.py::test_the_public_address_is_read_from_the_config_without_a_trailing_slash",
    "given": [
     "a configuration whose production address ends in a slash"
@@ -24302,7 +24529,7 @@
    "suite": "pytest",
    "title": "the failing browser tests are named from their results file",
    "file": "tests/test_release.py",
-   "line": 648,
+   "line": 659,
    "node": "tests/test_release.py::test_the_failing_browser_tests_are_named_from_their_results_file",
    "given": [
     "a Playwright results file with a passing test, a failing nested test and an error outside the tests"
@@ -24328,7 +24555,7 @@
    "suite": "pytest",
    "title": "a browser-test failure email names the tests and the report",
    "file": "tests/test_release.py",
-   "line": 666,
+   "line": 677,
    "node": "tests/test_release.py::test_a_browser_test_failure_email_names_the_tests_and_the_report",
    "given": [
     "steps where ui-test fails and writes a results file"
@@ -24354,7 +24581,7 @@
    "suite": "pytest",
    "title": "in shadow mode a data-only build's email says it would promote, and nothing is promoted",
    "file": "tests/test_release.py",
-   "line": 790,
+   "line": 801,
    "node": "tests/test_release.py::test_shadow_mode_says_it_would_promote_and_promotes_nothing",
    "given": [
     "September's build on production, and the same code"
@@ -24380,7 +24607,7 @@
    "suite": "pytest",
    "title": "with automatic promotes on, a data-only build goes to production and the email names the way back",
    "file": "tests/test_release.py",
-   "line": 809,
+   "line": 820,
    "node": "tests/test_release.py::test_a_data_only_build_goes_live_by_itself_and_names_the_way_back",
    "given": [
     "September's build on production, and the same code"
@@ -24406,7 +24633,7 @@
    "suite": "pytest",
    "title": "with automatic promotes on, any other build waits for the owner, and the email's subject says why",
    "file": "tests/test_release.py",
-   "line": 828,
+   "line": 839,
    "node": "tests/test_release.py::test_anything_else_holds_the_build_and_says_why",
    "given": [
     "September's build on production, and the same code"
@@ -24437,7 +24664,7 @@
    "suite": "pytest",
    "title": "when production doesn't serve the build its record names, the build holds",
    "file": "tests/test_release.py",
-   "line": 862,
+   "line": 873,
    "node": "tests/test_release.py::test_a_production_that_serves_another_build_holds",
    "given": [
     "September's build on record as production's, but the public address serving other files"
@@ -24461,7 +24688,7 @@
    "suite": "pytest",
    "title": "an automatic promote whose upload fails raises an alert, and production is unchanged",
    "file": "tests/test_release.py",
-   "line": 875,
+   "line": 886,
    "node": "tests/test_release.py::test_a_failed_automatic_promote_raises_an_alert",
    "given": [
     "September's build on production"
@@ -24486,7 +24713,7 @@
    "suite": "pytest",
    "title": "the build production replaced is kept on disk, whatever the number of builds kept",
    "file": "tests/test_release.py",
-   "line": 890,
+   "line": 901,
    "node": "tests/test_release.py::test_the_build_production_replaced_is_kept_for_a_revert",
    "given": [
     "production replaced by a newer build, which records the build it replaced",
@@ -24511,7 +24738,7 @@
    "suite": "pytest",
    "title": "a build that goes live by itself records and reports its time from the publisher's release to ready and to live",
    "file": "tests/test_release.py",
-   "line": 913,
+   "line": 924,
    "node": "tests/test_release.py::test_a_build_that_goes_live_by_itself_records_its_time_from_the_release",
    "given": [
     "September's build on production, and ELSTAT's October release at 12:00 Greek time"
@@ -24537,7 +24764,7 @@
    "suite": "pytest",
    "title": "a release build promoted by hand records its time to live on production, not on staging",
    "file": "tests/test_release.py",
-   "line": 939,
+   "line": 950,
    "node": "tests/test_release.py::test_a_build_promoted_by_hand_records_its_time_to_live",
    "given": [
     "a passing build started for a release at 12:00 Greek time, held for the owner"
@@ -24562,7 +24789,7 @@
    "suite": "pytest",
    "title": "a time from the release reads in minutes, with hours from the first hour on",
    "file": "tests/test_release.py",
-   "line": 959,
+   "line": 970,
    "node": "tests/test_release.py::test_a_time_to_live_reads_in_hours_and_minutes",
    "given": [
     "a time from the release in seconds"
@@ -24590,7 +24817,7 @@
    "suite": "pytest",
    "title": "a poll during a build: the second build is queued, and the running build starts it when it ends",
    "file": "tests/test_release.py",
-   "line": 970,
+   "line": 981,
    "node": "tests/test_release.py::test_a_build_asked_for_while_another_runs_starts_when_it_ends",
    "given": [
     "a build running its steps"
@@ -24616,7 +24843,7 @@
    "suite": "pytest",
    "title": "several builds queued while one runs make one build, with every reason, timed from the earliest release",
    "file": "tests/test_release.py",
-   "line": 997,
+   "line": 1008,
    "node": "tests/test_release.py::test_builds_queued_together_make_one_build",
    "given": [
     "a build queued for ELSTAT's data released at 12:00, then one for Eurostat's released at 12:00 a day later, then the first again"
@@ -24641,7 +24868,7 @@
    "suite": "pytest",
    "title": "a release step runs in its folder with its environment, its output and errors in its log",
    "file": "tests/test_release.py",
-   "line": 1017,
+   "line": 1028,
    "node": "tests/test_release.py::test_a_step_runs_with_its_output_in_the_log",
    "given": [
     "a step that prints its folder and an environment value, writes to its error stream and exits with 3"
@@ -24666,7 +24893,7 @@
    "suite": "pytest",
    "title": "the decision compares the two builds' site data and their newest bands files from the archive",
    "file": "tests/test_release.py",
-   "line": 1087,
+   "line": 1098,
    "node": "tests/test_release.py::test_the_decision_reads_both_builds_site_data_and_bands_from_disk",
    "given": [
     "production's build and a new build on disk with the same commit, a new CPI file, and bands archived twice"
