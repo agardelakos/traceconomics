@@ -5,5 +5,5 @@
 # Lock: see the command in requirements.txt's header.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.13.0+cpu
-transformers==5.24.1
+transformers==5.25.0
 xgrammar==0.2.9
